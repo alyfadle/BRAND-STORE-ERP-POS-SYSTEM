@@ -6,9 +6,6 @@ on:
     branches:
       - main
 
-permissions:
-  contents: write
-
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -27,31 +24,17 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      - name: Configure Android SDK
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)"
-          fi
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Prepare Web Assets and Capacitor Android Project
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           mkdir -p android-src/www
-          for f in index.html manifest.json sw.js logo.png icon-512.png icon-192.png apple-touch-icon.png favicon.png icon.svg; do
-            if [ -f "$f" ]; then
-              cp "$f" android-src/www/
-            fi
-          done
+          cp index.html manifest.json sw.js logo.png icon-512.png icon-192.png apple-touch-icon.png favicon.png icon.svg android-src/www/
           cd android-src
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
-          npx cap init "Brand Store ERP POS" "com.brandstore.erppos" --web-dir www
+          npx cap init "Brand Store ERP&POS" "com.brandstore.erppos" --web-dir www
           npx cap add android
           npx cap sync android
 
@@ -64,24 +47,14 @@ jobs:
 
       - name: Set App Icon
         run: |
-          if [ -f "icon-512.png" ]; then
-            cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-            cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
-          fi
-          if [ -f "icon-192.png" ]; then
-            cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
-            cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png || true
-          fi
-          if [ -f "apple-touch-icon.png" ]; then
-            cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
-          fi
-          if [ -f "favicon.png" ]; then
-            cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
-          fi
+          cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+          cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
+          cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+          cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png || true
+          cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
+          cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
 
       - name: Build Debug APK
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cd android-src/android
           chmod +x gradlew
