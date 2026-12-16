@@ -1,1250 +1,1444 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="royal-glass">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>BRAND STORE ERP&POS — لجميع خدمات التكنولوجيا</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="icon" type="image/png" href="favicon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="application-name" content="Brand Store ERP&POS" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Brand Store" />
+  <title>Brand Store ERP&POS — لجميع خدمات التكنولوجيا</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <style>
     :root {
-      --bg-main: #140f08;
-      --bg-surface: #1e160c;
-      --bg-card: #24190d;
-      --border-soft: rgba(245, 158, 11, 0.24);
-      --border-strong: rgba(245, 158, 11, 0.48);
-      --text-main: #fff8eb;
-      --text-muted: #cbb89d;
+      --bg-grad: radial-gradient(circle at 12% 15%, #163264 0%, #0b1628 52%, #070e1a 100%);
+      --surface: rgba(17, 34, 64, 0.78);
+      --surface-strong: rgba(13, 27, 52, 0.94);
+      --surface-soft: rgba(255, 255, 255, 0.05);
+      --border: rgba(96, 165, 250, 0.24);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
       --accent: #f59e0b;
-      --accent-2: #3b82f6;
+      --accent-2: #fb923c;
       --success: #10b981;
-      --purple: #a855f7;
       --danger: #ef4444;
-      --shadow-depth: 0 12px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
+      --warning: #f59e0b;
+      --shadow-3d: 0 14px 34px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --radius: 18px;
+      --font: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
     }
 
-    /* السمات الست */
-    body[data-theme="royal-blue"] {
-      --bg-main: #091224;
-      --bg-surface: #0f1d38;
-      --bg-card: #132547;
-      --border-soft: rgba(59, 130, 246, 0.28);
-      --border-strong: rgba(96, 165, 250, 0.55);
+    html[data-theme="amber-forge"] {
+      --bg-grad: radial-gradient(circle at 15% 12%, #3b220c 0%, #17120e 55%, #0c0a09 100%);
+      --surface: rgba(34, 24, 16, 0.82);
+      --surface-strong: rgba(26, 18, 12, 0.95);
+      --border: rgba(245, 158, 11, 0.28);
+      --primary: #d97706;
+      --primary-light: #f59e0b;
+      --accent: #38bdf8;
+    }
+
+    html[data-theme="emerald-prism"] {
+      --bg-grad: radial-gradient(circle at 15% 15%, #06382b 0%, #071b18 55%, #040f0d 100%);
+      --surface: rgba(10, 38, 32, 0.80);
+      --surface-strong: rgba(8, 30, 25, 0.95);
+      --border: rgba(16, 185, 129, 0.28);
+      --primary: #059669;
+      --primary-light: #10b981;
+      --accent: #f59e0b;
+    }
+
+    html[data-theme="cyber-violet"] {
+      --bg-grad: radial-gradient(circle at 20% 10%, #2a1458 0%, #120b29 55%, #090514 100%);
+      --surface: rgba(28, 17, 56, 0.80);
+      --surface-strong: rgba(21, 12, 43, 0.95);
+      --border: rgba(168, 85, 247, 0.30);
+      --primary: #7c3aed;
+      --primary-light: #a855f7;
+      --accent: #f59e0b;
+    }
+
+    html[data-theme="obsidian-gold"] {
+      --bg-grad: radial-gradient(circle at 80% 10%, #262626 0%, #111111 60%, #050505 100%);
+      --surface: rgba(26, 26, 28, 0.84);
+      --surface-strong: rgba(18, 18, 20, 0.96);
+      --border: rgba(251, 191, 36, 0.30);
+      --primary: #ca8a04;
+      --primary-light: #eab308;
       --accent: #3b82f6;
     }
-    body[data-theme="amber"] {
-      --bg-main: #140f08;
-      --bg-surface: #1e160c;
-      --bg-card: #24190d;
-      --border-soft: rgba(245, 158, 11, 0.25);
-      --border-strong: rgba(251, 191, 36, 0.52);
-      --accent: #f59e0b;
-    }
-    body[data-theme="emerald"] {
-      --bg-main: #071b14;
-      --bg-surface: #0d2b20;
-      --bg-card: #12382b;
-      --border-soft: rgba(16, 185, 129, 0.26);
-      --border-strong: rgba(52, 211, 153, 0.52);
-      --accent: #10b981;
-    }
-    body[data-theme="purple"] {
-      --bg-main: #140a24;
-      --bg-surface: #201138;
-      --bg-card: #291647;
-      --border-soft: rgba(168, 85, 247, 0.28);
-      --border-strong: rgba(192, 132, 252, 0.52);
-      --accent: #a855f7;
-    }
-    body[data-theme="gold"] {
-      --bg-main: #171206;
-      --bg-surface: #241c09;
-      --bg-card: #2e240c;
-      --border-soft: rgba(234, 179, 8, 0.28);
-      --border-strong: rgba(250, 204, 21, 0.55);
-      --accent: #eab308;
-    }
-    body[data-theme="day"] {
-      --bg-main: #f4f6fa;
-      --bg-surface: #ffffff;
-      --bg-card: #f8fafc;
-      --border-soft: rgba(15, 23, 42, 0.14);
-      --border-strong: rgba(37, 99, 235, 0.35);
-      --text-main: #0f172a;
+
+    html[data-theme="arctic-light"] {
+      --bg-grad: radial-gradient(circle at 15% 10%, #dbeafe 0%, #eff6ff 55%, #f8fafc 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-strong: rgba(255, 255, 255, 0.97);
+      --surface-soft: rgba(15, 23, 42, 0.04);
+      --border: rgba(37, 99, 235, 0.20);
+      --text: #0f172a;
       --text-muted: #475569;
-      --accent: #2563eb;
-      --shadow-depth: 0 8px 20px rgba(15, 23, 42, 0.08);
+      --primary: #1d4ed8;
+      --primary-light: #2563eb;
+      --accent: #d97706;
+      --shadow-3d: 0 12px 28px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100dvh;
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
       overflow-x: hidden;
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       line-height: 1.5;
     }
 
-    .app-shell {
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    #authScreen.hidden { display: none !important; }
+
+    .auth-card {
       width: 100%;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 12px 12px 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      max-width: 460px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow-3d);
+      backdrop-filter: blur(18px);
+      text-align: center;
     }
-
-    /* الهيدر العلوي */
-    .top-header {
-      background: linear-gradient(145deg, var(--bg-surface), var(--bg-card));
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 12px;
-      box-shadow: var(--shadow-depth);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .header-actions-left {
+    .brand-logo-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.4);
+      background: #0b1628;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex: 1 1 200px;
-      min-width: 0;
+      justify-content: center;
     }
-
-    .lock-btn {
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-      border-radius: 11px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-size: 17px;
-      cursor: pointer;
-    }
-
-    .assistant-btn {
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), #d97706);
-      color: #111827;
-      font-weight: 800;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    .assistant-btn.listening {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .manager-pill {
-      border: 1px solid var(--border-strong);
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 16px;
-      padding: 6px 10px;
-      font-size: 12px;
-      line-height: 1.35;
-      color: var(--text-main);
-      min-width: 0;
-      max-width: 130px;
-    }
-
-    .brand-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-title-wrap {
-      text-align: right;
-      min-width: 0;
-    }
-
-    .brand-title {
+    .brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .auth-title {
+      font-size: 1.45rem;
       font-weight: 900;
-      font-size: 15px;
-      line-height: 1.15;
-      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-
-    .brand-sub {
-      font-size: 11px;
-      color: #38bdf8;
-      font-weight: 600;
+    html[data-theme="arctic-light"] .auth-title {
+      background: linear-gradient(135deg, #1e3a8a 20%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
+    .auth-sub { color: var(--accent); font-size: 0.92rem; font-weight: 700; margin-bottom: 18px; }
 
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid var(--border-strong);
-      flex-shrink: 0;
-      background: var(--bg-main);
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
     }
-
-    .menu-btn {
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-      border-radius: 11px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-main);
-      color: var(--text-main);
-      font-size: 18px;
-      cursor: pointer;
-    }
-
-    /* شريط التبويبات */
-    .tabs-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: thin;
-    }
-
-    .tab-btn {
-      flex: 0 0 auto;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 13px;
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: 10px;
       font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
-      white-space: nowrap;
-      box-shadow: var(--shadow-depth);
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      color: var(--text-muted);
     }
+    .auth-tab-btn.active { background: var(--primary); color: #fff; }
 
-    .tab-btn.active {
-      border-color: var(--accent);
-      background: linear-gradient(145deg, var(--bg-card), var(--bg-surface));
-      box-shadow: 0 0 0 1px var(--accent), var(--shadow-depth);
+    .form-group { text-align: right; margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+    .input {
+      width: 100%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      outline: none;
     }
-
-    /* البطاقات والعمق البصري */
-    .card {
-      background: linear-gradient(160deg, var(--bg-surface), var(--bg-card));
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-depth);
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
 
     .btn {
       border: none;
-      border-radius: 11px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.92rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      color: #fff;
+      gap: 7px;
+      transition: transform 0.14s;
     }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+    .btn-ghost { background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-block { width: 100%; }
 
-    .btn-amber { background: #f59e0b; color: #111827; }
-    .btn-blue { background: #2563eb; }
-    .btn-green { background: #10b981; color: #06281e; }
-    .btn-red { background: #ef4444; }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-main);
-      border: 1px solid var(--border-soft);
-    }
+    #appShell { display: none; min-height: 100vh; flex-direction: column; }
+    #appShell.active { display: flex; }
 
-    /* توزيع السيولة */
-    .liquidity-row {
-      display: grid;
-      grid-template-columns: 74px 1fr 78px;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-      font-size: 13px;
-    }
-
-    .liquidity-label {
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bar-track {
-      height: 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .liquidity-val {
-      text-align: left;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ملخص المؤشرات */
-    .kpi-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .kpi-box {
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--surface-strong);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .kpi-num {
-      font-size: 20px;
-      font-weight: 900;
-    }
-
-    .kpi-label {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
-    /* القوائم القابلة للطي في الإعدادات */
-    .accordion {
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-md);
-      background: rgba(0, 0, 0, 0.2);
-      margin-bottom: 12px;
-      overflow: hidden;
-    }
-
-    .accordion-header {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .accordion-body {
-      padding: 0 14px 14px;
-      display: none;
-    }
-
-    .accordion.open .accordion-body {
-      display: block;
-    }
-
-    .themes-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
+    .topbar-right, .topbar-left { display: flex; align-items: center; gap: 8px; }
+    .menu-toggle {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 1.2rem; cursor: pointer;
+    }
+    .brand-mini { display: flex; align-items: center; gap: 9px; }
+    .brand-mini-icon {
+      width: 38px; height: 38px; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--accent); flex-shrink: 0;
+    }
+    .brand-mini-icon img { width: 100%; height: 100%; display: block; }
+    .brand-mini-title { font-weight: 900; font-size: 0.98rem; line-height: 1.15; }
+    .brand-mini-sub { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
 
-    .theme-chip {
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
+    .pill-badge {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 700;
     }
 
-    .theme-chip.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+    .quick-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.14); border-bottom: 1px solid var(--border); scrollbar-width: none;
     }
-
-    .dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: inline-block;
+    .quick-strip::-webkit-scrollbar { display: none; }
+    .q-tab {
+      white-space: nowrap; padding: 7px 13px; border-radius: 11px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
+    .q-tab.active { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; border-color: transparent; }
 
-    /* شبكة الفواتير والخدمات والاتصال والمزايا */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.62);
+      z-index: 1100; opacity: 0; pointer-events: none; transition: opacity 0.24s;
     }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
+    .side-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: 286px; max-width: 84vw;
+      background: var(--surface-strong); border-left: 1px solid var(--border);
+      z-index: 1200; transform: translateX(102%); transition: transform 0.26s ease;
+      display: flex; flex-direction: column; backdrop-filter: blur(20px);
     }
-
-    .form-group label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
+    .side-drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 18px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 11px; }
+    .drawer-nav { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .nav-item {
+      width: 100%; text-align: right; background: transparent; border: 1px solid transparent;
+      border-radius: 12px; padding: 10px 12px; font-weight: 800; font-size: 0.9rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
     }
+    .nav-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #fff; }
+    .nav-item-label { display: flex; align-items: center; gap: 9px; }
 
-    input, select, textarea {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border-soft);
-      background: var(--bg-main);
-      color: var(--text-main);
-      padding: 9px 11px;
-      font-size: 13px;
-      font-family: inherit;
+    .main-wrap { flex: 1; padding: 16px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    .page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+    .page-title { font-size: 1.25rem; font-weight: 900; }
+    .page-desc { font-size: 0.83rem; color: var(--text-muted); }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-bottom: 16px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-3d); backdrop-filter: blur(14px);
     }
+    .card-title { font-size: 1rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow-3d); }
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-size: 1.42rem; font-weight: 900; margin-top: 4px; }
+    .kpi-sub { font-size: 0.75rem; color: var(--accent); margin-top: 3px; font-weight: 700; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-soft); font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; display: inline-block; }
+    .badge-blue { background: rgba(37, 99, 235, 0.22); color: #60a5fa; }
+    .badge-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-red { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    .machine-tabs, .operator-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .sel-pill {
+      padding: 9px 15px; border-radius: 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-weight: 800; font-size: 0.88rem; cursor: pointer;
     }
+    .sel-pill.active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-color: transparent; }
 
-    th, td {
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border-soft);
-      text-align: right;
+    .accordion-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+    .accordion-head {
+      width: 100%; background: transparent; border: none; padding: 15px 16px;
+      display: flex; align-items: center; justify-content: space-between; font-weight: 900; font-size: 0.98rem; cursor: pointer; text-align: right;
     }
+    .accordion-body { display: none; padding: 14px 16px 16px; border-top: 1px solid var(--border); }
+    .accordion-card.open .accordion-body { display: block; }
 
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
+    .dev-credit-box {
+      margin-top: 24px; padding: 20px 16px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(245, 158, 11, 0.14));
+      border: 1px solid var(--border); text-align: center;
     }
+    .dev-credit-box h4 { font-size: 1rem; font-weight: 900; color: var(--accent); margin-bottom: 4px; }
+    .dev-credit-box p { font-size: 0.85rem; color: var(--text-muted); font-weight: 700; }
 
-    .view-panel {
-      display: none;
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 2500; background: rgba(2, 6, 23, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px;
     }
-
-    .view-panel.active {
-      display: block;
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 560px; background: var(--surface-strong); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px; max-height: 88vh; display: flex; flex-direction: column;
     }
-
-    /* نافذة التأكيد والمودال */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
+    .voice-log {
+      flex: 1; overflow-y: auto; min-height: 190px; max-height: 320px;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px; margin: 12px 0;
     }
+    .msg-bubble { padding: 9px 13px; border-radius: 14px; font-size: 0.87rem; max-width: 88%; }
+    .msg-user { align-self: flex-start; background: var(--primary); color: #fff; }
+    .msg-bot { align-self: flex-end; background: var(--surface); border: 1px solid var(--border); }
 
-    .modal-backdrop.open {
-      display: flex;
+    #toastBox {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 99999;
+      background: var(--surface-strong); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 0.88rem; display: none;
     }
+    #toastBox.show { display: block; }
 
-    .modal-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow-depth);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--accent);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      z-index: 1000;
-      transition: transform 0.25s ease;
-      max-width: 92vw;
-      text-align: center;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .footer-banner {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 10px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-soft);
-      background: var(--bg-surface);
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea { position: fixed; inset: 0; background: #fff !important; color: #000 !important; padding: 20px; }
     }
   </style>
 </head>
-<body data-theme="amber">
-  <div class="app-shell">
-    <!-- الهيدر -->
-    <header class="top-header">
-      <div class="header-actions-left">
-        <button class="lock-btn" id="lockBtn" title="قفل / فتح وضع الإدارة">🔒</button>
-        <button class="assistant-btn" id="voiceBtn" type="button">🎤 المساعد</button>
-        <div class="manager-pill" id="managerBadge">
-          <div>👤 م. علي غصل</div>
-          <div>(المدير)</div>
-        </div>
+<body>
+
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="brand-logo-wrap">
+        <img src="./icon-512.png" alt="Brand Store Logo" />
+      </div>
+      <div class="auth-title">BRAND STORE ERP&amp;POS</div>
+      <div class="auth-sub">لجميع خدمات التكنولوجيا — نظام الإدارة المتكامل</div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" onclick="switchAuthMode('quick', this)">دخول سريع</button>
+        <button type="button" class="auth-tab-btn" onclick="switchAuthMode('creds', this)">اسم وكلمة مرور</button>
+        <button type="button" class="auth-tab-btn" onclick="switchAuthMode('pin', this)">رمز PIN</button>
       </div>
 
-      <div class="brand-box">
-        <div class="brand-title-wrap">
-          <div class="brand-title">BRAND STORE<br/>ERP&amp;POS</div>
-          <div class="brand-sub">لجميع خدمات التكنولوجيا</div>
+      <div id="authQuickPane">
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:14px;">
+          ابدأ العمل فوراً بصلاحيات المدير الكاملة على جميع الأقسام الـ 14 مع المزامنة اللحظية.
+        </p>
+        <button type="button" class="btn btn-primary btn-block" onclick="loginSuccess('م. علي غصل (المدير)', 'admin')">
+          🚀 دخول مباشر للنظام
+        </button>
+      </div>
+
+      <form id="authCredsPane" style="display:none" onsubmit="handleCredsLogin(event)">
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" id="loginUser" class="input" value="admin" required />
         </div>
-        <img class="brand-logo" src="logo.png" alt="شعار براند ستور" onerror="this.style.display='none'" />
-        <button class="menu-btn" id="quickFeaturesBtn" title="المزايا والاتصال" type="button">☰</button>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPass" class="input" value="1234" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">🔐 تسجيل الدخول</button>
+      </form>
+
+      <form id="authPinPane" style="display:none" onsubmit="handlePinLogin(event)">
+        <div class="form-group">
+          <label>رمز الدخول السريع (PIN)</label>
+          <input type="password" id="loginPin" class="input" maxlength="6" placeholder="2026 أو 0000" style="text-align:center;font-size:1.2rem;letter-spacing:6px;" required />
+        </div>
+        <button type="submit" class="btn btn-accent btn-block">🔓 فتح برمز PIN</button>
+      </form>
+
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);font-size:0.76rem;color:var(--text-muted);">
+        تطوير وتنفيذ: <b style="color:var(--accent)">م. علي غصل — براند ستور</b>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell">
+    <header class="topbar">
+      <div class="topbar-right">
+        <button type="button" class="menu-toggle" onclick="toggleDrawer()">☰</button>
+        <div class="brand-mini">
+          <div class="brand-mini-icon"><img src="./icon-192.png" alt="Brand Store" /></div>
+          <div>
+            <div class="brand-mini-title">BRAND STORE <span style="color:var(--accent)">ERP&amp;POS</span></div>
+            <div class="brand-mini-sub">لجميع خدمات التكنولوجيا</div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-left">
+        <span class="pill-badge" id="activeUserBadge">👤 المدير</span>
+        <button type="button" class="btn btn-accent btn-sm" onclick="openVoiceModal()">🎙️ المساعد</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="lockSystem()">🔒</button>
       </div>
     </header>
 
-    <!-- شريط التبويبات -->
-    <nav class="tabs-bar" id="tabsBar" aria-label="التبويبات الرئيسية">
-      <button class="tab-btn active" data-tab="dashboard">📊 الرئيسية</button>
-      <button class="tab-btn" data-tab="pos">🛒 الكاشير</button>
-      <button class="tab-btn" data-tab="services">🛠️ الخدمات</button>
-      <button class="tab-btn" data-tab="wallet">⚡ مكن الدفع والمحافظ</button>
-      <button class="tab-btn" data-tab="connect">📡 الاتصال والفيوتشرز</button>
-      <button class="tab-btn" data-tab="settings">⚙️ الإعدادات</button>
-    </nav>
-
-    <!-- 1. الرئيسية -->
-    <section class="view-panel active" id="view-dashboard">
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">📈 التقارير والتحليلات</h2>
-          <button class="btn btn-amber" id="exportCsvBtn" type="button">⬇ تصدير CSV</button>
-        </div>
-
-        <h3 style="margin: 0 0 12px; font-size: 16px;">📊 توزيع السيولة</h3>
-        <div id="liquidityContainer"></div>
-      </div>
-
-      <div class="card" style="margin-top: 14px;">
-        <h3 style="margin: 0 0 12px; font-size: 16px;">🧮 ملخص المؤشرات</h3>
-        <div class="kpi-stack">
-          <div class="kpi-box">
-            <span class="kpi-num" id="kpiAssets">63,330.00 ج.م</span>
-            <span class="kpi-label">إجمالي الأصول المتداولة:</span>
-          </div>
-          <div class="kpi-box">
-            <span class="kpi-num" id="kpiInvoices">1</span>
-            <span class="kpi-label">عدد الفواتير:</span>
-          </div>
+    <nav class="quick-strip" id="quickStrip"></nav>
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="side-drawer" id="sideDrawer">
+      <div class="drawer-head">
+        <div class="brand-mini-icon" style="width:44px;height:44px;"><img src="./icon-192.png" alt="Brand Store" /></div>
+        <div>
+          <div style="font-weight:900;font-size:0.95rem;">BRAND STORE</div>
+          <div style="font-size:0.75rem;color:var(--accent);font-weight:700;">لجميع خدمات التكنولوجيا</div>
         </div>
       </div>
-    </section>
-
-    <!-- 2. الكاشير -->
-    <section class="view-panel" id="view-pos">
-      <div class="card">
-        <h2 class="section-title">🛒 الكاشير والفواتير</h2>
-        <form id="invoiceForm" class="grid-2" style="margin-top: 12px;">
-          <div class="form-group">
-            <label for="invCustomer">اسم العميل</label>
-            <input id="invCustomer" type="text" placeholder="عميل نقدي" required />
-          </div>
-          <div class="form-group">
-            <label for="invItem">الصنف / الخدمة</label>
-            <input id="invItem" type="text" placeholder="صيانة لابتوب / إكسسوار" required />
-          </div>
-          <div class="form-group">
-            <label for="invAmount">المبلغ (ج.م)</label>
-            <input id="invAmount" type="number" step="0.01" min="1" required />
-          </div>
-          <div class="form-group">
-            <label for="invChannel">قناة السيولة</label>
-            <select id="invChannel">
-              <option value="cash">الخزنة</option>
-              <option value="bank">البنك</option>
-              <option value="wallets">المحافظ</option>
-              <option value="pos">المكن</option>
-            </select>
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <button class="btn btn-green" type="submit">➕ تسجيل فاتورة جديدة</button>
-          </div>
-        </form>
-
-        <div class="table-wrap" style="margin-top: 16px;">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>العميل</th>
-                <th>البند</th>
-                <th>القناة</th>
-                <th>القيمة</th>
-              </tr>
-            </thead>
-            <tbody id="invoicesBody"></tbody>
-          </table>
-        </div>
+      <div class="drawer-nav" id="drawerNav"></div>
+      <div style="padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;">
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="exportBackupJSON()">💾 نسخة JSON</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="lockSystem()">🔒 قفل</button>
       </div>
-    </section>
+    </aside>
 
-    <!-- 3. الخدمات -->
-    <section class="view-panel" id="view-services">
-      <div class="card">
-        <h2 class="section-title">🛠️ خدمات الصيانة والتكنولوجيا</h2>
-        <p style="color: var(--text-muted); font-size: 13px; margin-top: 6px;">
-          إدارة طلبات الصيانة والدعم الفني والبرمجيات لفرع براند ستور — اسطنها.
-        </p>
+    <main class="main-wrap">
+      <section id="tab-dashboard" class="tab-page active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">📊 لوحة التحكم الرئيسية</h1>
+            <p class="page-desc">نظرة لحظية مترابطة على الخزينة، مكن الشحن، المحافظ، المخزون، وحركة اليوم</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="switchTab('pos')">🛒 الكاشير</button>
+            <button class="btn btn-accent btn-sm" onclick="switchTab('machines')">⚡ مكن الشحن</button>
+            <button class="btn btn-ghost btn-sm" onclick="openVoiceModal()">🎙️ المساعد الصوتي</button>
+          </div>
+        </div>
+        <div class="grid-4" id="dashKpis"></div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title"><span>⚡ أرصدة ماكينات الشحن والمحافظ</span></div><div id="dashBalances"></div></div>
+          <div class="card"><div class="card-title"><span>🕒 آخر حركات اليوم</span></div><div id="dashRecentLogs"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-pos" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">🛒 الكاشير الموحد (POS)</h1></div></div>
         <div class="grid-2">
           <div class="card">
-            <strong>صيانة أجهزة اللابتوب والكمبيوتر</strong>
-            <p style="font-size: 12.5px; color: var(--text-muted);">تشخيص الأعطال، البطاريات، الأنظمة، وتنظيف وتبريد الأجهزة.</p>
+            <div class="card-title"><span>🔍 بحث فوري شامل</span></div>
+            <input type="text" id="posSearchInput" class="input" placeholder="ابحث عن منتج أو خدمة أو ماكينة..." oninput="renderPosCatalog()" style="margin-bottom:12px;" />
+            <div id="posCatalogList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:9px;max-height:420px;overflow-y:auto;"></div>
           </div>
           <div class="card">
-            <strong>خدمات الشبكات والبرمجيات</strong>
-            <p style="font-size: 12.5px; color: var(--text-muted);">تثبيت الأنظمة، حل مشكلات الطابعات، والنسخ الاحتياطي المحلي.</p>
+            <div class="card-title"><span>🧾 السلة</span><button class="btn btn-ghost btn-sm" onclick="clearPosCart()">إفراغ</button></div>
+            <div id="posCartItems" style="min-height:150px;margin-bottom:12px;"></div>
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div class="form-group" style="margin:0;"><label>العميل</label><select id="posCustomerSelect" class="input"></select></div>
+              <div class="form-group" style="margin:0;"><label>الدفع</label><select id="posPaymentMethod" class="input"><option value="نقدي">نقدي</option><option value="محفظة">محفظة</option><option value="آجل">آجل</option></select></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:12px;background:var(--surface-soft);border-radius:12px;margin-bottom:12px;">
+              <b>الإجمالي:</b><b id="posCartTotal" style="color:var(--accent);font-size:1.25rem;">0.00 ج.م</b>
+            </div>
+            <button class="btn btn-success btn-block" onclick="checkoutPos()">✅ إتمام البيع وإصدار الفاتورة</button>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4. مكن الدفع والمحافظ -->
-    <section class="view-panel" id="view-wallet">
-      <div class="card">
-        <h2 class="section-title">⚡ مكن الدفع الإلكتروني والمحافظ</h2>
-        <form id="walletForm" class="grid-2" style="margin-top: 12px;">
-          <div class="form-group">
-            <label for="walletType">نوع العملية</label>
-            <select id="walletType">
-              <option value="wallets">تحويل / استلام محافظ إلكترونية</option>
-              <option value="pos">عملية مكن الدفع (POS)</option>
-              <option value="cash">إيداع / سحب خزنة</option>
-              <option value="bank">تحويل بنكي</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="walletAmount">قيمة الحركة (ج.م)</label>
-            <input id="walletAmount" type="number" step="0.01" required />
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <button class="btn btn-blue" type="submit">💾 تحديث الرصيد</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- 5. الاتصال والفيوتشرز -->
-    <section class="view-panel" id="view-connect">
-      <div class="card">
-        <h2 class="section-title">📡 تبويبات الاتصال والفيوتشرز (Features)</h2>
-        <p style="font-size: 13px; color: var(--text-muted);">
-          الوصول السريع لقنوات التواصل الخاصة ببراند ستور واستعراض أبرز المزايا والفيوتشرز التشغيلية.
-        </p>
-
-        <div class="grid-2" style="margin-top: 12px;">
+      <section id="tab-services" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">🛠️ الخدمات التقنية والرقمية</h1></div></div>
+        <div class="grid-2">
           <div class="card">
-            <h3 style="margin: 0 0 8px; font-size: 15px;">📞 قنوات الاتصال المباشر</h3>
-            <p style="font-size: 12.5px; color: var(--text-muted);">
-              الموقع: اسطنها — كوبري الخصراوية أمام مطعم الشبراوي<br/>
-              الإدارة: م. علي غصل
-            </p>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-green" type="button" onclick="showToast('تم نسخ عنوان الفرع: اسطنها - كوبري الخصراوية أمام مطعم الشبراوي')">📋 نسخ العنوان</button>
-              <button class="btn btn-blue" type="button" onclick="speakText('مرحباً بك في براند ستور، جميع خدمات التكنولوجيا متاحة الآن.')">🔊 اختبار الصوت</button>
-            </div>
+            <div class="card-title"><span>➕ إضافة خدمة</span></div>
+            <form onsubmit="addNewService(event)">
+              <div class="form-group"><label>اسم الخدمة</label><input type="text" id="srvName" class="input" required /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>التصنيف</label><input type="text" id="srvCat" class="input" value="خدمات تقنية" /></div>
+                <div class="form-group"><label>السعر</label><input type="number" id="srvPrice" class="input" step="0.01" min="1" required /></div>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">حفظ الخدمة</button>
+            </form>
           </div>
-
           <div class="card">
-            <h3 style="margin: 0 0 8px; font-size: 15px;">✨ أبرز المزايا (Features)</h3>
-            <ul style="margin: 0; padding-right: 18px; font-size: 12.5px; color: var(--text-muted); line-height: 1.7;">
-              <li>تأكيد الرجوع ومنع الخروج المفاجئ من التطبيق.</li>
-              <li>دعم المساعد الصوتي والأوامر الصوتية.</li>
-              <li>6 سمات متكاملة مع حفظ فوري للبيانات.</li>
-              <li>تصدير واستيراد النسخ الاحتياطي بصيغة JSON و CSV.</li>
-            </ul>
+            <div class="card-title"><span>📋 الخدمات</span></div>
+            <div class="table-wrap"><table><thead><tr><th>الخدمة</th><th>التصنيف</th><th>السعر</th><th>بيع</th></tr></thead><tbody id="servicesTableBody"></tbody></table></div>
           </div>
         </div>
+      </section>
+
+      <section id="tab-machines" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">⚡ مكن الشحن (أوباي • أمان • فوري)</h1></div></div>
+        <div class="grid-3" id="machineCardsRow"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>📲 تنفيذ عملية شحن أو فاتورة</span></div>
+            <form onsubmit="executeMachineOp(event)">
+              <div class="form-group"><label>الماكينة</label><div class="machine-tabs" id="machineSelectorPills"></div></div>
+              <div class="form-group"><label>الشبكة / المزود</label><div class="operator-pills" id="operatorSelectorPills"></div></div>
+              <div class="grid-2">
+                <div class="form-group"><label>الخدمة</label><select id="machineServiceType" class="input"></select></div>
+                <div class="form-group"><label>الرقم / الحساب</label><input type="text" id="machinePhone" class="input" placeholder="01xxxxxxxxx" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>القيمة (ج.م)</label><input type="number" id="machineAmount" class="input" step="0.01" min="1" required /></div>
+                <div class="form-group"><label>الربح / العمولة</label><input type="number" id="machineFee" class="input" step="0.01" min="0" value="2" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">⚡ تنفيذ ومزامنة الخزينة</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>➕ تغذية أو إضافة خدمة / شبكة</span></div>
+            <form onsubmit="topupMachineBalance(event)" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+              <div class="grid-2">
+                <div class="form-group"><label>الماكينة</label><select id="topupMachineSelect" class="input"></select></div>
+                <div class="form-group"><label>مبلغ التغذية</label><input type="number" id="topupMachineAmount" class="input" min="1" step="0.01" required /></div>
+              </div>
+              <button type="submit" class="btn btn-accent btn-sm btn-block">💰 تغذية الرصيد</button>
+            </form>
+            <form onsubmit="addCustomMachineService(event)" style="margin-bottom:12px;">
+              <label style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">إضافة خدمة جديدة</label>
+              <div style="display:flex;gap:8px;margin-top:5px;">
+                <input type="text" id="newMachineServiceName" class="input" placeholder="اسم الخدمة الجديدة..." required />
+                <button type="submit" class="btn btn-success btn-sm">إضافة</button>
+              </div>
+            </form>
+            <form onsubmit="addCustomMachineOperator(event)">
+              <label style="font-size:0.82rem;color:var(--text-muted);font-weight:700;">إضافة شبكة / مزود جديد</label>
+              <div style="display:flex;gap:8px;margin-top:5px;">
+                <input type="text" id="newMachineOpName" class="input" placeholder="اسم الشبكة أو المزود..." required />
+                <button type="submit" class="btn btn-ghost btn-sm">إضافة</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-wallets" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">💳 المحافظ الإلكترونية</h1></div></div>
+        <div class="grid-4" id="walletCardsRow"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>🔄 حركة محفظة</span></div>
+            <form onsubmit="executeWalletOp(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>المحفظة</label><select id="walletSelect" class="input"></select></div>
+                <div class="form-group"><label>العملية</label><select id="walletOpType" class="input"><option value="transfer_out">تحويل صادر (+خزينة)</option><option value="cash_in">استلام / إيداع (-خزينة)</option></select></div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group"><label>الرقم</label><input type="text" id="walletPhone" class="input" /></div>
+                <div class="form-group"><label>المبلغ</label><input type="number" id="walletAmount" class="input" min="1" step="0.01" required /></div>
+                <div class="form-group"><label>العمولة</label><input type="number" id="walletFee" class="input" min="0" step="0.01" value="5" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">✅ تنفيذ العملية</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-title"><span>➕ إضافة محفظة</span></div>
+            <form onsubmit="addNewWallet(event)">
+              <div class="form-group"><label>اسم المحفظة</label><input type="text" id="newWalletName" class="input" required /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>الرقم / الحساب</label><input type="text" id="newWalletNum" class="input" /></div>
+                <div class="form-group"><label>الرصيد الافتتاحي</label><input type="number" id="newWalletBal" class="input" value="0" min="0" step="0.01" /></div>
+              </div>
+              <button type="submit" class="btn btn-accent btn-block">حفظ المحفظة</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-inventory" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">📦 المخزون والأصناف</h1></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>➕ إضافة صنف</span></div>
+            <form onsubmit="addInventoryItem(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>اسم الصنف</label><input type="text" id="invName" class="input" required /></div>
+                <div class="form-group"><label>الكود</label><input type="text" id="invSku" class="input" /></div>
+              </div>
+              <div class="grid-3">
+                <div class="form-group"><label>التكلفة</label><input type="number" id="invCost" class="input" min="0" step="0.01" required /></div>
+                <div class="form-group"><label>البيع</label><input type="number" id="invPrice" class="input" min="1" step="0.01" required /></div>
+                <div class="form-group"><label>الكمية</label><input type="number" id="invQty" class="input" min="1" value="10" required /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">💾 حفظ الصنف</button>
+            </form>
+          </div>
+          <div class="card"><div class="card-title"><span>📋 الجرد</span></div><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الكود</th><th>التكلفة</th><th>البيع</th><th>الكمية</th><th>إجراء</th></tr></thead><tbody id="inventoryTableBody"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="tab-customers" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">👥 العملاء وحسابات الآجل</h1></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>➕ إضافة عميل</span></div>
+            <form onsubmit="addCustomer(event)">
+              <div class="form-group"><label>الاسم</label><input type="text" id="custName" class="input" required /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>الهاتف</label><input type="text" id="custPhone" class="input" /></div>
+                <div class="form-group"><label>مديونية افتتاحية</label><input type="number" id="custDebt" class="input" value="0" min="0" step="0.01" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">حفظ العميل</button>
+            </form>
+          </div>
+          <div class="card"><div class="card-title"><span>📒 العملاء</span></div><div class="table-wrap"><table><thead><tr><th>العميل</th><th>الهاتف</th><th>المديونية</th><th>تحصيل</th></tr></thead><tbody id="customersTableBody"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="tab-repairs" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">🔧 الصيانة والاستلام</h1></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>📝 استلام جهاز</span></div>
+            <form onsubmit="addRepairTicket(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>العميل</label><input type="text" id="repClient" class="input" required /></div>
+                <div class="form-group"><label>الهاتف</label><input type="text" id="repPhone" class="input" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>الجهاز</label><input type="text" id="repDevice" class="input" required /></div>
+                <div class="form-group"><label>التكلفة</label><input type="number" id="repCost" class="input" min="0" step="0.01" required /></div>
+              </div>
+              <div class="form-group"><label>العطل</label><input type="text" id="repIssue" class="input" required /></div>
+              <button type="submit" class="btn btn-primary btn-block">📥 فتح تذكرة</button>
+            </form>
+          </div>
+          <div class="card"><div class="card-title"><span>🛠️ التذاكر</span></div><div class="table-wrap"><table><thead><tr><th>العميل</th><th>الجهاز</th><th>العطل</th><th>التكلفة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="repairsTableBody"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="tab-employees" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">🧑‍💼 الموظفين والرواتب</h1></div></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>➕ إضافة موظف</span></div>
+            <form onsubmit="addEmployee(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>الاسم</label><input type="text" id="empName" class="input" required /></div>
+                <div class="form-group"><label>الوظيفة</label><input type="text" id="empRole" class="input" value="كاشير ومبيعات" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>الراتب الأساسي</label><input type="number" id="empSalary" class="input" min="0" step="0.01" required /></div>
+                <div class="form-group"><label>الهاتف</label><input type="text" id="empPhone" class="input" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">💾 حفظ الموظف</button>
+            </form>
+          </div>
+          <div class="card"><div class="card-title"><span>📋 الموظفون</span></div><div class="table-wrap"><table><thead><tr><th>الموظف</th><th>الوظيفة</th><th>الراتب</th><th>السلف</th><th>الصافي</th><th>إجراءات</th></tr></thead><tbody id="employeesTableBody"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="tab-accounting" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">💰 الحسابات والخزينة</h1></div></div>
+        <div class="grid-3" id="accountingKpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>💸 حركة خزينة</span></div>
+            <form onsubmit="addAccountingEntry(event)">
+              <div class="grid-2">
+                <div class="form-group"><label>النوع</label><select id="accType" class="input"><option value="expense">مصروف (-خزينة)</option><option value="income">إيداع (+خزينة)</option></select></div>
+                <div class="form-group"><label>المبلغ</label><input type="number" id="accAmount" class="input" min="1" step="0.01" required /></div>
+              </div>
+              <div class="form-group"><label>البيان</label><input type="text" id="accNote" class="input" required /></div>
+              <button type="submit" class="btn btn-primary btn-block">تسجيل الحركة</button>
+            </form>
+          </div>
+          <div class="card"><div class="card-title"><span>📑 القيود</span></div><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>البيان</th><th>النوع</th><th>المبلغ</th></tr></thead><tbody id="accountingTableBody"></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="tab-reports" class="tab-page">
+        <div class="page-header">
+          <div><h1 class="page-title">📈 التقارير والتحليلات</h1></div>
+          <button class="btn btn-accent btn-sm" onclick="exportReportsCSV()">📥 تصدير CSV</button>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-title"><span>📊 توزيع السيولة</span></div><div id="reportsSvgChart"></div></div>
+          <div class="card"><div class="card-title"><span>🧮 ملخص المؤشرات</span></div><div id="reportsSummaryList"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-invoices" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">🧾 الفواتير والطباعة</h1></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>التفاصيل</th><th>الدفع</th><th>الإجمالي</th><th>طباعة</th></tr></thead><tbody id="invoicesTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-daily" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">🕒 حركة اليوم</h1></div></div>
+        <div class="card"><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>القسم</th><th>العملية</th><th>المبلغ</th><th>بواسطة</th></tr></thead><tbody id="dailyTableBody"></tbody></table></div></div>
+      </section>
+
+      <section id="tab-settings" class="tab-page">
+        <div class="page-header"><div><h1 class="page-title">⚙️ الإعدادات</h1></div></div>
+
+        <div class="accordion-card open">
+          <button type="button" class="accordion-head" onclick="toggleAccordion(this)"><span>🎨 السمات (6 سمات)</span><span>▼</span></button>
+          <div class="accordion-body" style="display:flex;flex-wrap:wrap;gap:9px;">
+            <button class="sel-pill" onclick="applyTheme('royal-glass')">🔵 الأزرق الملكي</button>
+            <button class="sel-pill" onclick="applyTheme('amber-forge')">🟠 الكهرماني</button>
+            <button class="sel-pill" onclick="applyTheme('emerald-prism')">🟢 الزمردي</button>
+            <button class="sel-pill" onclick="applyTheme('cyber-violet')">🟣 البنفسجي</button>
+            <button class="sel-pill" onclick="applyTheme('obsidian-gold')">🟡 الذهبي</button>
+            <button class="sel-pill" onclick="applyTheme('arctic-light')">☀️ النهاري</button>
+          </div>
+        </div>
+
+        <div class="accordion-card">
+          <button type="button" class="accordion-head" onclick="toggleAccordion(this)"><span>🎙️ إعدادات المساعد الصوتي</span><span>▼</span></button>
+          <div class="accordion-body">
+            <div class="grid-3">
+              <div class="form-group"><label>الحالة</label><select id="setVoiceEnabled" class="input" onchange="saveVoiceSettings()"><option value="true">مفعّل</option><option value="false">معطّل</option></select></div>
+              <div class="form-group"><label>اللهجة</label><select id="setVoiceLang" class="input" onchange="saveVoiceSettings()"><option value="ar-EG">مصر (ar-EG)</option><option value="ar-SA">السعودية / فصحى (ar-SA)</option></select></div>
+              <div class="form-group"><label>النطق الصوتي</label><select id="setVoiceSpeak" class="input" onchange="saveVoiceSettings()"><option value="true">مفعّل</option><option value="false">صامت</option></select></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="testVoicePlayback()">🔊 تجربة الصوت</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="clearVoiceHistory()">🗑️ مسح السجل</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-card">
+          <button type="button" class="accordion-head" onclick="toggleAccordion(this)"><span>💾 النسخ الاحتياطي (JSON)</span><span>▼</span></button>
+          <div class="accordion-body" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-success btn-sm" onclick="exportBackupJSON()">⬇️ تصدير JSON</button>
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">⬆️ استيراد JSON<input type="file" accept=".json" style="display:none" onchange="importBackupJSON(event)" /></label>
+            <button type="button" class="btn btn-danger btn-sm" onclick="resetDemoData()">⚠️ إعادة ضبط</button>
+          </div>
+        </div>
+
+        <div class="dev-credit-box">
+          <h4>BRAND STORE ERP&amp;POS — لجميع خدمات التكنولوجيا</h4>
+          <p>تصميم وتطوير: <b>م. علي غصل</b> | جميع الحقوق محفوظة © 2026</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="voiceModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-weight:900;">🎙️ المساعد الصوتي الذكي</h3>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeVoiceModal()">✕</button>
       </div>
-    </section>
-
-    <!-- 6. الإعدادات -->
-    <section class="view-panel" id="view-settings">
-      <div class="card">
-        <h2 class="section-title">⚙️ الإعدادات</h2>
-
-        <!-- السمات -->
-        <div class="accordion open" id="accThemes">
-          <button class="accordion-header" type="button" onclick="toggleAccordion('accThemes')">
-            <span>🎨 السمات (6 سمات)</span>
-            <span>▼</span>
-          </button>
-          <div class="accordion-body">
-            <div class="themes-grid">
-              <button class="theme-chip" data-set-theme="royal-blue" type="button">
-                <span>الأزرق الملكي</span><span class="dot" style="background:#3b82f6"></span>
-              </button>
-              <button class="theme-chip active" data-set-theme="amber" type="button">
-                <span>الكهرماني</span><span class="dot" style="background:#f59e0b"></span>
-              </button>
-              <button class="theme-chip" data-set-theme="emerald" type="button">
-                <span>الزمردي</span><span class="dot" style="background:#10b981"></span>
-              </button>
-              <button class="theme-chip" data-set-theme="purple" type="button">
-                <span>البنفسجي</span><span class="dot" style="background:#a855f7"></span>
-              </button>
-              <button class="theme-chip" data-set-theme="gold" type="button">
-                <span>الذهبي</span><span class="dot" style="background:#eab308"></span>
-              </button>
-              <button class="theme-chip" data-set-theme="day" type="button">
-                <span>النهاري</span><span class="dot" style="background:#facc15"></span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- إعدادات المساعد الصوتي -->
-        <div class="accordion open" id="accVoice">
-          <button class="accordion-header" type="button" onclick="toggleAccordion('accVoice')">
-            <span>🎤 إعدادات المساعد الصوتي</span>
-            <span>▼</span>
-          </button>
-          <div class="accordion-body">
-            <div class="form-group">
-              <label for="voiceRepliesToggle">الرد الصوتي التلقائي (TTS)</label>
-              <select id="voiceRepliesToggle">
-                <option value="on">مفعل</option>
-                <option value="off">متوقف</option>
-              </select>
-            </div>
-            <p id="voiceStatusText" style="font-size: 12px; color: var(--text-muted); margin: 6px 0 10px;">
-              اضغط على زر "المساعد" في الأعلى للتحدث بالأوامر (مثال: "الرئيسية"، "الكاشير"، "الاتصال"، "الإعدادات").
-            </p>
-            <button class="btn btn-blue" type="button" id="testVoiceBtn">🔊 تجربة الصوت الآن</button>
-          </div>
-        </div>
-
-        <!-- النسخ الاحتياطي JSON -->
-        <div class="accordion open" id="accBackup">
-          <button class="accordion-header" type="button" onclick="toggleAccordion('accBackup')">
-            <span>💾 النسخ الاحتياطي (JSON)</span>
-            <span>▼</span>
-          </button>
-          <div class="accordion-body">
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-              <button class="btn btn-green" type="button" id="exportJsonBtn">⬇ تصدير JSON</button>
-              <button class="btn btn-amber" type="button" id="importJsonBtn">⬆ استيراد JSON</button>
-              <button class="btn btn-red" type="button" id="resetDataBtn">⚠️ إعادة ضبط</button>
-              <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
-            </div>
-          </div>
-        </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="runVoiceQuery('كام رصيد الخزينة؟')">💰 الخزينة</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="runVoiceQuery('أرصدة مكن الشحن')">⚡ مكن الشحن</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="runVoiceQuery('أرصدة المحافظ')">💳 المحافظ</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="runVoiceQuery('افتح الكاشير')">🛒 الكاشير</button>
       </div>
-    </section>
-
-    <div class="footer-banner">
-      BRAND STORE ERP&amp;POS — لجميع خدمات التكنولوجيا
+      <div class="voice-log" id="voiceLogBox"></div>
+      <form onsubmit="handleVoiceFormSubmit(event)" style="display:flex;gap:8px;">
+        <button type="button" id="micBtn" class="btn btn-accent" onclick="toggleMicListen()">🎤</button>
+        <input type="text" id="voiceTextInput" class="input" placeholder="اسأل أو اكتب أمراً..." />
+        <button type="submit" class="btn btn-primary">إرسال</button>
+      </form>
     </div>
   </div>
 
-  <!-- نافذة التأكيد (لزر الرجوع والعمليات الحساسة) -->
-  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <h3 style="margin: 0 0 8px; font-size: 16px;" id="modalTitle">تأكيد الإجراء</h3>
-      <p style="margin: 0; font-size: 13.5px; color: var(--text-muted);" id="modalMessage">هل أنت متأكد؟</p>
-      <div class="modal-actions">
-        <button class="btn btn-ghost" type="button" id="modalCancelBtn">إلغاء</button>
-        <button class="btn btn-red" type="button" id="modalOkBtn">تأكيد</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toastBox"></div>
+  <div id="printArea" style="display:none;"></div>
+  <div id="toastBox"></div>
 
   <script>
-    const STORAGE_KEY = "BRAND_STORE_ERP_POS_STATE_V2";
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
-    const DEFAULT_STATE = {
-      theme: "amber",
-      activeTab: "dashboard",
-      voiceReplies: true,
-      liquidity: {
-        cash: 15450,
-        bank: 13150,
-        wallets: 27100,
-        pos: 7630
-      },
-      invoicesCount: 1,
-      invoices: [
-        { id: 1001, customer: "عميل أولي", item: "فاتورة افتتاحية", channel: "cash", amount: 63330 }
-      ]
-    };
+    const STORAGE_KEY = 'brand_store_erp_pos_flat_v2';
+    const TABS = [
+      { id: 'dashboard', icon: '📊', label: 'الرئيسية' },
+      { id: 'pos', icon: '🛒', label: 'الكاشير' },
+      { id: 'services', icon: '🛠️', label: 'الخدمات' },
+      { id: 'machines', icon: '⚡', label: 'مكن الشحن' },
+      { id: 'wallets', icon: '💳', label: 'المحافظ' },
+      { id: 'inventory', icon: '📦', label: 'المخزون' },
+      { id: 'customers', icon: '👥', label: 'العملاء' },
+      { id: 'repairs', icon: '🔧', label: 'الصيانة' },
+      { id: 'employees', icon: '🧑‍💼', label: 'الموظفين' },
+      { id: 'accounting', icon: '💰', label: 'الحسابات' },
+      { id: 'reports', icon: '📈', label: 'التقارير' },
+      { id: 'invoices', icon: '🧾', label: 'الفواتير' },
+      { id: 'daily', icon: '🕒', label: 'حركة اليوم' },
+      { id: 'settings', icon: '⚙️', label: 'الإعدادات' }
+    ];
+
+    function defaultState() {
+      return {
+        theme: 'royal-glass',
+        currentUser: 'م. علي غصل (المدير)',
+        cashbox: 15450,
+        machines: [
+          { id: 'opay', name: 'أوباي (OPay)', balance: 4200 },
+          { id: 'aman', name: 'أمان (Aman)', balance: 3850 },
+          { id: 'fawry', name: 'فوري (Fawry)', balance: 5100 }
+        ],
+        machineOperators: ['فودافون', 'اتصالات', 'أورانج', 'وي'],
+        machineServices: ['شحن رصيد', 'تجديد باقة', 'فاتورة موبايل', 'كارت فكه', 'فاتورة أرضي', 'فاتورة نت', 'أخرى'],
+        selectedMachineId: 'opay',
+        selectedOperator: 'فودافون',
+        wallets: [
+          { id: 'w1', name: 'فودافون كاش', number: '01000000001', balance: 8500 },
+          { id: 'w2', name: 'إنستاباي', number: 'brandstore@instapay', balance: 12300 },
+          { id: 'w3', name: 'اتصالات كاش', number: '01100000002', balance: 3400 },
+          { id: 'w4', name: 'أورنج / وي باي', number: '01200000003', balance: 2900 }
+        ],
+        inventory: [
+          { id: 'p1', sku: 'BS-101', name: 'شاحن سريع 25W أصلي', cost: 220, price: 320, qty: 15 },
+          { id: 'p2', sku: 'BS-102', name: 'سماعة بلوتوث لاسلكية', cost: 310, price: 450, qty: 9 },
+          { id: 'p3', sku: 'BS-103', name: 'كابل Type-C مضفر', cost: 55, price: 100, qty: 28 }
+        ],
+        services: [
+          { id: 's1', name: 'تنزيل ويندوز + تعريفات', cat: 'سوفت وير', price: 150 },
+          { id: 's2', name: 'صيانة وتنظيف لابتوب', cat: 'هاردوير', price: 200 },
+          { id: 's3', name: 'طباعة وتصوير مستندات', cat: 'خدمات', price: 25 }
+        ],
+        customers: [
+          { id: 'c0', name: 'عميل نقدي عام', phone: '-', debt: 0 },
+          { id: 'c1', name: 'أحمد محمود', phone: '01012345678', debt: 450 }
+        ],
+        repairs: [
+          { id: 'R-101', client: 'كريم سامي', phone: '01055443322', device: 'لابتوب Dell', issue: 'بطارية وويندوز', cost: 950, status: 'قيد الصيانة' }
+        ],
+        employees: [
+          { id: 'e1', name: 'م. علي غصل', role: 'المدير العام', phone: '01000000000', salary: 8000, advance: 0, presentToday: true },
+          { id: 'e2', name: 'أحمد طارق', role: 'كاشير ومبيعات', phone: '01022334455', salary: 4500, advance: 300, presentToday: true }
+        ],
+        accounting: [{ time: '09:30 ص', note: 'رصيد افتتاحي للخزينة', type: 'income', amount: 15450 }],
+        invoices: [{ id: 'INV-1001', date: '2026-12-16 10:00', customer: 'عميل نقدي عام', summary: 'شاحن سريع 25W أصلي × 1', payment: 'نقدي', total: 320 }],
+        dailyLogs: [{ time: '10:00 ص', module: 'الكاشير', action: 'فاتورة مبيعات #INV-1001', amount: 320, user: 'المدير' }],
+        voiceSettings: { enabled: true, lang: 'ar-EG', speak: true, rate: 1.0 },
+        voiceHistory: [{ from: 'bot', text: 'أهلاً بك في براند ستور لجميع خدمات التكنولوجيا!' }]
+      };
+    }
 
     let state = loadState();
-    let pendingConfirmAction = null;
-    let tabHistory = ["dashboard"];
+    let posCart = [];
+    let lastBackPress = 0;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          liquidity: {
-            ...DEFAULT_STATE.liquidity,
-            ...(parsed.liquidity || {})
-          }
-        };
-      } catch (e) {
-        return structuredClone(DEFAULT_STATE);
-      }
+        return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+      } catch (e) { return defaultState(); }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+    function persistState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ج.م';
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
     }
 
     function showToast(msg) {
-      const box = document.getElementById("toastBox");
+      const box = document.getElementById('toastBox');
       box.textContent = msg;
-      box.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => box.classList.remove("show"), 2600);
+      box.classList.add('show');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.remove('show'), 2500);
     }
 
-    function openConfirm(title, message, onOk) {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalMessage").textContent = message;
-      pendingConfirmAction = onOk;
-      document.getElementById("confirmModal").classList.add("open");
+    function addDailyLog(module, action, amount) {
+      state.dailyLogs.unshift({ time: nowTime(), module, action, amount: Number(amount || 0), user: state.currentUser });
+      if (state.dailyLogs.length > 200) state.dailyLogs.pop();
     }
 
-    function closeConfirm() {
-      pendingConfirmAction = null;
-      document.getElementById("confirmModal").classList.remove("open");
+    function createInvoiceRecord(customer, summary, payment, total) {
+      const inv = { id: 'INV-' + (1001 + state.invoices.length), date: new Date().toLocaleString('sv-SE').slice(0, 16), customer, summary, payment, total: Number(total || 0) };
+      state.invoices.unshift(inv);
+      return inv;
     }
 
-    document.getElementById("modalCancelBtn").addEventListener("click", closeConfirm);
-    document.getElementById("modalOkBtn").addEventListener("click", () => {
-      const fn = pendingConfirmAction;
-      closeConfirm();
-      if (typeof fn === "function") fn();
+    function switchAuthMode(mode, btn) {
+      document.querySelectorAll('.auth-tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('authQuickPane').style.display = mode === 'quick' ? 'block' : 'none';
+      document.getElementById('authCredsPane').style.display = mode === 'creds' ? 'block' : 'none';
+      document.getElementById('authPinPane').style.display = mode === 'pin' ? 'block' : 'none';
+    }
+
+    function handleCredsLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value.trim();
+      if (u === 'admin' && p === '1234') loginSuccess('م. علي غصل (المدير)');
+      else if (u === 'cashier' && p === '1111') loginSuccess('الكاشير');
+      else showToast('⚠️ بيانات الدخول غير صحيحة');
+    }
+
+    function handlePinLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('loginPin').value.trim();
+      if (pin === '2026') loginSuccess('م. علي غصل (المدير)');
+      else if (pin === '0000') loginSuccess('الكاشير');
+      else showToast('⚠️ رمز PIN غير صحيح');
+    }
+
+    function loginSuccess(userName) {
+      state.currentUser = userName;
+      persistState();
+      document.getElementById('activeUserBadge').textContent = '👤 ' + userName;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.add('active');
+      applyTheme(state.theme, true);
+      buildNavigation();
+      renderAll();
+    }
+
+    function lockSystem() {
+      closeDrawer();
+      document.getElementById('appShell').classList.remove('active');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    function buildNavigation() {
+      const strip = document.getElementById('quickStrip');
+      const drawer = document.getElementById('drawerNav');
+      strip.innerHTML = '';
+      drawer.innerHTML = '';
+      TABS.forEach((t, idx) => {
+        const b1 = document.createElement('button');
+        b1.type = 'button';
+        b1.className = 'q-tab' + (idx === 0 ? ' active' : '');
+        b1.dataset.tab = t.id;
+        b1.textContent = `${t.icon} ${t.label}`;
+        b1.onclick = () => switchTab(t.id);
+        strip.appendChild(b1);
+
+        const b2 = document.createElement('button');
+        b2.type = 'button';
+        b2.className = 'nav-item' + (idx === 0 ? ' active' : '');
+        b2.dataset.tab = t.id;
+        b2.innerHTML = `<span class="nav-item-label"><span>${t.icon}</span><span>${t.label}</span></span><span>‹</span>`;
+        b2.onclick = () => { switchTab(t.id); closeDrawer(); };
+        drawer.appendChild(b2);
+      });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      const el = document.getElementById('tab-' + tabId);
+      if (el) el.classList.add('active');
+      document.querySelectorAll('.q-tab, .nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tabId));
+      renderAll();
+    }
+
+    function toggleDrawer() {
+      document.getElementById('sideDrawer').classList.toggle('open');
+      document.getElementById('drawerBackdrop').classList.toggle('open');
+    }
+    function closeDrawer() {
+      document.getElementById('sideDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.remove('open');
+    }
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (touchStartX > window.innerWidth - 36 && dx < -55) {
+        document.getElementById('sideDrawer').classList.add('open');
+        document.getElementById('drawerBackdrop').classList.add('open');
+      } else if (dx > 75 && document.getElementById('sideDrawer').classList.contains('open')) closeDrawer();
+    }, { passive: true });
+
+    window.history.pushState({ page: 1 }, '', '');
+    window.addEventListener('popstate', () => {
+      const now = Date.now();
+      if (now - lastBackPress < 2200) lockSystem();
+      else { lastBackPress = now; showToast('اضغط مرة أخرى لتأكيد الخروج / قفل البرنامج'); window.history.pushState({ page: 1 }, '', ''); }
     });
-
-    function applyTheme(themeName) {
-      state.theme = themeName;
-      document.body.setAttribute("data-theme", themeName);
-      document.querySelectorAll(".theme-chip").forEach((chip) => {
-        chip.classList.toggle("active", chip.getAttribute("data-set-theme") === themeName);
-      });
-      saveState();
-    }
-
-    function switchTab(tabId, pushToHistory = true) {
-      const validTabs = ["dashboard", "pos", "services", "wallet", "connect", "settings"];
-      const target = validTabs.includes(tabId) ? tabId : "dashboard";
-
-      if (pushToHistory && state.activeTab !== target) {
-        tabHistory.push(target);
-      }
-      state.activeTab = target;
-      saveState();
-
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-tab") === target);
-      });
-      document.querySelectorAll(".view-panel").forEach((panel) => {
-        panel.classList.toggle("active", panel.id === "view-" + target);
-      });
-    }
 
     function renderAll() {
-      applyTheme(state.theme || "amber");
-      switchTab(state.activeTab || "dashboard", false);
-      document.getElementById("voiceRepliesToggle").value = state.voiceReplies ? "on" : "off";
+      renderDashboard();
+      renderPosCatalog();
+      renderPosCart();
+      renderServices();
+      renderMachines();
+      renderWallets();
+      renderInventory();
+      renderCustomers();
+      renderRepairs();
+      renderEmployees();
+      renderAccounting();
+      renderReports();
+      renderInvoices();
+      renderDaily();
+      syncSettingsUI();
+    }
 
+    function renderDashboard() {
+      const totalMachines = state.machines.reduce((s, m) => s + Number(m.balance), 0);
+      const totalWallets = state.wallets.reduce((s, w) => s + Number(w.balance), 0);
+      const totalDebt = state.customers.reduce((s, c) => s + Number(c.debt), 0);
+      document.getElementById('dashKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">💰 الخزينة النقدية</div><div class="kpi-val">${fmt(state.cashbox)}</div><div class="kpi-sub">متزامن لحظياً</div></div>
+        <div class="kpi-card"><div class="kpi-label">⚡ مكن الشحن</div><div class="kpi-val">${fmt(totalMachines)}</div><div class="kpi-sub">أوباي • أمان • فوري</div></div>
+        <div class="kpi-card"><div class="kpi-label">💳 المحافظ</div><div class="kpi-val">${fmt(totalWallets)}</div><div class="kpi-sub">${state.wallets.length} محافظ</div></div>
+        <div class="kpi-card"><div class="kpi-label">👥 مديونيات العملاء</div><div class="kpi-val">${fmt(totalDebt)}</div><div class="kpi-sub">${state.invoices.length} فاتورة</div></div>
+      `;
+      document.getElementById('dashBalances').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${state.machines.map(m => `<div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--surface-soft);border-radius:10px;"><span>⚡ ${m.name}</span><b>${fmt(m.balance)}</b></div>`).join('')}
+          ${state.wallets.map(w => `<div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--surface-soft);border-radius:10px;"><span>💳 ${w.name}</span><b>${fmt(w.balance)}</b></div>`).join('')}
+        </div>
+      `;
+      document.getElementById('dashRecentLogs').innerHTML = state.dailyLogs.slice(0, 6).map(l => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">
+          <div><span class="badge badge-blue">${l.module}</span> <b>${l.action}</b></div>
+          <div style="text-align:left;"><b>${fmt(l.amount)}</b><div style="font-size:0.72rem;color:var(--text-muted);">${l.time}</div></div>
+        </div>
+      `).join('');
+    }
+
+    function renderPosCatalog() {
+      const q = (document.getElementById('posSearchInput')?.value || '').trim().toLowerCase();
       const items = [
-        { key: "cash", label: "الخزنة", color: "#3b82f6" },
-        { key: "bank", label: "البنك", color: "#f59e0b" },
-        { key: "wallets", label: "المحافظ", color: "#10b981" },
-        { key: "pos", label: "المكن", color: "#a855f7" }
-      ];
+        ...state.inventory.map(p => ({ type: 'product', id: p.id, name: p.name, sub: `مخزون: ${p.qty}`, price: p.price })),
+        ...state.services.map(s => ({ type: 'service', id: s.id, name: s.name, sub: s.cat, price: s.price })),
+        ...state.machines.map(m => ({ type: 'machine', id: m.id, name: `شحن ${m.name}`, sub: fmt(m.balance), price: 50 }))
+      ].filter(x => !q || x.name.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q));
 
-      const maxVal = Math.max(1, ...items.map((i) => Number(state.liquidity[i.key] || 0)));
-      const totalLiquidity = items.reduce((sum, i) => sum + Number(state.liquidity[i.key] || 0), 0);
+      document.getElementById('posCatalogList').innerHTML = items.map(it => `
+        <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+          <div><div style="font-weight:800;font-size:0.86rem;">${it.name}</div><div style="font-size:0.75rem;color:var(--text-muted);">${it.sub}</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><b style="color:var(--accent);">${fmt(it.price)}</b><button type="button" class="btn btn-primary btn-sm" onclick="addToPosCart('${it.type}','${it.id}')">+ أضف</button></div>
+        </div>
+      `).join('');
+      const sel = document.getElementById('posCustomerSelect');
+      if (sel) sel.innerHTML = state.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
 
-      document.getElementById("liquidityContainer").innerHTML = items.map((item) => {
-        const val = Number(state.liquidity[item.key] || 0);
-        const pct = Math.min(100, Math.round((val / maxVal) * 100));
-        return `
-          <div class="liquidity-row">
-            <span class="liquidity-label">${item.label}</span>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct}%; background:${item.color};"></div>
-            </div>
-            <span class="liquidity-val">${val.toLocaleString("en-US")}</span>
+    function addToPosCart(type, id) {
+      if (type === 'product') {
+        const p = state.inventory.find(x => x.id === id);
+        if (!p || p.qty <= 0) return showToast('⚠️ غير متوفر بالمخزون');
+        const ex = posCart.find(c => c.type === type && c.id === id);
+        if (ex) ex.qty++; else posCart.push({ type, id: p.id, name: p.name, price: p.price, qty: 1 });
+      } else if (type === 'service') {
+        const s = state.services.find(x => x.id === id);
+        if (!s) return;
+        const ex = posCart.find(c => c.type === type && c.id === id);
+        if (ex) ex.qty++; else posCart.push({ type, id: s.id, name: s.name, price: s.price, qty: 1 });
+      } else if (type === 'machine') {
+        const m = state.machines.find(x => x.id === id);
+        if (!m) return;
+        const ex = posCart.find(c => c.type === type && c.id === id);
+        if (ex) ex.qty++; else posCart.push({ type, id: m.id, name: `شحن ${m.name}`, price: 50, qty: 1 });
+      }
+      renderPosCart();
+    }
+
+    function renderPosCart() {
+      const box = document.getElementById('posCartItems');
+      if (!posCart.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;">السلة فارغة</div>';
+        document.getElementById('posCartTotal').textContent = '0.00 ج.م';
+        return;
+      }
+      let total = 0;
+      box.innerHTML = posCart.map((c, idx) => {
+        total += c.price * c.qty;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid var(--border);">
+          <div><b>${c.name}</b><div style="font-size:0.75rem;color:var(--text-muted);">${fmt(c.price)} × ${c.qty}</div></div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button class="btn btn-ghost btn-sm" onclick="changeCartQty(${idx},-1)">-</button><b>${c.qty}</b><button class="btn btn-ghost btn-sm" onclick="changeCartQty(${idx},1)">+</button>
           </div>
-        `;
-      }).join("");
-
-      document.getElementById("kpiAssets").textContent =
-        `${totalLiquidity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م`;
-      document.getElementById("kpiInvoices").textContent = String(state.invoicesCount ?? state.invoices.length ?? 1);
-
-      document.getElementById("invoicesBody").innerHTML = (state.invoices || []).map((inv, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${inv.customer || "-"}</td>
-          <td>${inv.item || "-"}</td>
-          <td>${inv.channel || "-"}</td>
-          <td>${Number(inv.amount || 0).toLocaleString("en-US")} ج.م</td>
-        </tr>
-      `).join("");
+        </div>`;
+      }).join('');
+      document.getElementById('posCartTotal').textContent = fmt(total);
     }
 
-    function toggleAccordion(id) {
-      document.getElementById(id)?.classList.toggle("open");
+    function changeCartQty(idx, d) {
+      posCart[idx].qty += d;
+      if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
+      renderPosCart();
     }
+    function clearPosCart() { posCart = []; renderPosCart(); }
 
-    // الصوت والمساعد الصوتي
-    function speakText(text) {
-      if (!state.voiceReplies) return;
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "ar-EG";
-          window.speechSynthesis.speak(utter);
+    function checkoutPos() {
+      if (!posCart.length) return showToast('⚠️ السلة فارغة');
+      const cust = state.customers.find(c => c.id === document.getElementById('posCustomerSelect').value) || state.customers[0];
+      const pay = document.getElementById('posPaymentMethod').value;
+      let total = 0;
+      posCart.forEach(item => {
+        total += item.price * item.qty;
+        if (item.type === 'product') {
+          const p = state.inventory.find(x => x.id === item.id);
+          if (p) p.qty = Math.max(0, p.qty - item.qty);
+        } else if (item.type === 'machine') {
+          const m = state.machines.find(x => x.id === item.id);
+          if (m) m.balance = Math.max(0, m.balance - item.price * item.qty);
         }
-      } catch (e) {}
-    }
-
-    function startVoiceAssistant() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const statusEl = document.getElementById("voiceStatusText");
-      const voiceBtn = document.getElementById("voiceBtn");
-
-      if (!SpeechRec) {
-        statusEl.textContent = "المتصفح أو جهاز الإدخال الحالي لا يدعم التعرف الصوتي المباشر، يمكنك استخدام أزرار التبويب أو اختبار الصوت.";
-        showToast("التعرف الصوتي غير مدعوم على هذه البيئة");
-        return;
-      }
-
-      const rec = new SpeechRec();
-      rec.lang = "ar-EG";
-      rec.interimResults = false;
-      voiceBtn.classList.add("listening");
-      statusEl.textContent = "جاري الاستماع الآن...";
-
-      rec.onresult = (event) => {
-        const transcript = (event.results[0]?.[0]?.transcript || "").trim();
-        statusEl.textContent = "تم سماع: " + transcript;
-        if (transcript.includes("رئيسية") || transcript.includes("تقارير")) {
-          switchTab("dashboard");
-          speakText("تم فتح الرئيسية");
-        } else if (transcript.includes("كاشير") || transcript.includes("فاتورة")) {
-          switchTab("pos");
-          speakText("تم فتح الكاشير");
-        } else if (transcript.includes("خدمات") || transcript.includes("صيانة")) {
-          switchTab("services");
-          speakText("تم فتح الخدمات");
-        } else if (transcript.includes("محافظ") || transcript.includes("مكن")) {
-          switchTab("wallet");
-          speakText("تم فتح مكن الدفع والمحافظ");
-        } else if (transcript.includes("اتصال") || transcript.includes("فيوتشرز")) {
-          switchTab("connect");
-          speakText("تم فتح الاتصال والفيوتشرز");
-        } else if (transcript.includes("إعدادات") || transcript.includes("سمات")) {
-          switchTab("settings");
-          speakText("تم فتح الإعدادات");
-        } else {
-          showToast("سمعت: " + transcript);
-        }
-      };
-
-      rec.onerror = () => {
-        statusEl.textContent = "تعذر التقاط الصوت أو لم يتم منح صلاحية الميكروفون.";
-      };
-
-      rec.onend = () => {
-        voiceBtn.classList.remove("listening");
-      };
-
-      try {
-        rec.start();
-      } catch (e) {
-        voiceBtn.classList.remove("listening");
-        statusEl.textContent = "تعذر بدء التسجيل الصوتي.";
-      }
-    }
-
-    // ربط الأحداث
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
-    });
-
-    document.querySelectorAll(".theme-chip").forEach((chip) => {
-      chip.addEventListener("click", () => applyTheme(chip.getAttribute("data-set-theme")));
-    });
-
-    document.getElementById("voiceBtn").addEventListener("click", startVoiceAssistant);
-    document.getElementById("testVoiceBtn").addEventListener("click", () => {
-      state.voiceReplies = true;
-      document.getElementById("voiceRepliesToggle").value = "on";
-      saveState();
-      speakText("نظام براند ستور يعمل بنجاح وجاهز للخدمة.");
-      showToast("تم تشغيل اختبار الصوت");
-    });
-
-    document.getElementById("voiceRepliesToggle").addEventListener("change", (e) => {
-      state.voiceReplies = e.target.value === "on";
-      saveState();
-    });
-
-    document.getElementById("quickFeaturesBtn").addEventListener("click", () => switchTab("connect"));
-    document.getElementById("lockBtn").addEventListener("click", () => {
-      showToast("وضع المدير نشط — م. علي غصل");
-    });
-
-    document.getElementById("invoiceForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const customer = document.getElementById("invCustomer").value.trim();
-      const item = document.getElementById("invItem").value.trim();
-      const amount = Number(document.getElementById("invAmount").value || 0);
-      const channel = document.getElementById("invChannel").value;
-      if (amount <= 0) return;
-
-      state.invoices.unshift({
-        id: Date.now(),
-        customer,
-        item,
-        channel,
-        amount
       });
-      state.invoicesCount = Number(state.invoicesCount || 0) + 1;
-      state.liquidity[channel] = Number(state.liquidity[channel] || 0) + amount;
-      saveState();
+      if (pay === 'نقدي') state.cashbox += total;
+      else if (pay === 'محفظة' && state.wallets[0]) state.wallets[0].balance += total;
+      else if (pay === 'آجل') cust.debt += total;
+
+      const summary = posCart.map(c => `${c.name} × ${c.qty}`).join(' + ');
+      const inv = createInvoiceRecord(cust.name, summary, pay, total);
+      state.accounting.unshift({ time: nowTime(), note: `فاتورة ${inv.id}`, type: 'income', amount: total });
+      addDailyLog('الكاشير', `إصدار فاتورة ${inv.id}`, total);
+      posCart = [];
+      persistState();
       renderAll();
-      e.target.reset();
-      showToast("تم تسجيل الفاتورة وتحديث السيولة");
-    });
-
-    document.getElementById("walletForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const channel = document.getElementById("walletType").value;
-      const amount = Number(document.getElementById("walletAmount").value || 0);
-      state.liquidity[channel] = Number(state.liquidity[channel] || 0) + amount;
-      saveState();
-      renderAll();
-      e.target.reset();
-      showToast("تم تحديث رصيد القناة بنجاح");
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      const rows = [
-        ["Channel", "Amount"],
-        ["Cash", state.liquidity.cash],
-        ["Bank", state.liquidity.bank],
-        ["Wallets", state.liquidity.wallets],
-        ["POS", state.liquidity.pos],
-        ["InvoicesCount", state.invoicesCount]
-      ];
-      const csv = rows.map((r) => r.join(",")).join("
-");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "brand-store-report.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير تقرير CSV");
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "brand-store-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تصدير النسخة الاحتياطية JSON");
-    });
-
-    document.getElementById("importJsonBtn").addEventListener("click", () => {
-      document.getElementById("jsonFileInput").click();
-    });
-
-    document.getElementById("jsonFileInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = JSON.parse(String(reader.result || "{}"));
-          state = {
-            ...structuredClone(DEFAULT_STATE),
-            ...imported,
-            liquidity: {
-              ...DEFAULT_STATE.liquidity,
-              ...(imported.liquidity || {})
-            }
-          };
-          saveState();
-          renderAll();
-          showToast("تم استيراد النسخة الاحتياطية بنجاح");
-        } catch (err) {
-          showToast("ملف JSON غير صالح");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("resetDataBtn").addEventListener("click", () => {
-      openConfirm(
-        "إعادة ضبط البيانات",
-        "هل تريد إعادة ضبط جميع البيانات والإعدادات إلى القيم الافتراضية؟",
-        () => {
-          state = structuredClone(DEFAULT_STATE);
-          saveState();
-          renderAll();
-          showToast("تمت إعادة الضبط");
-        }
-      );
-    });
-
-    // التحكم في زر الرجوع ومنع الإغلاق المباشر دون تأكيد
-    function handleBackNavigation() {
-      const modal = document.getElementById("confirmModal");
-      if (modal.classList.contains("open")) {
-        closeConfirm();
-        return;
-      }
-
-      if (tabHistory.length > 1) {
-        tabHistory.pop();
-        const prevTab = tabHistory[tabHistory.length - 1] || "dashboard";
-        switchTab(prevTab, false);
-        showToast("تم الرجوع للتبويب السابق");
-        return;
-      }
-
-      openConfirm(
-        "تأكيد الخروج من التطبيق",
-        "هل تريد إغلاق تطبيق BRAND STORE ERP&POS الآن؟",
-        () => {
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-              window.Capacitor.Plugins.App.exitApp();
-            } else {
-              window.close();
-            }
-          } catch (e) {}
-        }
-      );
+      showToast(`✅ تم إصدار الفاتورة ${inv.id}`);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      renderAll();
+    function addNewService(e) {
+      e.preventDefault();
+      state.services.push({ id: 's' + Date.now(), name: document.getElementById('srvName').value.trim(), cat: document.getElementById('srvCat').value.trim() || 'خدمات', price: Number(document.getElementById('srvPrice').value) });
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تمت إضافة الخدمة');
+    }
+    function renderServices() {
+      document.getElementById('servicesTableBody').innerHTML = state.services.map(s => `<tr><td><b>${s.name}</b></td><td><span class="badge badge-blue">${s.cat}</span></td><td><b>${fmt(s.price)}</b></td><td><button class="btn btn-primary btn-sm" onclick="addToPosCart('service','${s.id}');switchTab('pos')">بيع</button></td></tr>`).join('');
+    }
 
-      try {
-        history.pushState({ appGuard: true }, "", location.href);
-        window.addEventListener("popstate", () => {
-          history.pushState({ appGuard: true }, "", location.href);
-          handleBackNavigation();
-        });
-      } catch (e) {}
+    function renderMachines() {
+      document.getElementById('machineCardsRow').innerHTML = state.machines.map(m => `<div class="kpi-card"><div class="kpi-label">⚡ ماكينة شحن</div><div class="kpi-val">${m.name}</div><div class="kpi-sub">${fmt(m.balance)}</div></div>`).join('');
+      document.getElementById('machineSelectorPills').innerHTML = state.machines.map(m => `<button type="button" class="sel-pill ${state.selectedMachineId === m.id ? 'active' : ''}" onclick="state.selectedMachineId='${m.id}';renderMachines()">${m.name}</button>`).join('');
+      document.getElementById('operatorSelectorPills').innerHTML = state.machineOperators.map(op => `<button type="button" class="sel-pill ${state.selectedOperator === op ? 'active' : ''}" onclick="state.selectedOperator='${op}';renderMachines()">${op}</button>`).join('');
+      document.getElementById('machineServiceType').innerHTML = state.machineServices.map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('topupMachineSelect').innerHTML = state.machines.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+    }
 
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-          window.Capacitor.Plugins.App.addListener("backButton", () => {
-            handleBackNavigation();
-          });
-        }
-      } catch (e) {}
-    });
+    function executeMachineOp(e) {
+      e.preventDefault();
+      const mach = state.machines.find(m => m.id === state.selectedMachineId) || state.machines[0];
+      const srv = document.getElementById('machineServiceType').value;
+      const phone = document.getElementById('machinePhone').value.trim() || '-';
+      const amt = Number(document.getElementById('machineAmount').value);
+      const fee = Number(document.getElementById('machineFee').value || 0);
+      if (mach.balance < amt) return showToast('⚠️ رصيد الماكينة غير كافٍ');
+      mach.balance -= amt;
+      state.cashbox += (amt + fee);
+      const desc = `${mach.name} - ${state.selectedOperator} - ${srv} (${phone})`;
+      createInvoiceRecord('عميل شحن', desc, 'نقدي', amt + fee);
+      state.accounting.unshift({ time: nowTime(), note: desc, type: 'income', amount: amt + fee });
+      addDailyLog('مكن الشحن', desc, amt + fee);
+      e.target.reset(); document.getElementById('machineFee').value = '2';
+      persistState(); renderAll(); showToast('⚡ تم تنفيذ العملية ومزامنة الخزينة');
+    }
+
+    function topupMachineBalance(e) {
+      e.preventDefault();
+      const mach = state.machines.find(m => m.id === document.getElementById('topupMachineSelect').value);
+      const amt = Number(document.getElementById('topupMachineAmount').value);
+      if (!mach) return;
+      mach.balance += amt;
+      addDailyLog('مكن الشحن', `تغذية ${mach.name}`, amt);
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تمت التغذية');
+    }
+
+    function addCustomMachineService(e) {
+      e.preventDefault();
+      const v = document.getElementById('newMachineServiceName').value.trim();
+      if (v && !state.machineServices.includes(v)) { state.machineServices.push(v); e.target.reset(); persistState(); renderMachines(); showToast('✅ تمت إضافة الخدمة'); }
+    }
+    function addCustomMachineOperator(e) {
+      e.preventDefault();
+      const v = document.getElementById('newMachineOpName').value.trim();
+      if (v && !state.machineOperators.includes(v)) { state.machineOperators.push(v); state.selectedOperator = v; e.target.reset(); persistState(); renderMachines(); showToast('✅ تمت إضافة الشبكة'); }
+    }
+
+    function renderWallets() {
+      document.getElementById('walletCardsRow').innerHTML = state.wallets.map(w => `<div class="kpi-card"><div class="kpi-label">💳 ${w.number}</div><div class="kpi-val" style="font-size:1.15rem;">${w.name}</div><div class="kpi-sub">${fmt(w.balance)}</div></div>`).join('');
+      document.getElementById('walletSelect').innerHTML = state.wallets.map(w => `<option value="${w.id}">${w.name} (${fmt(w.balance)})</option>`).join('');
+    }
+
+    function executeWalletOp(e) {
+      e.preventDefault();
+      const w = state.wallets.find(x => x.id === document.getElementById('walletSelect').value);
+      const op = document.getElementById('walletOpType').value;
+      const phone = document.getElementById('walletPhone').value.trim() || '-';
+      const amt = Number(document.getElementById('walletAmount').value);
+      const fee = Number(document.getElementById('walletFee').value || 0);
+      if (!w) return;
+      if (op === 'transfer_out') {
+        if (w.balance < amt) return showToast('⚠️ رصيد المحفظة غير كافٍ');
+        w.balance -= amt; state.cashbox += (amt + fee);
+      } else {
+        if (state.cashbox < amt) return showToast('⚠️ رصيد الخزينة غير كافٍ');
+        w.balance += amt; state.cashbox -= (amt - fee);
+      }
+      const label = `${op === 'transfer_out' ? 'تحويل صادر' : 'استلام محفظة'} - ${w.name} (${phone})`;
+      state.accounting.unshift({ time: nowTime(), note: label, type: 'income', amount: fee });
+      addDailyLog('المحافظ', label, amt + fee);
+      e.target.reset(); document.getElementById('walletFee').value = '5';
+      persistState(); renderAll(); showToast('✅ تمت حركة المحفظة');
+    }
+
+    function addNewWallet(e) {
+      e.preventDefault();
+      state.wallets.push({ id: 'w' + Date.now(), name: document.getElementById('newWalletName').value.trim(), number: document.getElementById('newWalletNum').value.trim() || '-', balance: Number(document.getElementById('newWalletBal').value || 0) });
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تمت إضافة المحفظة');
+    }
+
+    function addInventoryItem(e) {
+      e.preventDefault();
+      state.inventory.push({ id: 'p' + Date.now(), name: document.getElementById('invName').value.trim(), sku: document.getElementById('invSku').value.trim() || ('BS-' + (100 + state.inventory.length)), cost: Number(document.getElementById('invCost').value), price: Number(document.getElementById('invPrice').value), qty: Number(document.getElementById('invQty').value) });
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تم حفظ الصنف');
+    }
+    function renderInventory() {
+      document.getElementById('inventoryTableBody').innerHTML = state.inventory.map(p => `<tr><td><b>${p.name}</b></td><td>${p.sku}</td><td>${fmt(p.cost)}</td><td><b>${fmt(p.price)}</b></td><td><span class="badge ${p.qty <= 3 ? 'badge-red' : 'badge-green'}">${p.qty}</span></td><td><button class="btn btn-ghost btn-sm" onclick="restockItem('${p.id}')">+1</button></td></tr>`).join('');
+    }
+    function restockItem(id) { const p = state.inventory.find(x => x.id === id); if (p) { p.qty++; persistState(); renderAll(); } }
+
+    function addCustomer(e) {
+      e.preventDefault();
+      state.customers.push({ id: 'c' + Date.now(), name: document.getElementById('custName').value.trim(), phone: document.getElementById('custPhone').value.trim() || '-', debt: Number(document.getElementById('custDebt').value || 0) });
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تمت إضافة العميل');
+    }
+    function renderCustomers() {
+      document.getElementById('customersTableBody').innerHTML = state.customers.filter(c => c.id !== 'c0').map(c => `<tr><td><b>${c.name}</b></td><td>${c.phone}</td><td><span class="badge ${c.debt > 0 ? 'badge-amber' : 'badge-green'}">${fmt(c.debt)}</span></td><td>${c.debt > 0 ? `<button class="btn btn-success btn-sm" onclick="collectCustomerDebt('${c.id}')">تحصيل</button>` : 'مسدد'}</td></tr>`).join('');
+    }
+    function collectCustomerDebt(id) {
+      const c = state.customers.find(x => x.id === id);
+      if (!c || c.debt <= 0) return;
+      const paid = c.debt; c.debt = 0; state.cashbox += paid;
+      state.accounting.unshift({ time: nowTime(), note: `تحصيل من ${c.name}`, type: 'income', amount: paid });
+      addDailyLog('العملاء', `تحصيل مديونية ${c.name}`, paid);
+      persistState(); renderAll(); showToast('✅ تم التحصيل');
+    }
+
+    function addRepairTicket(e) {
+      e.preventDefault();
+      const rep = { id: 'R-' + (101 + state.repairs.length), client: document.getElementById('repClient').value.trim(), phone: document.getElementById('repPhone').value.trim() || '-', device: document.getElementById('repDevice').value.trim(), cost: Number(document.getElementById('repCost').value), issue: document.getElementById('repIssue').value.trim(), status: 'قيد الصيانة' };
+      state.repairs.unshift(rep); addDailyLog('الصيانة', `استلام ${rep.device}`, rep.cost);
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تم فتح التذكرة');
+    }
+    function renderRepairs() {
+      document.getElementById('repairsTableBody').innerHTML = state.repairs.map(r => `<tr><td><b>${r.client}</b></td><td>${r.device}</td><td>${r.issue}</td><td><b>${fmt(r.cost)}</b></td><td><span class="badge ${r.status === 'تم التسليم' ? 'badge-green' : 'badge-amber'}">${r.status}</span></td><td>${r.status !== 'تم التسليم' ? `<button class="btn btn-success btn-sm" onclick="deliverRepair('${r.id}')">تسليم</button>` : 'مكتمل'}</td></tr>`).join('');
+    }
+    function deliverRepair(id) {
+      const r = state.repairs.find(x => x.id === id);
+      if (!r || r.status === 'تم التسليم') return;
+      r.status = 'تم التسليم'; state.cashbox += r.cost;
+      createInvoiceRecord(r.client, `صيانة ${r.device}`, 'نقدي', r.cost);
+      state.accounting.unshift({ time: nowTime(), note: `صيانة ${r.device}`, type: 'income', amount: r.cost });
+      addDailyLog('الصيانة', `تسليم ${r.device}`, r.cost);
+      persistState(); renderAll(); showToast('✅ تم التسليم');
+    }
+
+    function addEmployee(e) {
+      e.preventDefault();
+      state.employees.push({ id: 'e' + Date.now(), name: document.getElementById('empName').value.trim(), role: document.getElementById('empRole').value.trim(), salary: Number(document.getElementById('empSalary').value), phone: document.getElementById('empPhone').value.trim() || '-', advance: 0, presentToday: true });
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تمت إضافة الموظف');
+    }
+    function renderEmployees() {
+      document.getElementById('employeesTableBody').innerHTML = state.employees.map(emp => {
+        const net = Math.max(0, emp.salary - emp.advance);
+        return `<tr><td><b>${emp.name}</b></td><td>${emp.role}</td><td>${fmt(emp.salary)}</td><td>${fmt(emp.advance)}</td><td><b>${fmt(net)}</b></td><td style="display:flex;gap:4px;"><button class="btn btn-accent btn-sm" onclick="giveEmpAdvance('${emp.id}',100)">+100 سلفة</button><button class="btn btn-success btn-sm" onclick="payEmpSalary('${emp.id}')">صرف</button></td></tr>`;
+      }).join('');
+    }
+    function giveEmpAdvance(id, amt) {
+      const emp = state.employees.find(x => x.id === id);
+      if (!emp) return;
+      emp.advance += amt; state.cashbox = Math.max(0, state.cashbox - amt);
+      state.accounting.unshift({ time: nowTime(), note: `سلفة ${emp.name}`, type: 'expense', amount: amt });
+      addDailyLog('الموظفين', `سلفة ${emp.name}`, amt);
+      persistState(); renderAll(); showToast('✅ تم تسجيل السلفة');
+    }
+    function payEmpSalary(id) {
+      const emp = state.employees.find(x => x.id === id);
+      if (!emp) return;
+      const net = Math.max(0, emp.salary - emp.advance);
+      emp.advance = 0; state.cashbox = Math.max(0, state.cashbox - net);
+      state.accounting.unshift({ time: nowTime(), note: `راتب ${emp.name}`, type: 'expense', amount: net });
+      addDailyLog('الموظفين', `صرف راتب ${emp.name}`, net);
+      persistState(); renderAll(); showToast('✅ تم صرف الراتب');
+    }
+
+    function renderAccounting() {
+      const totalIn = state.accounting.filter(a => a.type === 'income').reduce((s, a) => s + a.amount, 0);
+      const totalOut = state.accounting.filter(a => a.type === 'expense').reduce((s, a) => s + a.amount, 0);
+      document.getElementById('accountingKpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">💰 الخزينة</div><div class="kpi-val">${fmt(state.cashbox)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">📈 الواردات</div><div class="kpi-val" style="color:var(--success)">${fmt(totalIn)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">📉 المصروفات</div><div class="kpi-val" style="color:var(--danger)">${fmt(totalOut)}</div></div>
+      `;
+      document.getElementById('accountingTableBody').innerHTML = state.accounting.slice(0, 30).map(a => `<tr><td>${a.time}</td><td><b>${a.note}</b></td><td><span class="badge ${a.type === 'income' ? 'badge-green' : 'badge-red'}">${a.type === 'income' ? 'وارد' : 'مصروف'}</span></td><td><b>${fmt(a.amount)}</b></td></tr>`).join('');
+    }
+    function addAccountingEntry(e) {
+      e.preventDefault();
+      const type = document.getElementById('accType').value;
+      const amount = Number(document.getElementById('accAmount').value);
+      const note = document.getElementById('accNote').value.trim();
+      if (type === 'income') state.cashbox += amount; else state.cashbox = Math.max(0, state.cashbox - amount);
+      state.accounting.unshift({ time: nowTime(), note, type, amount });
+      addDailyLog('الحسابات', note, amount);
+      e.target.reset(); persistState(); renderAll(); showToast('✅ تم التسجيل');
+    }
+
+    function renderReports() {
+      const cash = state.cashbox, mach = state.machines.reduce((s, m) => s + m.balance, 0), wall = state.wallets.reduce((s, w) => s + w.balance, 0), invVal = state.inventory.reduce((s, p) => s + (p.cost * p.qty), 0);
+      const maxVal = Math.max(cash, mach, wall, invVal, 1);
+      const bars = [
+        { label: 'الخزينة', val: cash, color: '#2563eb' },
+        { label: 'مكن الشحن', val: mach, color: '#f59e0b' },
+        { label: 'المحافظ', val: wall, color: '#10b981' },
+        { label: 'المخزون', val: invVal, color: '#8b5cf6' }
+      ];
+      document.getElementById('reportsSvgChart').innerHTML = `<svg viewBox="0 0 420 185" style="width:100%;height:auto;">${bars.map((b, i) => {
+        const w = Math.max(12, Math.round((b.val / maxVal) * 230));
+        const y = 18 + i * 42;
+        return `<text x="410" y="${y + 18}" text-anchor="end" fill="currentColor" font-size="12" font-weight="700">${b.label}</text><rect x="${275 - w}" y="${y + 4}" width="${w}" height="20" rx="6" fill="${b.color}" /><text x="${268 - w}" y="${y + 18}" text-anchor="end" fill="currentColor" font-size="11" font-weight="700">${Math.round(b.val)}</text>`;
+      }).join('')}</svg>`;
+      document.getElementById('reportsSummaryList').innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;justify-content:space-between;padding:10px;background:var(--surface-soft);border-radius:10px;"><span>إجمالي الأصول المتداولة:</span><b style="color:var(--accent)">${fmt(cash + mach + wall + invVal)}</b></div><div style="display:flex;justify-content:space-between;padding:10px;background:var(--surface-soft);border-radius:10px;"><span>عدد الفواتير:</span><b>${state.invoices.length}</b></div></div>`;
+    }
+
+    function exportReportsCSV() {
+      const rows = [['رقم الفاتورة', 'التاريخ', 'العميل', 'التفاصيل', 'الدفع', 'الإجمالي']];
+      state.invoices.forEach(i => rows.push([i.id, i.date, i.customer, i.summary, i.payment, i.total]));
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'Brand-Store-Report.csv';
+      a.click();
+    }
+
+    function renderInvoices() {
+      document.getElementById('invoicesTableBody').innerHTML = state.invoices.map(inv => `<tr><td><b>${inv.id}</b></td><td>${inv.date}</td><td>${inv.customer}</td><td>${inv.summary}</td><td><span class="badge badge-blue">${inv.payment}</span></td><td><b>${fmt(inv.total)}</b></td><td><button class="btn btn-ghost btn-sm" onclick="printInvoice('${inv.id}')">🖨️</button></td></tr>`).join('');
+    }
+    function printInvoice(id) {
+      const inv = state.invoices.find(x => x.id === id);
+      if (!inv) return;
+      const area = document.getElementById('printArea');
+      area.style.display = 'block';
+      area.innerHTML = `<div style="max-width:380px;margin:0 auto;text-align:center;border:1px solid #ccc;padding:16px;"><h2>BRAND STORE</h2><p>لجميع خدمات التكنولوجيا</p><hr/><p><b>${inv.id}</b> | ${inv.date}</p><p>العميل: ${inv.customer} | الدفع: ${inv.payment}</p><hr/><p>${inv.summary}</p><hr/><h3>الإجمالي: ${fmt(inv.total)}</h3></div>`;
+      window.print();
+      setTimeout(() => { area.style.display = 'none'; }, 500);
+    }
+
+    function renderDaily() {
+      document.getElementById('dailyTableBody').innerHTML = state.dailyLogs.map(l => `<tr><td>${l.time}</td><td><span class="badge badge-blue">${l.module}</span></td><td><b>${l.action}</b></td><td><b>${fmt(l.amount)}</b></td><td>${l.user}</td></tr>`).join('');
+    }
+
+    function toggleAccordion(btn) { btn.parentElement.classList.toggle('open'); }
+    function applyTheme(themeId, silent) {
+      state.theme = themeId; document.documentElement.setAttribute('data-theme', themeId); persistState();
+      if (!silent) showToast('🎨 تم تغيير السمة');
+    }
+    function syncSettingsUI() {
+      if (document.getElementById('setVoiceEnabled')) {
+        document.getElementById('setVoiceEnabled').value = String(state.voiceSettings.enabled);
+        document.getElementById('setVoiceLang').value = state.voiceSettings.lang;
+        document.getElementById('setVoiceSpeak').value = String(state.voiceSettings.speak);
+      }
+    }
+    function saveVoiceSettings() {
+      state.voiceSettings = { enabled: document.getElementById('setVoiceEnabled').value === 'true', lang: document.getElementById('setVoiceLang').value, speak: document.getElementById('setVoiceSpeak').value === 'true', rate: 1.0 };
+      persistState(); showToast('✅ تم حفظ إعدادات المساعد');
+    }
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `Brand-Store-Backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+    function importBackupJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { try { state = Object.assign(defaultState(), JSON.parse(ev.target.result)); persistState(); applyTheme(state.theme, true); renderAll(); showToast('✅ تم الاستيراد'); } catch (err) { showToast('⚠️ ملف غير صالح'); } };
+      r.readAsText(f);
+    }
+    function resetDemoData() { state = defaultState(); persistState(); applyTheme(state.theme, true); renderAll(); showToast('🔄 تمت إعادة الضبط'); }
+
+    function openVoiceModal() { if (!state.voiceSettings.enabled) return showToast('⚠️ المساعد معطّل'); document.getElementById('voiceModal').classList.add('open'); renderVoiceHistory(); }
+    function closeVoiceModal() { document.getElementById('voiceModal').classList.remove('open'); }
+    function renderVoiceHistory() {
+      const box = document.getElementById('voiceLogBox');
+      box.innerHTML = state.voiceHistory.map(m => `<div class="msg-bubble ${m.from === 'user' ? 'msg-user' : 'msg-bot'}">${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function speakArabic(text) {
+      if (!state.voiceSettings.speak || !('speechSynthesis' in window)) return;
+      try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = state.voiceSettings.lang || 'ar-EG'; window.speechSynthesis.speak(u); } catch (e) {}
+    }
+    function testVoicePlayback() { speakArabic('أهلاً بك في براند ستور لجميع خدمات التكنولوجيا'); showToast('🔊 تجربة الصوت'); }
+    function clearVoiceHistory() { state.voiceHistory = [{ from: 'bot', text: 'تم مسح السجل.' }]; persistState(); renderVoiceHistory(); }
+    function handleVoiceFormSubmit(e) { e.preventDefault(); const inp = document.getElementById('voiceTextInput'); const q = inp.value.trim(); if (!q) return; inp.value = ''; runVoiceQuery(q); }
+    function runVoiceQuery(q) {
+      state.voiceHistory.push({ from: 'user', text: q });
+      const low = q.toLowerCase();
+      let reply = `رصيد الخزينة: ${fmt(state.cashbox)}.`;
+      if (low.includes('مكن') || low.includes('شحن')) reply = state.machines.map(m => `${m.name}: ${fmt(m.balance)}`).join(' | ');
+      else if (low.includes('محفظ')) reply = state.wallets.map(w => `${w.name}: ${fmt(w.balance)}`).join(' | ');
+      else if (low.includes('كاشير')) { switchTab('pos'); reply = 'تم فتح الكاشير.'; }
+      else if (low.includes('تقارير')) { switchTab('reports'); reply = 'تم فتح التقارير.'; }
+      state.voiceHistory.push({ from: 'bot', text: reply });
+      persistState(); renderVoiceHistory(); speakArabic(reply);
+    }
+    function toggleMicListen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('⚠️ الإملاء الصوتي غير مدعوم هنا، اكتب سؤالك');
+      const rec = new SR(); rec.lang = state.voiceSettings.lang || 'ar-EG';
+      const btn = document.getElementById('micBtn'); btn.textContent = '🔴';
+      rec.onresult = ev => runVoiceQuery(ev.results[0][0].transcript);
+      rec.onend = () => { btn.textContent = '🎤'; };
+      rec.onerror = () => { btn.textContent = '🎤'; };
+      rec.start();
+    }
   </script>
 </body>
 </html>
