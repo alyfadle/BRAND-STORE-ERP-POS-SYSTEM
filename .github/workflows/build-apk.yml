@@ -43,21 +43,87 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           mkdir -p android-src/www
-          cp index.html manifest.json sw.js logo.png icon-512.png icon-192.png apple-touch-icon.png favicon.png icon.svg android-src/www/
+          for f in index.html manifest.json sw.js logo.png icon-512.png icon-192.png apple-touch-icon.png favicon.png icon.svg; do
+            if [ -f "$f" ]; then
+              cp "$f" android-src/www/
+            fi
+          done
           cd android-src
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Brand Store ERP&POS" "com.brandstore.erppos" --web-dir www
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/app
+          npx cap init "Brand Store ERP POS" "com.brandstore.erppos" --web-dir www
           npx cap add android
+          npx cap sync android
+
+      - name: Configure Android Permissions and WebView Media
+        run: |
+          MANIFEST="android-src/android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            cat << 'PYEOF' > /tmp/patch_manifest.py
+p = "android-src/android/app/src/main/AndroidManifest.xml"
+with open(p, "r", encoding="utf-8") as f:
+    content = f.read()
+
+perms = [
+    '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
+    '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+    '<uses-permission android:name="android.permission.INTERNET" />',
+    '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />'
+]
+
+for perm in perms:
+    if perm not in content:
+        content = content.replace("<application", perm + "\n    <application", 1)
+
+with open(p, "w", encoding="utf-8") as f:
+    f.write(content)
+PYEOF
+            python3 /tmp/patch_manifest.py
+          fi
+
+          MAIN_ACTIVITY=$(find android-src/android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
+          if [ -n "$MAIN_ACTIVITY" ]; then
+            cat << 'EOF' > "$MAIN_ACTIVITY"
+package com.brandstore.erppos;
+
+import android.os.Bundle;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> request.grant(request.getResources()));
+                }
+            });
+        }
+    }
+}
+EOF
+          fi
 
       - name: Set App Icon
         run: |
-          cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
-          cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
-          cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          if [ -f "icon-512.png" ]; then
+            cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+            cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
+          fi
+          if [ -f "icon-192.png" ]; then
+            cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+            cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png || true
+          fi
+          if [ -f "apple-touch-icon.png" ]; then
+            cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
+          fi
+          if [ -f "favicon.png" ]; then
+            cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
+          fi
 
       - name: Build Debug APK
         env:
