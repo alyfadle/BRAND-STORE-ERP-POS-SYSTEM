@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#0b1628"/>
+  <path d="M148 198 L174 148 H338 L364 198 Z" fill="#162e56" stroke="#3b82f6" stroke-width="12" stroke-linejoin="round"/>
+  <rect x="170" y="214" width="172" height="112" rx="14" fill="none" stroke="#3b82f6" stroke-width="12"/>
+  <rect x="234" y="268" width="44" height="58" fill="none" stroke="#f59e0b" stroke-width="12"/>
+  <text x="256" y="388" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="900" font-size="36">BRAND STORE</text>
+  <text x="256" y="426" text-anchor="middle" fill="#f59e0b" font-family="Arial, sans-serif" font-weight="700" font-size="22">ERP &amp; POS</text>
+</svg>

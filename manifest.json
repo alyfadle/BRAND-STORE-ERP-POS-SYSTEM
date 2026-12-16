@@ -1,0 +1,33 @@
+{
+  "name": "Brand Store ERP&POS — لجميع خدمات التكنولوجيا",
+  "short_name": "Brand Store",
+  "description": "نظام إدارة متكامل ونقاط بيع ومحافظ وماكينات شحن وصيانة وموظفين — براند ستور لجميع خدمات التكنولوجيا",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0b1628",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
