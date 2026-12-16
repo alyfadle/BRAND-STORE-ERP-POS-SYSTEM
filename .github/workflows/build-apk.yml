@@ -1,67 +1,30 @@
-name: Build Brand Store APK
+name: Build Brand Store ERP
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "21"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Prepare Web Assets and Capacitor Android Project
+      - name: Verify index.html exists and is non-empty
         run: |
-          mkdir -p android-src/www
-          cp index.html manifest.json sw.js logo.png icon-512.png icon-192.png apple-touch-icon.png favicon.png icon.svg android-src/www/
-          cd android-src
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
-          npx cap init "Brand Store ERP&POS" "com.brandstore.erppos" --web-dir www
-          npx cap add android
-          npx cap sync android
+          test -s index.html
+          grep -q "<!DOCTYPE html>" index.html
 
-      - name: Configure Android Permissions
+      - name: Prepare dist bundle
         run: |
-          MANIFEST="android-src/android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
-            sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/>\n    <application/' "$MANIFEST"
-          fi
+          mkdir -p dist
+          cp index.html dist/index.html
 
-      - name: Set App Icon
-        run: |
-          cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-          cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
-          cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
-          cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png || true
-          cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
-          cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
-
-      - name: Build Debug APK
-        run: |
-          cd android-src/android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK Artifact
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Brand-Store-ERP-POS-APK
-          path: android-src/android/app/build/outputs/apk/debug/app-debug.apk
+          name: brand-store-erp-web
+          path: dist/
