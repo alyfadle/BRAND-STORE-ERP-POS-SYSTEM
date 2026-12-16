@@ -50,10 +50,34 @@ jobs:
           done
           cd android-src
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/app
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
           npx cap init "Brand Store ERP POS" "com.brandstore.erppos" --web-dir www
           npx cap add android
           npx cap sync android
+
+      - name: Configure Android Permissions
+        run: |
+          MANIFEST="android-src/android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "android.permission.RECORD_AUDIO" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.RECORD_AUDIO" \/>\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>\n    <uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/>\n    <application/' "$MANIFEST"
+          fi
+
+      - name: Set App Icon
+        run: |
+          if [ -f "icon-512.png" ]; then
+            cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+            cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
+          fi
+          if [ -f "icon-192.png" ]; then
+            cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png || true
+            cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png || true
+          fi
+          if [ -f "apple-touch-icon.png" ]; then
+            cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png || true
+          fi
+          if [ -f "favicon.png" ]; then
+            cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png || true
+          fi
 
       - name: Build Debug APK
         env:
