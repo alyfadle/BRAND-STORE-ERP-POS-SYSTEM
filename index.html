@@ -635,13 +635,7 @@
           </div>
         </div>
 
-        <div class="p-3.5 rounded-2xl border text-xs space-y-1.5 tabular-nums"
-             style="background: var(--surface-input); border-color: var(--border-subtle);">
-          <div class="font-extrabold" style="color: var(--accent-primary);">بيانات الدخول التجريبية السريعة:</div>
-          <div style="color: var(--text-secondary);">• مدير النظام: <strong>admin</strong> / كلمة المرور: <strong>1234</strong> — رمز PIN: <strong>2026</strong></div>
-          <div style="color: var(--text-secondary);">• كاشير الفرع: <strong>cashier</strong> / كلمة المرور: <strong>1111</strong> — رمز PIN: <strong>0000</strong></div>
-        </div>
-      </div>
+              </div>
 
       <div class="glass-card sculpt-3d flex flex-col justify-between gap-4 p-5 sm:p-6">
         <div class="space-y-4">
@@ -680,7 +674,11 @@
             </div>
             <div>
               <label class="block text-xs font-bold mb-1">كلمة المرور</label>
-              <input id="login-password" type="password" class="erp-input" value="1234" placeholder="أدخل كلمة المرور" required />
+              <input id="login-password" type="password" class="erp-input" placeholder="أدخل كلمة المرور" required />
+            </div>
+            <div id="setup-box" class="hidden">
+              <p class="text-xs font-bold mb-2">أول تشغيل: اكتب كلمة مرور للمدير (admin) ورمز PIN جديدين.</p>
+              <input id="setup-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="رمز PIN من 4 إلى 6 أرقام" />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl text-sm font-black btn-3d cursor-pointer"
                     style="background: var(--accent-primary); color: var(--accent-contrast);">
@@ -692,7 +690,7 @@
             <div>
               <label class="block text-xs font-bold mb-1">رمز PIN السريع (4 أرقام)</label>
               <input id="login-pin-input" type="password" inputmode="numeric" maxlength="6" class="erp-input text-center text-lg font-black tabular-nums"
-                     value="2026" placeholder="2026" required />
+                     placeholder="••••" required />
             </div>
             <button type="submit" class="w-full py-3 rounded-xl text-sm font-black btn-3d cursor-pointer"
                     style="background: var(--accent-primary); color: var(--accent-contrast);">
@@ -1063,8 +1061,8 @@
             },
             security: {
               users: [
-                { id: 'u-admin', username: 'admin', password: '1234', pin: '2026', fullName: 'م. علي غصل', role: 'مدير النظام' },
-                { id: 'u-cashier', username: 'cashier', password: '1111', pin: '0000', fullName: 'كاشير الفرع', role: 'كاشير' }
+                { id: 'u-admin', username: 'admin', password: '', pin: '', fullName: 'مدير النظام', role: 'مدير النظام' },
+                { id: 'u-cashier', username: 'cashier', password: '', pin: '', fullName: 'كاشير الفرع', role: 'كاشير' }
               ],
               biometricEnabled: true,
               autoLockMinutes: 0,
@@ -1187,7 +1185,7 @@
             {
               id: 'emp-1',
               code: 'EMP-01',
-              fullName: 'م. علي غصل',
+              fullName: 'مدير النظام',
               role: 'مدير النظام',
               shiftName: 'الوردية الصباحية',
               baseSalary: 6500,
@@ -1887,12 +1885,54 @@
         return Number((amt * (Number(fees.machineRecharge) || 0)).toFixed(2));
       }
 
+      function needsSetup() {
+        const admin = (appState.settings.security.users || [])[0];
+        return !!admin && (!admin.password || admin.password === '1234');
+      }
+
+      function refreshSetup() {
+        document.getElementById('setup-box').classList.toggle('hidden', !needsSetup());
+      }
+
+      // البصمة عبر WebAuthn: أول ضغطة (بعد دخول سابق) تسجل الجهاز، وبعدها تفتح بالبصمة
+      async function biometricLogin() {
+        const KEY = 'brandstore_bio_id';
+        const admin = appState.settings.security.users[0];
+        if (needsSetup() || !window.PublicKeyCredential) {
+          showAuthError(needsSetup() ? 'اعمل حساب المدير الأول من تبويب كلمة المرور' : 'المتصفح لا يدعم البصمة (يلزم HTTPS)');
+          return;
+        }
+        const random = () => crypto.getRandomValues(new Uint8Array(32));
+        try {
+          const saved = safeStorageGet(KEY);
+          if (saved) {
+            await navigator.credentials.get({ publicKey: {
+              challenge: random(), userVerification: 'required',
+              allowCredentials: [{ type: 'public-key', id: Uint8Array.from(atob(saved), c => c.charCodeAt(0)) }]
+            } });
+          } else {
+            const pin = prompt('لتسجيل البصمة على هذا الجهاز أدخل PIN المدير');
+            if (pin !== admin.pin) { showAuthError('رمز PIN غير صحيح'); return; }
+            const cred = await navigator.credentials.create({ publicKey: {
+              challenge: random(), rp: { name: 'Brand Store' },
+              user: { id: random(), name: admin.username, displayName: admin.fullName },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }
+            } });
+            safeStorageSet(KEY, btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+          }
+          enterWorkspace(admin);
+        } catch (err) {
+          showAuthError('لم يتم التحقق من البصمة');
+        }
+      }
+
       function enterWorkspace(userObj) {
         appState.session.authenticated = true;
         appState.session.locked = false;
         appState.session.user = userObj || {
           username: 'admin',
-          fullName: 'م. علي غصل',
+          fullName: 'مدير النظام',
           role: 'مدير النظام'
         };
         addDailyLog({
@@ -2411,7 +2451,7 @@
           });
         }
 
-        const userObj = appState.session.user || { fullName: 'م. علي غصل', role: 'مدير النظام' };
+        const userObj = appState.session.user || { fullName: 'مدير النظام', role: 'مدير النظام' };
         const roleBadge = document.getElementById('header-role-badge');
         if (roleBadge) roleBadge.textContent = userObj.role || 'مستخدم';
         const subEl = document.getElementById('header-active-tab-sub');
@@ -4987,7 +5027,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                   <div>
                     <label class="block text-xs font-bold mb-1">رمز PIN للمدير</label>
-                    <input id="set-admin-pin" type="text" class="erp-input font-black" value="${escapeHtml((secCfg.users[0] && secCfg.users[0].pin) || '2026')}" />
+                    <input id="set-admin-pin" type="text" class="erp-input font-black" value="${escapeHtml((secCfg.users[0] && secCfg.users[0].pin) || '')}" />
                   </div>
                   <div>
                     <label class="block text-xs font-bold mb-1">قفل تلقائي (دقائق، 0 = إيقاف)</label>
@@ -5066,7 +5106,7 @@
           appState.settings.visual.density = document.getElementById('set-ui-density').value;
 
           if (appState.settings.security.users && appState.settings.security.users[0]) {
-            appState.settings.security.users[0].pin = (document.getElementById('set-admin-pin').value || '').trim() || '2026';
+            appState.settings.security.users[0].pin = (document.getElementById('set-admin-pin').value || '').trim() || appState.settings.security.users[0].pin;
           }
           appState.settings.security.autoLockMinutes = Number(document.getElementById('set-auto-lock').value) || 0;
           appState.settings.security.protectedActions.deleteInvoice = document.getElementById('set-prot-del-inv').checked;
@@ -5181,7 +5221,7 @@
                 restored.session = {
                   authenticated: true,
                   locked: false,
-                  user: appState.session.user || { username: 'admin', fullName: 'م. علي غصل', role: 'مدير النظام' }
+                  user: appState.session.user || { username: 'admin', fullName: 'مدير النظام', role: 'مدير النظام' }
                 };
                 appState = restored;
                 logAudit('النسخ الاحتياطي', 'استعادة بيانات من ملف JSON');
@@ -5201,7 +5241,7 @@
             fresh.session = {
               authenticated: true,
               locked: false,
-              user: { username: 'admin', fullName: 'م. علي غصل', role: 'مدير النظام' }
+              user: { username: 'admin', fullName: 'مدير النظام', role: 'مدير النظام' }
             };
             appState = fresh;
             saveState(appState);
@@ -5236,7 +5276,7 @@
         document.getElementById('btn-quick-enter-demo').addEventListener('click', () => {
           const adminUser = (appState.settings.security.users && appState.settings.security.users[0]) || {
             username: 'admin',
-            fullName: 'م. علي غصل',
+            fullName: 'مدير النظام',
             role: 'مدير النظام'
           };
           enterWorkspace(adminUser);
@@ -5247,6 +5287,19 @@
           const uInput = (document.getElementById('login-username').value || '').trim().toLowerCase();
           const pInput = (document.getElementById('login-password').value || '').trim();
           const users = appState.settings.security.users || [];
+          if (needsSetup()) {
+            const pin = document.getElementById('setup-pin').value.trim();
+            if (uInput !== 'admin' || pInput.length < 6 || !/^\d{4,6}$/.test(pin)) {
+              showAuthError('المستخدم admin، كلمة المرور 6 حروف على الأقل، وPIN من 4 إلى 6 أرقام');
+              return;
+            }
+            Object.assign(users[0], { password: pInput, pin });
+            users.slice(1).forEach(u => { if (u.password === '1111') u.password = ''; if (u.pin === '0000') u.pin = ''; });
+            refreshSetup();
+            document.getElementById('login-password').value = '';
+            enterWorkspace(users[0]);
+            return;
+          }
           const matched = users.find(u => String(u.username).toLowerCase() === uInput && String(u.password) === pInput);
           if (matched) {
             enterWorkspace(matched);
@@ -5267,14 +5320,8 @@
           }
         });
 
-        document.getElementById('btn-biometric-login').addEventListener('click', () => {
-          const adminUser = (appState.settings.security.users && appState.settings.security.users[0]) || {
-            username: 'admin',
-            fullName: 'م. علي غصل',
-            role: 'مدير النظام'
-          };
-          enterWorkspace(adminUser);
-        });
+        refreshSetup();
+        document.getElementById('btn-biometric-login').addEventListener('click', biometricLogin);
 
         document.getElementById('btn-open-drawer').addEventListener('click', openDrawer);
         document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
