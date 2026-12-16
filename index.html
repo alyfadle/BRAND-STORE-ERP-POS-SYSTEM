@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="midnight-amber">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>براند ستور — لجميع خدمات التكنولوجيا</title>
   <style>
     /* =====================================================================
@@ -587,7 +587,23 @@
         margin: 0 !important;
       }
     }
-  </style>
+  
+    /* تناسق عام وشاشة الدخول على الموبايل */
+    body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    .glass-card{border-radius:var(--radius-card)}
+    .erp-input,.btn-3d{min-height:44px;border-radius:var(--radius-btn)}
+    #auth-screen .auth-shell{max-width:900px;margin-inline:auto}
+    @media (max-width:860px){
+      #auth-screen .auth-shell{display:flex;flex-direction:column;gap:12px;max-width:440px;padding:12px}
+      #auth-screen .auth-shell>:first-child>:not(:first-child),#auth-screen .auth-shell>:first-child>:first-child>:not(:first-child){display:none}
+      #auth-screen h1{font-size:1rem}
+    }
+    details.acc{padding:0;overflow:hidden}
+    details.acc>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:12px 16px;font-weight:900}
+    details.acc>summary::after{content:"+";font-size:1.4rem}
+    details.acc[open]>summary::after{content:"−"}
+    details.acc>.acc-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+</style>
 </head>
 <body>
   <section id="auth-screen" aria-label="شاشة الدخول والترحيب">
@@ -4873,6 +4889,68 @@
         });
       }
 
+      const openPanels = new Set(['ui-panel']);
+
+      function applyUiPrefs() {
+        const font = safeStorageGet('bs_font') || '100';
+        const radius = safeStorageGet('bs_radius') || '22';
+        const root = document.documentElement;
+        root.style.fontSize = font + '%';
+        root.style.setProperty('--radius-card', radius + 'px');
+        root.style.setProperty('--radius-btn', Math.round(radius * 0.65) + 'px');
+      }
+
+      function organizeSettings(mount) {
+        const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('');
+        const isAdmin = appState.session.user && appState.session.user.username === 'admin';
+        const extra = document.createElement('div');
+        extra.className = 'space-y-3';
+        extra.innerHTML = `<div class="glass-card space-y-3"><h3>حجم الخط وشكل الحواف</h3>
+          <label class="block text-xs font-bold">حجم الخط<select id="ui-font" class="erp-input">${opts([['90','صغير'],['100','عادي'],['112','كبير']], safeStorageGet('bs_font') || '100')}</select></label>
+          <label class="block text-xs font-bold">الحواف<select id="ui-radius" class="erp-input">${opts([['8','حادة'],['14','متوسطة'],['22','مستديرة']], safeStorageGet('bs_radius') || '22')}</select></label></div>` +
+          (isAdmin ? `<div class="glass-card space-y-3"><h3>المستخدمون وكلمات المرور</h3>
+          <select id="usr-pick" class="erp-input"><option value="0">المدير (admin)</option><option value="1">الكاشير (cashier)</option></select>
+          <input id="usr-pass" type="password" class="erp-input" placeholder="كلمة مرور جديدة (6 على الأقل)" />
+          <input id="usr-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="PIN جديد (4 إلى 6 أرقام)" />
+          <button type="button" id="usr-save" class="btn-3d w-full font-black">حفظ المستخدم</button></div>` : '');
+        mount.appendChild(extra);
+        mount.querySelectorAll('h3').forEach((h3, i) => {
+          const card = h3.closest('.glass-card');
+          if (!card) return;
+          const key = extra.contains(card) && i ? (card.querySelector('#ui-font') ? 'ui-panel' : 'users') : h3.textContent.trim();
+          const d = document.createElement('details');
+          d.className = card.className + ' acc';
+          d.open = openPanels.has(key);
+          d.addEventListener('toggle', () => d.open ? openPanels.add(key) : openPanels.delete(key));
+          const sum = document.createElement('summary');
+          sum.textContent = h3.textContent.replace(/^\s*\d+\.\s*/, '');
+          h3.remove();
+          const body = document.createElement('div');
+          body.className = 'acc-body';
+          body.append(...card.childNodes);
+          d.append(sum, body);
+          card.replaceWith(d);
+        });
+        [['ui-font', 'bs_font'], ['ui-radius', 'bs_radius']].forEach(([id, key]) => {
+          const el = mount.querySelector('#' + id);
+          if (el) el.addEventListener('change', () => { safeStorageSet(key, el.value); applyUiPrefs(); });
+        });
+        const save = mount.querySelector('#usr-save');
+        if (save) save.addEventListener('click', () => {
+          const user = appState.settings.security.users[Number(mount.querySelector('#usr-pick').value)];
+          const pass = mount.querySelector('#usr-pass').value.trim();
+          const pin = mount.querySelector('#usr-pin').value.trim();
+          if (!user || (!pass && !pin) || (pass && pass.length < 6) || (pin && !/^\d{4,6}$/.test(pin))) {
+            showToast('راجع طول كلمة المرور أو PIN', 'error');
+            return;
+          }
+          if (pass) user.password = pass;
+          if (pin) user.pin = pin;
+          persistState(appState, false);
+          showToast('تم حفظ بيانات المستخدم', 'success');
+        });
+      }
+
       function renderSettingsSection(mount) {
         const vis = appState.settings.visual;
         const secCfg = appState.settings.security;
@@ -5098,6 +5176,8 @@
           </div>
         `;
 
+        organizeSettings(mount);
+
         function collectSettingsFromUI() {
           appState.meta.storeName = (document.getElementById('set-store-name').value || '').trim() || 'براند ستور — لجميع خدمات التكنولوجيا';
           appState.meta.phone = (document.getElementById('set-store-phone').value || '').trim();
@@ -5320,6 +5400,7 @@
           }
         });
 
+        applyUiPrefs();
         refreshSetup();
         document.getElementById('btn-biometric-login').addEventListener('click', biometricLogin);
 
