@@ -42,6 +42,7 @@ jobs:
 
       - name: Set App Icon
         run: |
+          rm -rf android-src/android/app/src/main/res/mipmap-anydpi-v26
           cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           cp icon-512.png android-src/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
           cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
