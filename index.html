@@ -649,6 +649,28 @@
     html[data-theme="titanium-bronze-3d"]{--bg-canvas:#13100d;--bg-gradient:linear-gradient(180deg,#13100d,#13100d);--surface-card:#1f1a15;--surface-elevated:#2a231c;--surface-input:#18130f;--surface-drawer:#1f1a15;--text-primary:#fbf7f2;--text-secondary:#e4d8ca;--text-muted:#b3a291;--accent-primary:#e0a46a;--accent-secondary:#d6c3a5;--accent-contrast:#1f1206;--accent-soft:#e0a46a26;--border-strong:#e0a46a66;--border-subtle:#b3a29133;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #e0a46a}
     .top-header p{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .top-header div{min-width:0}
+
+    .home-hero{background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))!important;box-shadow:0 18px 40px -18px var(--accent-primary)}
+    .home .home-hero button{background:var(--surface-elevated);color:var(--text-primary)}
+    .chips{display:flex;gap:8px}.chips button{flex:1;min-height:40px;border-radius:99px;border:1px solid var(--border-subtle);background:var(--surface-elevated);font-weight:800}
+    .chips button.on,.lg-main,.lg-logo{background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));color:var(--accent-contrast)}
+    .hbar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:7px 0;font-size:.85rem}
+    .hbar i{grid-column:1/-1;height:8px;border-radius:9px;background:linear-gradient(to left,var(--accent-primary),var(--accent-secondary))}
+    .nav-item-btn.active{box-shadow:0 0 18px -4px var(--accent-primary)}
+    body.cashier [data-del-inv]{display:none!important}
+    .home-stats>div{display:flex;flex-direction:column;gap:6px}.home-stats b{font-size:1.05rem}
+    html[data-theme="midnight-amber"]{--bg-canvas:#0a0703;--bg-gradient:radial-gradient(circle at 100% 0,#3a2606,transparent 55%),radial-gradient(circle at 0 100%,#3a2606,transparent 50%),linear-gradient(#0a0703,#0a0703);--surface-card:#17110a;--surface-elevated:#17110a;--surface-drawer:#17110a;--surface-input:#0a0703;--text-primary:#fff8e7;--text-secondary:#fff8e7dd;--text-muted:#fff8e799;--accent-primary:#ffc53d;--accent-secondary:#ff7a18;--accent-contrast:#1a0f00;--accent-soft:#ffc53d2b;--border-subtle:#ffc53d30;--border-strong:#ffc53d88;--shadow-card:0 14px 34px -20px #ffc53d66}
+    html[data-theme="midnight-amber"] .glass-card{border:1px solid #ffc53d40}
+    html[data-theme="frosted-glass-light"]{--bg-canvas:#eef2ff;--bg-gradient:radial-gradient(circle at 100% 0,#dbe4ff,transparent 55%),radial-gradient(circle at 0 100%,#dbe4ff,transparent 50%),linear-gradient(#eef2ff,#eef2ff);--surface-card:#ffffff;--surface-elevated:#ffffff;--surface-drawer:#ffffff;--surface-input:#eef2ff;--text-primary:#111538;--text-secondary:#111538dd;--text-muted:#11153899;--accent-primary:#4f46e5;--accent-secondary:#db2777;--accent-contrast:#ffffff;--accent-soft:#4f46e52b;--border-subtle:#4f46e530;--border-strong:#4f46e588;--shadow-card:0 14px 34px -20px #4f46e566}
+    html[data-theme="frosted-glass-light"] .glass-card{border:1px solid #4f46e540}
+    html[data-theme="obsidian-glass-3d"]{--bg-canvas:#05010f;--bg-gradient:radial-gradient(circle at 100% 0,#2a0a4a,transparent 55%),radial-gradient(circle at 0 100%,#2a0a4a,transparent 50%),linear-gradient(#05010f,#05010f);--surface-card:#120a24;--surface-elevated:#120a24;--surface-drawer:#120a24;--surface-input:#05010f;--text-primary:#f6efff;--text-secondary:#f6efffdd;--text-muted:#f6efff99;--accent-primary:#e040fb;--accent-secondary:#00e5ff;--accent-contrast:#12001a;--accent-soft:#e040fb2b;--border-subtle:#e040fb30;--border-strong:#e040fb88;--shadow-card:0 14px 34px -20px #e040fb66}
+    html[data-theme="obsidian-glass-3d"] .glass-card{border:1px solid #e040fb40}
+    html[data-theme="royal-cobalt-3d"]{--bg-canvas:#020b1f;--bg-gradient:radial-gradient(circle at 100% 0,#063a6b,transparent 55%),radial-gradient(circle at 0 100%,#063a6b,transparent 50%),linear-gradient(#020b1f,#020b1f);--surface-card:#0a1a36;--surface-elevated:#0a1a36;--surface-drawer:#0a1a36;--surface-input:#020b1f;--text-primary:#eef8ff;--text-secondary:#eef8ffdd;--text-muted:#eef8ff99;--accent-primary:#00c2ff;--accent-secondary:#4f6bff;--accent-contrast:#00131f;--accent-soft:#00c2ff2b;--border-subtle:#00c2ff30;--border-strong:#00c2ff88;--shadow-card:0 14px 34px -20px #00c2ff66}
+    html[data-theme="royal-cobalt-3d"] .glass-card{border:1px solid #00c2ff40}
+    html[data-theme="emerald-prism-glass"]{--bg-canvas:#021210;--bg-gradient:radial-gradient(circle at 100% 0,#06483b,transparent 55%),radial-gradient(circle at 0 100%,#06483b,transparent 50%),linear-gradient(#021210,#021210);--surface-card:#08211e;--surface-elevated:#08211e;--surface-drawer:#08211e;--surface-input:#021210;--text-primary:#eafff8;--text-secondary:#eafff8dd;--text-muted:#eafff899;--accent-primary:#19f5a6;--accent-secondary:#22b8ff;--accent-contrast:#002117;--accent-soft:#19f5a62b;--border-subtle:#19f5a630;--border-strong:#19f5a688;--shadow-card:0 14px 34px -20px #19f5a666}
+    html[data-theme="emerald-prism-glass"] .glass-card{border:1px solid #19f5a640}
+    html[data-theme="titanium-bronze-3d"]{--bg-canvas:#14040a;--bg-gradient:radial-gradient(circle at 100% 0,#57101f,transparent 55%),radial-gradient(circle at 0 100%,#57101f,transparent 50%),linear-gradient(#14040a,#14040a);--surface-card:#240c14;--surface-elevated:#240c14;--surface-drawer:#240c14;--surface-input:#14040a;--text-primary:#fff1f2;--text-secondary:#fff1f2dd;--text-muted:#fff1f299;--accent-primary:#ff4d6d;--accent-secondary:#ff9e2c;--accent-contrast:#1f0006;--accent-soft:#ff4d6d2b;--border-subtle:#ff4d6d30;--border-strong:#ff4d6d88;--shadow-card:0 14px 34px -20px #ff4d6d66}
+    html[data-theme="titanium-bronze-3d"] .glass-card{border:1px solid #ff4d6d40}
 </style>
 </head>
 <body>
@@ -1842,8 +1864,18 @@
       async function biometricLogin() {
         const KEY = 'brandstore_bio_id';
         const admin = appState.settings.security.users[0];
-        if (needsSetup() || !window.PublicKeyCredential) {
+        if (needsSetup() || (!native() && !window.PublicKeyCredential)) {
           showAuthError(needsSetup() ? 'اعمل حساب المدير الأول من تبويب كلمة المرور' : 'المتصفح لا يدعم البصمة (يلزم HTTPS)');
+          return;
+        }
+        if (needsSetup()) { showAuthError('اعمل حساب المدير الأول'); return; }
+        if (native()) {
+          try {
+            await plugin('NativeBiometric').verifyIdentity({ title: 'براند ستور', reason: 'تسجيل دخول المدير' });
+            enterWorkspace(admin);
+          } catch (err) {
+            showAuthError('لم يتم التحقق من البصمة');
+          }
           return;
         }
         const random = () => crypto.getRandomValues(new Uint8Array(32));
@@ -2365,7 +2397,96 @@
         return [...appState.sections].sort((a, b) => a.order - b.order);
       }
 
+      const native = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      const plugin = n => window.Capacitor.Plugins[n];
+      const isCashier = () => !!(appState.session.user && appState.session.user.username !== 'admin');
+      const CASHIER_TABS = ['pos', 'services', 'machines', 'wallets', 'customers', 'repairs', 'invoices'];
+      const navStack = [];
+      let lastTab = null, goingBack = false;
+
+      // يُستدعى أول كل رسم: صلاحيات الكاشير وسجل الرجوع
+      function guardTab() {
+        document.body.classList.toggle('cashier', isCashier());
+        if (isCashier() && !CASHIER_TABS.includes(activeSectionId)) activeSectionId = 'pos';
+        if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
+        goingBack = false;
+        lastTab = activeSectionId;
+      }
+
+      // حفظ ومشاركة الملفات داخل الـAPK
+      async function shareFile(name, base64) {
+        try {
+          const res = await plugin('Filesystem').writeFile({ path: name, data: base64, directory: 'CACHE' });
+          await plugin('Share').share({ title: name, files: [res.uri] });
+        } catch (err) {
+          showToast('لم يتم حفظ الملف', 'error');
+        }
+      }
+
+      const anchorClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        if (!native() || !this.download || !this.href.startsWith('blob:')) return anchorClick.call(this);
+        const name = this.download;
+        fetch(this.href).then(r => r.blob()).then(blob => {
+          const reader = new FileReader();
+          reader.onload = () => shareFile(name, reader.result.split(',')[1]);
+          reader.readAsDataURL(blob);
+        });
+      };
+
+      // الإيصال كصورة: يدعم العربي مع تطبيقات الطابعات الحرارية
+      function shareReceipt(inv) {
+        const lines = [appState.meta.storeName, appState.meta.phone, `فاتورة ${inv.number}`, inv.date, inv.customerName, '------------------------------',
+          ...(inv.items || []).map(it => `${it.name} × ${it.qty || 1} = ${formatEGP((Number(it.unitPrice) || 0) * (Number(it.qty) || 1))}`),
+          '------------------------------', `الإجمالي: ${formatEGP(inv.total)}`, `المدفوع: ${formatEGP(inv.paid)}`, `المتبقي: ${formatEGP(inv.remaining)}`];
+        const c = document.createElement('canvas');
+        c.width = 384;
+        c.height = lines.length * 36 + 40;
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = '#000';
+        g.direction = 'rtl';
+        g.textAlign = 'center';
+        g.font = 'bold 20px sans-serif';
+        lines.forEach((t, i) => g.fillText(String(t || ''), 192, 40 + i * 36, 370));
+        const url = c.toDataURL('image/png');
+        const name = `receipt-${String(inv.number).replace(/[^\w-]/g, '')}.png`;
+        if (native()) return shareFile(name, url.split(',')[1]);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.click();
+      }
+
+      function clearDemoData() {
+        if (prompt('سيتم مسح كل الفواتير والأصناف والعملاء والأرصدة. اكتب PIN المدير للتأكيد') !== appState.settings.security.users[0].pin) return;
+        ['invoices', 'movements', 'expenses', 'repairs', 'customers', 'inventory', 'employees', 'attendanceLogs', 'payrollTransactions'].forEach(k => appState[k] = []);
+        appState.wallets.forEach(w => w.balance = 0);
+        appState.chargeMachines.forEach(m => m.balance = 0);
+        Object.assign(appState.cashbox, { openingCash: 0, cashIn: 0, cashOut: 0 });
+        persistState(appState, false);
+        showToast('تم مسح البيانات التجريبية', 'success');
+        renderAppShell();
+      }
+
+      if (native() && plugin('App')) {
+        plugin('App').addListener('backButton', () => {
+          const open = document.querySelector('[id$="-modal"]:not(.hidden)');
+          if (open) { open.classList.add('hidden'); return; }
+          const prev = navStack.pop();
+          if (prev && appState.session.authenticated && !appState.session.locked) {
+            activeSectionId = prev;
+            goingBack = true;
+            renderAppShell();
+          } else {
+            plugin('App').exitApp();
+          }
+        });
+      }
+
       function renderAppShell() {
+        guardTab();
         applyVisualSettingsToDOM();
         const ordered = getOrderedSections();
         const visibleSections = ordered.filter(s => s.visible !== false);
@@ -2388,6 +2509,7 @@
           }).join('');
 
           navList.querySelectorAll('[data-nav-tab]').forEach(btn => {
+            if (isCashier() && !CASHIER_TABS.includes(btn.getAttribute('data-nav-tab'))) btn.style.display = 'none';
             btn.addEventListener('click', () => {
               activeSectionId = btn.getAttribute('data-nav-tab');
               closeDrawer();
@@ -2463,37 +2585,35 @@
         }
       }
 
+      let dashDays = 7;
       function renderDashboardSection(mount, fin) {
-        const low = appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5));
-        const repairs = appState.repairs.filter(r => r.status !== 'تم التسليم');
-        const on = k => safeStorageGet(k) !== 'off';
         const money = v => safeStorageGet('bs_hide') === 'on' ? '••••' : formatEGP(v);
-        const stats = [['صافي الربح', money(fin.netProfit), 'accounting'], ['مكن الشحن', money(fin.machinesTotal), 'machines'],
-          ['المحافظ', money(fin.walletsTotal), 'wallets'], ['الآجل عند العملاء', money(fin.receivablesTotal), 'customers'],
-          ['نواقص المخزون', low.length, 'inventory'], ['صيانة مفتوحة', repairs.length, 'repairs']];
-        const actions = [['🛒', 'الكاشير', 'pos'], ['📲', 'الشحن', 'machines'], ['👛', 'المحافظ', 'wallets'], ['📦', 'المخزون', 'inventory'],
-          ['🛠️', 'الصيانة', 'repairs'], ['👥', 'العملاء', 'customers'], ['🧾', 'الفواتير', 'invoices'], ['📊', 'التقارير', 'reports']];
-        const invoices = appState.invoices.slice().sort((a, b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || ''))).slice(0, 5);
+        const pad = n => String(n).padStart(2, '0');
+        const days = [...Array(dashDays)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (dashDays - 1 - i)); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; });
+        const day = x => String(x.date || x.time || '').slice(0, 10);
+        const inv = appState.invoices.filter(v => days.includes(day(v)));
+        const sum = (list, f) => list.reduce((t, x) => t + (Number(f(x)) || 0), 0);
+        const sales = sum(inv, v => v.total);
+        const profit = sales - sum(inv, v => v.costTotal) - sum(appState.expenses.filter(e => days.includes(day(e))), e => e.amount);
+        const perDay = days.map(d => sum(inv.filter(v => day(v) === d), v => v.total));
+        const max = Math.max(1, ...perDay);
+        const group = (pairs) => Object.entries(pairs.reduce((m, [k, v]) => (m[k] = (m[k] || 0) + v, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
+        const names = { pos: 'الكاشير', machines: 'مكن الشحن', wallets: 'المحافظ', services: 'الخدمات', repairs: 'الصيانة', customers: 'العملاء' };
+        const bars = (title, rows, fmt) => `<div class="glass-card"><h3>${title}</h3>${rows.map(([k, v]) => `<div class="hbar"><span>${escapeHtml(k)}</span><b>${fmt(v)}</b><i style="width:${Math.max(3, v / (rows[0][1] || 1) * 100)}%"></i></div>`).join('') || '<p>لا توجد بيانات في الفترة دي</p>'}</div>`;
+        const kpis = [['صافي الربح', money(profit)], ['عدد الفواتير', inv.length], ['متوسط الفاتورة', money(inv.length ? sales / inv.length : 0)], ['النقدية', money(fin.cashNet)], ['المحافظ', money(fin.walletsTotal)], ['مكن الشحن', money(fin.machinesTotal)], ['آجل العملاء', money(fin.receivablesTotal)], ['قيمة المخزون', money(fin.inventoryCostValue)]];
 
         mount.innerHTML = `<div class="home">
-          <div class="home-hero">
-            <div>${escapeHtml(appState.meta.storeName)}</div>
-            <small>النقدية في الخزينة</small>
-            <strong>${money(fin.cashNet)}</strong>
-            <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button>
-          </div>
-          ${on('bs_quick') ? `<div class="home-actions">${actions.map(([ic, t, id]) => `<button type="button" data-jump-tab="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>` : ''}
-          <div class="home-stats">${stats.map(([t, v, id]) => `<button type="button" class="glass-card" data-jump-tab="${id}"><small>${t}</small><b>${v}</b></button>`).join('')}</div>
-          ${on('bs_alerts') && low.length ? `<div class="glass-card"><h3>أصناف قربت تخلص</h3>${low.slice(0, 5).map(p => `<div class="home-row"><span>${escapeHtml(p.name)}</span><b>${Number(p.stock) || 0}</b></div>`).join('')}</div>` : ''}
-          ${on('bs_recent') ? `<div class="glass-card"><h3>آخر الفواتير</h3>${invoices.map(v => `<div class="home-row"><span>${escapeHtml(String(v.customerName || v.number || v.id || 'فاتورة'))}</span><b>${money(v.total)}</b></div>`).join('') || '<p>لا توجد فواتير بعد</p>'}</div>` : ''}
+          <div class="chips">${[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوم']].map(([n, t]) => `<button type="button" data-days="${n}" class="${n === dashDays ? 'on' : ''}">${t}</button>`).join('')}</div>
+          <div class="home-hero"><small>مبيعات الفترة</small><strong>${money(sales)}</strong>
+            <svg viewBox="0 0 ${days.length * 10} 60" preserveAspectRatio="none" style="width:100%;height:90px;direction:ltr">${perDay.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${59 - v / max * 56}" width="7" height="${v / max * 56 + 1}" rx="1.5" fill="currentColor"><title>${days[i]}: ${money(v)}</title></rect>`).join('')}</svg>
+            <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button></div>
+          <div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
+          ${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}
+          ${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}
+          ${safeStorageGet('bs_alerts') === 'off' ? '' : bars('نواقص المخزون (الكمية المتبقية)', appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5)).slice(0, 5).map(p => [p.name, Number(p.stock) || 0]), v => v)}
         </div>`;
-
-        mount.querySelectorAll('[data-jump-tab]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeSectionId = btn.getAttribute('data-jump-tab');
-            renderAppShell();
-          });
-        });
+        mount.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { dashDays = Number(b.dataset.days); renderDashboardSection(mount, fin); }));
+        mount.querySelectorAll('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => { activeSectionId = btn.getAttribute('data-jump-tab'); renderAppShell(); }));
       }
 
       function buildUniversalPosCatalog() {
@@ -4531,6 +4651,14 @@
         const pCfg = appState.settings.printing;
         const modal = document.getElementById('print-modal');
         const bodyEl = document.getElementById('print-modal-body');
+        setTimeout(() => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'lg-main w-full no-print';
+          btn.textContent = 'إرسال الإيصال للطابعة الحرارية';
+          btn.onclick = () => shareReceipt(inv);
+          bodyEl.appendChild(btn);
+        });
 
         const itemsHtml = (inv.items || []).map(it => `
           <div class="flex items-center justify-between py-1 border-b" style="border-color: var(--border-subtle);">
@@ -4767,7 +4895,10 @@
           ${toggles.map(([k, t, d]) => `<label class="flex items-center justify-between gap-3 text-sm font-bold">${t}<input type="checkbox" data-pref="${k}" ${(safeStorageGet(k) || d) === 'on' ? 'checked' : ''} style="width:22px;height:22px"></label>`).join('')}
           <label class="block text-xs font-bold">لون البرنامج<select id="ui-accent" class="erp-input">${opts([['', 'لون السمة'], ['#2563eb', 'أزرق'], ['#0f766e', 'أخضر'], ['#7c3aed', 'بنفسجي'], ['#be123c', 'أحمر']], safeStorageGet('bs_accent') || '')}</select></label>
           <label class="block text-xs font-bold">شاشة البداية<select id="ui-start" class="erp-input">${opts([['dashboard', 'الرئيسية'], ['pos', 'الكاشير'], ['machines', 'مكن الشحن'], ['wallets', 'المحافظ']], safeStorageGet('bs_start') || 'dashboard')}</select></label></div>`);
+        if (isAdmin) extra.insertAdjacentHTML('beforeend', '<div class="glass-card space-y-3"><h3>بدء التشغيل الفعلي</h3><p class="text-xs">صدّر نسخة احتياطية أولاً.</p><button type="button" id="btn-clear-demo" class="lg-main w-full">مسح البيانات التجريبية</button></div>');
         mount.appendChild(extra);
+        const clearBtn = mount.querySelector('#btn-clear-demo');
+        if (clearBtn) clearBtn.addEventListener('click', clearDemoData);
         mount.querySelectorAll('h3').forEach((h3, i) => {
           const card = h3.closest('.glass-card');
           if (!card) return;
@@ -4817,12 +4948,12 @@
         const vCfg = appState.settings.voiceAssistant;
 
         const themes = [
-          { id: 'midnight-amber', name: 'ليلي كهرماني', swatch: '#fbbf24' },
-          { id: 'frosted-glass-light', name: 'زجاجي فاتح', swatch: '#2563eb' },
-          { id: 'obsidian-glass-3d', name: 'أوبسيديان 3D', swatch: '#c084fc' },
-          { id: 'royal-cobalt-3d', name: 'كوبالت ملكي 3D', swatch: '#60a5fa' },
-          { id: 'emerald-prism-glass', name: 'زمردي زجاجي', swatch: '#34d399' },
-          { id: 'titanium-bronze-3d', name: 'تيتانيوم برونزي 3D', swatch: '#e0a46a' }
+          { id: 'midnight-amber', name: 'ذهبي ملكي', swatch: '#ffc53d' },
+          { id: 'frosted-glass-light', name: 'فاتح كريستال', swatch: '#4f46e5' },
+          { id: 'obsidian-glass-3d', name: 'نيون سايبر', swatch: '#e040fb' },
+          { id: 'royal-cobalt-3d', name: 'محيط عميق', swatch: '#00c2ff' },
+          { id: 'emerald-prism-glass', name: 'شفق قطبي', swatch: '#19f5a6' },
+          { id: 'titanium-bronze-3d', name: 'غروب ناري', swatch: '#ff4d6d' }
         ];
 
         const orderedSecs = getOrderedSections();
