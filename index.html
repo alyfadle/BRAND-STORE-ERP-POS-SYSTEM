@@ -696,14 +696,32 @@
     #splash i{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;background:#fbbf24;color:#17120a;font-style:normal;font-size:2.2rem;animation:pop .6s both}
     @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes bye{to{opacity:0;visibility:hidden}}
     #splash i,.lg-logo{background:none!important}
+
+    /* القائمة الجانبية */
+    .sidebar-drawer{border-radius:28px 0 0 28px;overflow:hidden;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);box-shadow:-20px 0 60px -20px #000;transition:transform .38s cubic-bezier(.2,.9,.25,1.05)}
+    .drawer-backdrop.open{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .nav-item-btn{min-height:52px;border-radius:16px;transition:transform .2s,background .2s}
+    .nav-item-btn:active{transform:scale(.96)}
+    .nav-item-btn.active{background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary))!important;color:var(--accent-contrast)!important}
+    .nav-item-btn.active *{color:var(--accent-contrast)!important}
+    .sidebar-drawer.open .nav-item-btn{animation:slidein .35s both}
+    .sidebar-drawer.open .nav-item-btn:nth-child(2){animation-delay:.04s}.sidebar-drawer.open .nav-item-btn:nth-child(3){animation-delay:.08s}.sidebar-drawer.open .nav-item-btn:nth-child(n+4){animation-delay:.12s}
+    @keyframes slidein{from{opacity:0;transform:translateX(30px)}}
+    .eye{align-self:flex-end;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--border-subtle);background:var(--surface-elevated);font-weight:800;font-size:.8rem}
+    .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.presets button{min-height:56px;border:0;border-radius:14px;font-weight:800}
+
+    .goods-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.goods-bar button{min-height:56px;font-weight:900;cursor:pointer;padding:8px}
+    #goods-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}#goods-modal.hidden{display:none}
+    #goods-modal .sheet{width:100%;max-width:480px;max-height:85vh;overflow-y:auto;background:var(--bg-canvas);border-radius:24px 24px 0 0;padding:20px;display:flex;flex-direction:column;gap:10px}
+    #goods-modal .erp-input{width:100%}#goods-modal .lg-main,#goods-modal .btn-3d{flex:none}
 </style>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkODY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMGMxMjIxIi8+CjxwYXRoIGQ9Ik0xODYgMTkwdi0zNGE3MCA3MCAwIDAgMSAxNDAgMHYzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzNCAxODJoMjQ0bDI0IDIxNGEzMCAzMCAwIDAgMS0zMCAzNEgxNDBhMzAgMzAgMCAwIDEtMzAtMzR6IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yODAgMjE0bC04MiAxMDhoNTBsLTIwIDc4IDg4LTExMmgtNTJ6IiBmaWxsPSIjMGMxMjIxIi8+Cjwvc3ZnPgo=">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
 <body>
-  <div id="splash" aria-hidden="true"><i><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkODY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMGMxMjIxIi8+CjxwYXRoIGQ9Ik0xODYgMTkwdi0zNGE3MCA3MCAwIDAgMSAxNDAgMHYzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzNCAxODJoMjQ0bDI0IDIxNGEzMCAzMCAwIDAgMS0zMCAzNEgxNDBhMzAgMzAgMCAwIDEtMzAtMzR6IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yODAgMjE0bC04MiAxMDhoNTBsLTIwIDc4IDg4LTExMmgtNTJ6IiBmaWxsPSIjMGMxMjIxIi8+Cjwvc3ZnPgo=" alt="براند ستور" style="width:100%;height:100%"></i>براند ستور</div>
+  <div id="splash" aria-hidden="true"><i><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=" alt="براند ستور" style="width:100%;height:100%"></i>براند ستور</div>
   <section id="auth-screen" class="lg">
   <div class="lg-box">
-    <header class="lg-head"><div class="lg-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkODY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMGMxMjIxIi8+CjxwYXRoIGQ9Ik0xODYgMTkwdi0zNGE3MCA3MCAwIDAgMSAxNDAgMHYzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzNCAxODJoMjQ0bDI0IDIxNGEzMCAzMCAwIDAgMS0zMCAzNEgxNDBhMzAgMzAgMCAwIDEtMzAtMzR6IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yODAgMjE0bC04MiAxMDhoNTBsLTIwIDc4IDg4LTExMmgtNTJ6IiBmaWxsPSIjMGMxMjIxIi8+Cjwvc3ZnPgo=" alt="براند ستور" style="width:100%;height:100%"></div><h1>براند ستور</h1><p>لجميع خدمات التكنولوجيا</p></header>
+    <header class="lg-head"><div class="lg-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=" alt="براند ستور" style="width:100%;height:100%"></div><h1>براند ستور</h1><p>لجميع خدمات التكنولوجيا</p></header>
     <div class="lg-card">
       <div class="lg-tabs"><button type="button" data-auth-tab="password" style="background:var(--accent-primary);color:var(--accent-contrast)">كلمة المرور</button><button type="button" data-auth-tab="pin" style="background:transparent;color:var(--text-secondary)">رمز PIN</button><button type="button" data-auth-tab="biometric" style="background:transparent;color:var(--text-secondary)">البصمة</button></div>
       <form id="login-password-form" class="lg-form">
@@ -2430,12 +2448,14 @@
       const isCashier = () => !!(appState.session.user && appState.session.user.username !== 'admin');
       const CASHIER_TABS = ['pos', 'services', 'machines', 'wallets', 'customers', 'repairs', 'invoices'];
       const navStack = [];
+      let lastBack = 0;
       let lastTab = null, goingBack = false;
 
       // يُستدعى أول كل رسم: صلاحيات الكاشير وسجل الرجوع
       function guardTab() {
         document.body.classList.toggle('cashier', isCashier());
         document.body.classList.add('ready');
+        document.body.dataset.tab = activeSectionId;
         if (isCashier() && !CASHIER_TABS.includes(activeSectionId)) activeSectionId = 'pos';
         if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
         goingBack = false;
@@ -2502,6 +2522,8 @@
       if (native() && plugin('App')) {
         plugin('App').addListener('backButton', () => {
           const open = document.querySelector('[id$="-modal"]:not(.hidden)');
+          const side = document.getElementById('sidebar-drawer');
+          if (side.classList.contains('open')) { document.getElementById('btn-close-drawer').click(); return; }
           if (open) { open.classList.add('hidden'); return; }
           const prev = navStack.pop();
           if (prev && appState.session.authenticated && !appState.session.locked) {
@@ -2509,7 +2531,8 @@
             goingBack = true;
             renderAppShell();
           } else {
-            plugin('App').exitApp();
+            if (Date.now() - lastBack < 2000) plugin('App').exitApp();
+            else { lastBack = Date.now(); showToast('اسحب مرة تانية للخروج من البرنامج', 'warning'); }
           }
         });
       }
@@ -2705,6 +2728,7 @@
           ${parts.map(p => `<div class="home-row"><span><em style="background:${p[2]}"></em>${p[0]}</span><b>${money(p[1])}</b></div>`).join('')}</div>`;
 
         mount.innerHTML = `<div class="home">
+          <button type="button" class="eye" data-eye>${safeStorageGet('bs_hide') === 'on' ? '👁 إظهار المبالغ' : '🙈 إخفاء المبالغ'}</button>
           <h2 class="hello">${hello}، ${escapeHtml((appState.session.user || {}).fullName || '')}</h2>
           ${moneyCard}
           ${low.length ? `<div class="glass-card low"><h3>رصيد قليل</h3>${low.map(x => `<div class="home-row"><span>${escapeHtml(x.name)}</span><b>${money(x.balance)}</b></div>`).join('')}</div>` : ''}
@@ -2718,6 +2742,7 @@
           ${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}
           ${safeStorageGet('bs_alerts') === 'off' ? '' : bars('نواقص المخزون (الكمية المتبقية)', appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5)).slice(0, 5).map(p => [p.name, Number(p.stock) || 0]), v => v)}
         </div>`;
+        mount.querySelector('[data-eye]').addEventListener('click', () => { safeStorageSet('bs_hide', safeStorageGet('bs_hide') === 'on' ? 'off' : 'on'); renderDashboardSection(mount, fin); });
         mount.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { dashDays = Number(b.dataset.days); renderDashboardSection(mount, fin); }));
         mount.querySelectorAll('[data-jump-tab]').forEach(btn => btn.addEventListener('click', () => { activeSectionId = btn.getAttribute('data-jump-tab'); renderAppShell(); }));
       }
@@ -3847,7 +3872,108 @@
         });
       }
 
+      const num = v => Number(v) || 0;
+
+      function goodsModal(title, html, onSave) {
+        let m = document.getElementById('goods-modal');
+        if (!m) { m = document.createElement('div'); m.id = 'goods-modal'; document.body.appendChild(m); }
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>${title}</h3>${html}<button type="button" class="lg-main" data-ok>حفظ</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('[data-ok]').onclick = () => {
+          const error = onSave(m);
+          if (error) { showToast(error, 'error'); return; }
+          m.classList.add('hidden');
+          persistState(appState, false);
+          renderAppShell();
+          celebrate('تم الحفظ');
+        };
+      }
+
+      const baseName = it => String(it.name).replace(/\s*×\s*\d+\s*$/, '');
+      const productOptions = () => appState.inventory.map((p, i) => `<option value="${i}">${escapeHtml(p.name)} (${num(p.stock)})</option>`).join('');
+
+      function goodsLog(type, description, amount, direction) {
+        addDailyLog({ type, source: 'المخزون', description, amount, direction });
+      }
+
+      function purchaseTool() {
+        const suppliers = appState.suppliers || (appState.suppliers = []);
+        goodsModal('فاتورة شراء', `<input id="g-sup" class="erp-input" placeholder="اسم المورد" list="g-sups"><datalist id="g-sups">${suppliers.map(x => `<option value="${escapeHtml(x.name)}">`).join('')}</datalist>
+          <select id="g-prod" class="erp-input">${productOptions()}</select><input id="g-qty" type="number" inputmode="numeric" class="erp-input" placeholder="الكمية">
+          <input id="g-cost" type="number" inputmode="decimal" class="erp-input" placeholder="سعر شراء القطعة"><input id="g-paid" type="number" inputmode="decimal" class="erp-input" placeholder="المدفوع الآن من الخزينة">`, m => {
+          const get = id => m.querySelector(id).value.trim();
+          const p = appState.inventory[get('#g-prod')];
+          const name = get('#g-sup'), qty = num(get('#g-qty')), cost = num(get('#g-cost')), paid = num(get('#g-paid'));
+          if (!p || !name || qty <= 0 || cost <= 0 || paid < 0 || paid > qty * cost) return 'راجع البيانات';
+          p.cost = (num(p.stock) * num(p.cost) + qty * cost) / (Math.max(0, num(p.stock)) + qty);
+          p.stock = num(p.stock) + qty;
+          let sup = suppliers.find(x => x.name === name);
+          if (!sup) suppliers.push(sup = { name, debt: 0 });
+          sup.debt = num(sup.debt) + qty * cost - paid;
+          appState.cashbox.cashOut = num(appState.cashbox.cashOut) + paid;
+          goodsLog('مشتريات', `${name}: ${p.name} × ${qty}`, paid, 'out');
+        });
+      }
+
+      function supplierTool() {
+        const owed = (appState.suppliers || []).filter(x => num(x.debt) > 0);
+        if (!owed.length) { showToast('مفيش مستحقات لموردين', 'success'); return; }
+        goodsModal('سداد مورد', `<select id="g-sup" class="erp-input">${owed.map((x, i) => `<option value="${i}">${escapeHtml(x.name)} — ${formatEGP(x.debt)}</option>`).join('')}</select><input id="g-paid" type="number" inputmode="decimal" class="erp-input" placeholder="المبلغ المدفوع">`, m => {
+          const sup = owed[m.querySelector('#g-sup').value];
+          const paid = num(m.querySelector('#g-paid').value);
+          if (paid <= 0 || paid > num(sup.debt)) return 'المبلغ غير صحيح';
+          sup.debt -= paid;
+          appState.cashbox.cashOut = num(appState.cashbox.cashOut) + paid;
+          goodsLog('سداد مورد', sup.name, paid, 'out');
+        });
+      }
+
+      function returnTool() {
+        const list = appState.invoices.filter(v => !v.returned && ['pos', 'inventory'].includes(v.sourceTab || 'pos') && (v.items || []).length
+          && (v.items || []).every(it => appState.inventory.some(p => p.name === baseName(it)))).slice(0, 50);
+        if (!list.length) { showToast('مفيش فواتير بضاعة ينفع ترتجعها', 'warning'); return; }
+        goodsModal('مرتجع فاتورة كاملة', `<select id="g-inv" class="erp-input">${list.map((v, i) => `<option value="${i}">${escapeHtml(v.number)} — ${formatEGP(v.total)}</option>`).join('')}</select><p>البضاعة هترجع المخزن، والمدفوع هيخرج من الخزينة.</p>`, m => {
+          const inv = list[m.querySelector('#g-inv').value];
+          inv.items.forEach(it => { const p = appState.inventory.find(x => x.name === baseName(it)); p.stock = num(p.stock) + (num(it.qty) || 1); });
+          const refund = num(inv.paid);
+          appState.cashbox.cashOut = num(appState.cashbox.cashOut) + refund;
+          const cust = appState.customers.find(c => c.name === inv.customerName);
+          if (cust) cust.creditBalance = Math.max(0, num(cust.creditBalance) - num(inv.remaining));
+          Object.assign(inv, { returned: true, customerName: `${inv.customerName} (مرتجع)`, total: 0, paid: 0, remaining: 0, costTotal: 0, items: [] });
+          goodsLog('مرتجع', inv.number, refund, 'out');
+        });
+      }
+
+      function countTool() {
+        goodsModal('جرد المخزون', `<p>اكتب العدد الفعلي للأصناف المختلفة بس.</p>${appState.inventory.map((p, i) => `<label>${escapeHtml(p.name)} — المسجل ${num(p.stock)}<input type="number" inputmode="numeric" class="erp-input" data-count="${i}"></label>`).join('')}`, m => {
+          const changed = [...m.querySelectorAll('[data-count]')].filter(x => x.value !== '');
+          if (!changed.length || changed.some(x => num(x.value) < 0)) return 'اكتب أعداد صحيحة';
+          changed.forEach(x => {
+            const p = appState.inventory[x.dataset.count];
+            const diff = num(x.value) - num(p.stock);
+            p.stock = num(x.value);
+            if (diff) goodsLog('تسوية جرد', `${p.name}: ${diff > 0 ? '+' : ''}${diff}`, 0, diff > 0 ? 'in' : 'out');
+          });
+        });
+      }
+
+      function goodsBar(mount) {
+        const bar = document.createElement('div');
+        bar.className = 'goods-bar';
+        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool]].forEach(([t, fn]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'glass-card';
+          b.textContent = t;
+          b.onclick = fn;
+          bar.appendChild(b);
+        });
+        mount.prepend(bar);
+      }
+
       function renderInventorySection(mount) {
+        queueMicrotask(() => goodsBar(mount));
         mount.innerHTML = `
           <div class="space-y-4">
             <div class="glass-card flex flex-wrap items-center justify-between gap-3">
@@ -4967,6 +5093,7 @@
       const openPanels = new Set(['ui-panel']);
 
       function applyUiPrefs() {
+        applyLook();
         const font = safeStorageGet('bs_font') || '100';
         const radius = safeStorageGet('bs_radius') || '22';
         const root = document.documentElement;
@@ -4980,6 +5107,82 @@
           (safeStorageGet('bs_motion') === 'off' ? '*{animation:none!important;transition:none!important}' : '') +
           (safeStorageGet('bs_compact') === 'on' ? '.glass-card:not(.acc){padding:10px!important}.home,.space-y-4{gap:8px}' : '') +
           (safeStorageGet('bs_bold') === 'on' ? 'body{font-weight:700}' : '');
+      }
+
+      function applyLook() {
+        const get = (k, d) => safeStorageGet(k) || d;
+        let st = document.getElementById('look-style');
+        if (!st) { st = document.createElement('style'); st.id = 'look-style'; document.head.appendChild(st); }
+        let css = '';
+        if (get('bs_glass', 'on') === 'on') {
+          const c1 = get('bs_c1', '#4f46e5'), c2 = get('bs_c2', '#0891b2'), a = get('bs_alpha', '10'), blur = get('bs_blur2', '18');
+          const light = get('bs_glass_light', 'off') === 'on';
+          const ink = light ? '#0f172a' : '#ffffff', base = light ? '#eef2ff' : '#070b18';
+          const bg = get('bs_bg', '') ? `url(${get('bs_bg', '')}) center/cover` : `radial-gradient(circle at 90% 5%,${c1}aa,transparent 45%),radial-gradient(circle at 5% 60%,${c2}88,transparent 45%),${base}`;
+          css += `html[data-theme][data-theme]{--text-primary:${ink};--text-secondary:${ink}dd;--text-muted:${ink}aa;--surface-card:color-mix(in srgb,${ink} ${a}%,transparent);--surface-elevated:color-mix(in srgb,${ink} ${a}%,${base} 55%);--surface-input:color-mix(in srgb,${base} 60%,transparent);--surface-drawer:color-mix(in srgb,${base} 82%,transparent);--border-subtle:${ink}26}
+          body{background:${bg}!important;background-attachment:fixed!important}.app-shell{background:transparent!important}
+          .glass-card{background:var(--surface-card)!important;backdrop-filter:blur(${blur}px);-webkit-backdrop-filter:blur(${blur}px);border:1px solid ${ink}22!important}`;
+        }
+        const tabs = JSON.parse(get('bs_tabs', '{}'));
+        Object.entries(tabs).forEach(([id, t]) => {
+          if (t.color) css += `body[data-tab="${id}"]{--accent-primary:${t.color}!important;--accent-secondary:${t.color}!important}`;
+          if (t.size) css += `body[data-tab="${id}"] .app-shell main{zoom:${Number(t.size) / 100}}`;
+          if (t.radius) css += `body[data-tab="${id}"] .glass-card{border-radius:${Number(t.radius)}px!important}`;
+        });
+        st.textContent = css;
+      }
+
+      function lookPanels(mount) {
+        const get = (k, d) => safeStorageGet(k) || d;
+        const range = (k, t, d, min, max) => `<label class="block text-xs font-bold">${t}<input type="range" data-look="${k}" min="${min}" max="${max}" value="${get(k, d)}" class="w-full"></label>`;
+        const color = (k, t, d) => `<label class="flex justify-between items-center text-xs font-bold">${t}<input type="color" data-look="${k}" value="${get(k, d)}"></label>`;
+        const check = (k, t, d) => `<label class="flex justify-between items-center text-sm font-bold">${t}<input type="checkbox" data-look="${k}" ${get(k, d) === 'on' ? 'checked' : ''}></label>`;
+        const box = document.createElement('div');
+        box.innerHTML = `<div class="glass-card space-y-3"><h3>الثيم الزجاجي الشفاف</h3>${check('bs_glass', 'تفعيل الزجاج', 'on')}${check('bs_glass_light', 'وضع فاتح', 'off')}
+          <div class="presets">${[['#4f46e5', '#0891b2', 'شفق'], ['#be185d', '#ea580c', 'غروب'], ['#0369a1', '#0f766e', 'محيط'], ['#92702a', '#1e293b', 'ملكي']].map(p => `<button type="button" data-preset="${p[0]},${p[1]}" style="background:linear-gradient(135deg,${p[0]},${p[1]});color:#fff">${p[2]}</button>`).join('')}</div>
+          ${color('bs_c1', 'اللون الأول', '#4f46e5')}${color('bs_c2', 'اللون الثاني', '#0891b2')}${range('bs_alpha', 'شفافية الكروت', '10', 3, 35)}${range('bs_blur2', 'التغبيش', '18', 0, 40)}
+          <label class="block text-xs font-bold">خلفية من صورك<input type="file" id="bg-file" accept="image/*" class="erp-input"></label><button type="button" id="bg-clear" class="btn-3d w-full">إزالة الصورة</button></div>
+          <div class="glass-card space-y-3"><h3>تخصيص كل قسم</h3><select id="tab-pick" class="erp-input">${[...document.querySelectorAll('[data-nav-tab]')].map(b => `<option value="${b.dataset.navTab}">${escapeHtml(b.textContent.trim().split('\n')[0])}</option>`).join('')}</select>
+          <label class="flex justify-between items-center text-xs font-bold">لون القسم<input type="color" id="tab-color" value="#fbbf24"></label>
+          <label class="block text-xs font-bold">حجم العرض %<input type="range" id="tab-size" min="80" max="120" value="100" class="w-full"></label>
+          <label class="block text-xs font-bold">استدارة الكروت<input type="range" id="tab-radius" min="0" max="32" value="20" class="w-full"></label>
+          <button type="button" id="tab-save" class="lg-main w-full">حفظ للقسم</button><button type="button" id="tab-reset" class="btn-3d w-full">رجوع للأصلي</button></div>`;
+        mount.appendChild(box);
+        box.querySelectorAll('[data-look]').forEach(el => el.addEventListener('input', () => {
+          safeStorageSet(el.dataset.look, el.type === 'checkbox' ? (el.checked ? 'on' : 'off') : el.value);
+          applyLook();
+        }));
+        box.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+          const [a, c] = b.dataset.preset.split(',');
+          safeStorageSet('bs_c1', a); safeStorageSet('bs_c2', c); safeStorageSet('bs_bg', ''); safeStorageSet('bs_glass', 'on');
+          applyLook();
+        }));
+        box.querySelector('#bg-file').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const img = new Image();
+          img.onload = () => {
+            const k = Math.min(1, 900 / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = img.width * k; c.height = img.height * k;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            safeStorageSet('bs_bg', c.toDataURL('image/jpeg', .75)); safeStorageSet('bs_glass', 'on');
+            applyLook();
+            URL.revokeObjectURL(img.src);
+          };
+          img.src = URL.createObjectURL(file);
+        });
+        box.querySelector('#bg-clear').addEventListener('click', () => { safeStorageSet('bs_bg', ''); applyLook(); });
+        const saveTab = value => {
+          const all = JSON.parse(get('bs_tabs', '{}'));
+          const id = box.querySelector('#tab-pick').value;
+          if (value) all[id] = value; else delete all[id];
+          safeStorageSet('bs_tabs', JSON.stringify(all));
+          applyLook();
+          showToast('تم تحديث شكل القسم', 'success');
+        };
+        box.querySelector('#tab-save').addEventListener('click', () => saveTab({ color: box.querySelector('#tab-color').value, size: box.querySelector('#tab-size').value, radius: box.querySelector('#tab-radius').value }));
+        box.querySelector('#tab-reset').addEventListener('click', () => saveTab(null));
       }
 
       function organizeSettings(mount) {
@@ -5004,6 +5207,7 @@
           <label class="block text-xs font-bold">شاشة البداية<select id="ui-start" class="erp-input">${opts([['dashboard', 'الرئيسية'], ['pos', 'الكاشير'], ['machines', 'مكن الشحن'], ['wallets', 'المحافظ']], safeStorageGet('bs_start') || 'dashboard')}</select></label></div>`);
         if (isAdmin) extra.insertAdjacentHTML('beforeend', '<div class="glass-card space-y-3"><h3>بدء التشغيل الفعلي</h3><p class="text-xs">صدّر نسخة احتياطية أولاً.</p><button type="button" id="btn-clear-demo" class="lg-main w-full">مسح البيانات التجريبية</button></div>');
         mount.appendChild(extra);
+        lookPanels(extra);
         const clearBtn = mount.querySelector('#btn-clear-demo');
         if (clearBtn) clearBtn.addEventListener('click', clearDemoData);
         mount.querySelectorAll('h3').forEach((h3, i) => {
