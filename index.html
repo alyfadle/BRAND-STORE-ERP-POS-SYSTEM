@@ -603,6 +603,20 @@
     details.acc>summary::after{content:"+";font-size:1.4rem}
     details.acc[open]>summary::after{content:"−"}
     details.acc>.acc-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+
+    .home{display:flex;flex-direction:column;gap:14px}
+    .home button{cursor:pointer;font-family:inherit;color:var(--text-primary)}
+    .home-hero{background:var(--accent-primary);color:var(--accent-contrast);border-radius:var(--radius-card);padding:20px;display:flex;flex-direction:column;gap:6px}
+    .home-hero strong{font-size:2.1rem;line-height:1.3}
+    .home .home-hero button{background:var(--accent-contrast);color:var(--accent-primary);border:0;border-radius:var(--radius-btn);min-height:46px;font-weight:900}
+    .home-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .home-actions button{background:var(--surface-elevated);border:1px solid var(--border-subtle);border-radius:var(--radius-btn);padding:10px 2px;font-size:.75rem;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .home-actions span{font-size:1.4rem}
+    .home-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .home-stats button{text-align:start;display:flex;flex-direction:column;gap:4px}
+    .home-stats b{font-size:1.2rem}
+    .home h3{font-weight:900;margin-bottom:6px}
+    .home-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-subtle)}
 </style>
 </head>
 <body>
@@ -1944,6 +1958,7 @@
       }
 
       function enterWorkspace(userObj) {
+        activeSectionId = safeStorageGet('bs_start') || 'dashboard';
         appState.session.authenticated = true;
         appState.session.locked = false;
         appState.session.user = userObj || {
@@ -2535,117 +2550,29 @@
       }
 
       function renderDashboardSection(mount, fin) {
-        const lowStockItems = appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5));
-        const activeRepairs = appState.repairs.filter(r => r.status !== 'تم التسليم');
+        const low = appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5));
+        const repairs = appState.repairs.filter(r => r.status !== 'تم التسليم');
+        const on = k => safeStorageGet(k) !== 'off';
+        const money = v => safeStorageGet('bs_hide') === 'on' ? '••••' : formatEGP(v);
+        const stats = [['صافي الربح', money(fin.netProfit), 'accounting'], ['مكن الشحن', money(fin.machinesTotal), 'machines'],
+          ['المحافظ', money(fin.walletsTotal), 'wallets'], ['الآجل عند العملاء', money(fin.receivablesTotal), 'customers'],
+          ['نواقص المخزون', low.length, 'inventory'], ['صيانة مفتوحة', repairs.length, 'repairs']];
+        const actions = [['🛒', 'الكاشير', 'pos'], ['📲', 'الشحن', 'machines'], ['👛', 'المحافظ', 'wallets'], ['📦', 'المخزون', 'inventory'],
+          ['🛠️', 'الصيانة', 'repairs'], ['👥', 'العملاء', 'customers'], ['🧾', 'الفواتير', 'invoices'], ['📊', 'التقارير', 'reports']];
+        const invoices = appState.invoices.slice().sort((a, b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || ''))).slice(0, 5);
 
-        mount.innerHTML = `
-          <div class="space-y-4">
-            <div class="glass-card sculpt-3d flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-lg sm:text-xl font-black">لوحة القيادة الرئيسية</h2>
-                <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
-                  ملخص الأرصدة والسيولة وحركة العمليات لـ ${escapeHtml(appState.meta.storeName)}
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" data-jump-tab="pos" class="px-3.5 py-2 rounded-xl text-xs font-black btn-3d cursor-pointer"
-                        style="background: var(--accent-primary); color: var(--accent-contrast);">
-                  بدء عملية في الكاشير
-                </button>
-                <button type="button" data-jump-tab="machines" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border cursor-pointer"
-                        style="background: var(--surface-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
-                  مكن الشحن (3)
-                </button>
-                <button type="button" data-jump-tab="wallets" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border cursor-pointer"
-                        style="background: var(--surface-elevated); border-color: var(--border-subtle); color: var(--text-primary);">
-                  المحافظ (${appState.wallets.length})
-                </button>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
-              <div class="glass-card sculpt-3d">
-                <div class="text-xs font-bold" style="color: var(--text-muted);">صافي الخزينة النقدية</div>
-                <div class="text-xl sm:text-2xl font-black mt-1" style="color: var(--success);">${formatEGP(fin.cashNet)}</div>
-                <div class="text-[11px] mt-1" style="color: var(--text-muted);">افتتاحي ${formatEGP(appState.cashbox.openingCash)} + مقبوضات ${formatEGP(appState.cashbox.cashIn)}</div>
-              </div>
-
-              <div class="glass-card sculpt-3d">
-                <div class="text-xs font-bold" style="color: var(--text-muted);">إجمالي أرصدة مكن الشحن</div>
-                <div class="text-xl sm:text-2xl font-black mt-1" style="color: var(--accent-primary);">${formatEGP(fin.machinesTotal)}</div>
-                <div class="text-[11px] mt-1" style="color: var(--text-muted);">أوباي • أمان • فوري</div>
-              </div>
-
-              <div class="glass-card sculpt-3d">
-                <div class="text-xs font-bold" style="color: var(--text-muted);">إجمالي المحافظ الإلكترونية</div>
-                <div class="text-xl sm:text-2xl font-black mt-1" style="color: var(--accent-secondary);">${formatEGP(fin.walletsTotal)}</div>
-                <div class="text-[11px] mt-1" style="color: var(--text-muted);">${appState.wallets.length} محافظ نشطة</div>
-              </div>
-
-              <div class="glass-card sculpt-3d">
-                <div class="text-xs font-bold" style="color: var(--text-muted);">صافي الربح التقديري</div>
-                <div class="text-xl sm:text-2xl font-black mt-1" style="color: ${fin.netProfit >= 0 ? 'var(--success)' : 'var(--danger)'};">${formatEGP(fin.netProfit)}</div>
-                <div class="text-[11px] mt-1" style="color: var(--text-muted);">الآجل المستحق: ${formatEGP(fin.receivablesTotal)}</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-5 glass-card space-y-3 tabular-nums">
-                <div class="flex items-center justify-between">
-                  <h3 class="font-black text-base">تنبيهات المتابعة السريعة</h3>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold"
-                        style="background: var(--accent-soft); color: var(--accent-primary);">
-                    ${lowStockItems.length + activeRepairs.length} تنبيه
-                  </span>
-                </div>
-
-                <div class="p-3 rounded-2xl border space-y-1.5" style="background: var(--surface-input); border-color: var(--border-subtle);">
-                  <div class="text-xs font-extrabold" style="color: var(--warning);">نواقص المخزون (${lowStockItems.length})</div>
-                  ${lowStockItems.length ? lowStockItems.map(p => `
-                    <div class="flex items-center justify-between text-xs">
-                      <span>${escapeHtml(p.name)}</span>
-                      <strong style="color: #f87171;">متبقي ${Number(p.stock)}</strong>
-                    </div>
-                  `).join('') : '<div class="text-xs" style="color: var(--text-muted);">لا توجد نواقص حالياً</div>'}
-                </div>
-
-                <div class="p-3 rounded-2xl border space-y-1.5" style="background: var(--surface-input); border-color: var(--border-subtle);">
-                  <div class="text-xs font-extrabold" style="color: var(--accent-secondary);">تذاكر صيانة نشطة (${activeRepairs.length})</div>
-                  ${activeRepairs.length ? activeRepairs.map(r => `
-                    <div class="flex items-center justify-between text-xs">
-                      <span>${escapeHtml(r.ticketNumber)} — ${escapeHtml(r.device)}</span>
-                      <strong style="color: var(--accent-primary);">${escapeHtml(r.status)}</strong>
-                    </div>
-                  `).join('') : '<div class="text-xs" style="color: var(--text-muted);">لا توجد تذاكر قيد التنفيذ</div>'}
-                </div>
-              </div>
-
-              <div class="lg:col-span-7 glass-card space-y-3 tabular-nums">
-                <div class="flex items-center justify-between">
-                  <h3 class="font-black text-base">أحدث حركات اليوم</h3>
-                  <button type="button" data-jump-tab="daily-movement" class="text-xs font-extrabold cursor-pointer"
-                          style="background: none; border: none; color: var(--accent-primary);">عرض الكل ←</button>
-                </div>
-                <div class="space-y-2">
-                  ${appState.movements.slice(0, 6).map(m => `
-                    <div class="p-3 rounded-2xl border flex items-center justify-between gap-3"
-                         style="background: var(--surface-input); border-color: var(--border-subtle);">
-                      <div class="min-w-0">
-                        <div class="text-xs sm:text-sm font-extrabold truncate">${escapeHtml(m.type)} — <span style="color: var(--text-muted);">${escapeHtml(m.source)}</span></div>
-                        <div class="text-xs truncate" style="color: var(--text-secondary);">${escapeHtml(m.description)}</div>
-                        <div class="text-[10px]" style="color: var(--text-muted);">${escapeHtml(m.time)}</div>
-                      </div>
-                      <div class="text-xs sm:text-sm font-black shrink-0"
-                           style="color: ${m.direction === 'out' ? '#f87171' : '#34d399'};">
-                        ${m.direction === 'out' ? '-' : '+'}${formatEGP(m.amount)}
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
+        mount.innerHTML = `<div class="home">
+          <div class="home-hero">
+            <div>${escapeHtml(appState.meta.storeName)}</div>
+            <small>النقدية في الخزينة</small>
+            <strong>${money(fin.cashNet)}</strong>
+            <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button>
           </div>
-        `;
+          ${on('bs_quick') ? `<div class="home-actions">${actions.map(([ic, t, id]) => `<button type="button" data-jump-tab="${id}"><span>${ic}</span>${t}</button>`).join('')}</div>` : ''}
+          <div class="home-stats">${stats.map(([t, v, id]) => `<button type="button" class="glass-card" data-jump-tab="${id}"><small>${t}</small><b>${v}</b></button>`).join('')}</div>
+          ${on('bs_alerts') && low.length ? `<div class="glass-card"><h3>أصناف قربت تخلص</h3>${low.slice(0, 5).map(p => `<div class="home-row"><span>${escapeHtml(p.name)}</span><b>${Number(p.stock) || 0}</b></div>`).join('')}</div>` : ''}
+          ${on('bs_recent') ? `<div class="glass-card"><h3>آخر الفواتير</h3>${invoices.map(v => `<div class="home-row"><span>${escapeHtml(String(v.customerName || v.number || v.id || 'فاتورة'))}</span><b>${money(v.total)}</b></div>`).join('') || '<p>لا توجد فواتير بعد</p>'}</div>` : ''}
+        </div>`;
 
         mount.querySelectorAll('[data-jump-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -4898,6 +4825,13 @@
         root.style.fontSize = font + '%';
         root.style.setProperty('--radius-card', radius + 'px');
         root.style.setProperty('--radius-btn', Math.round(radius * 0.65) + 'px');
+        let st = document.getElementById('user-style');
+        if (!st) { st = document.createElement('style'); st.id = 'user-style'; document.head.appendChild(st); }
+        const accent = safeStorageGet('bs_accent');
+        st.textContent = (accent ? `html,html body,html [data-theme]{--accent-primary:${accent}!important;--accent-contrast:#fff!important}` : '') +
+          (safeStorageGet('bs_motion') === 'off' ? '*{animation:none!important;transition:none!important}' : '') +
+          (safeStorageGet('bs_compact') === 'on' ? '.glass-card:not(.acc){padding:10px!important}.home,.space-y-4{gap:8px}' : '') +
+          (safeStorageGet('bs_bold') === 'on' ? 'body{font-weight:700}' : '');
       }
 
       function organizeSettings(mount) {
@@ -4913,11 +4847,17 @@
           <input id="usr-pass" type="password" class="erp-input" placeholder="كلمة مرور جديدة (6 على الأقل)" />
           <input id="usr-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="PIN جديد (4 إلى 6 أرقام)" />
           <button type="button" id="usr-save" class="btn-3d w-full font-black">حفظ المستخدم</button></div>` : '');
+        const toggles = [['bs_quick', 'أزرار الوصول السريع في الرئيسية', 'on'], ['bs_alerts', 'تنبيهات النواقص في الرئيسية', 'on'], ['bs_recent', 'آخر الفواتير في الرئيسية', 'on'],
+          ['bs_hide', 'إخفاء المبالغ في الرئيسية', 'off'], ['bs_compact', 'عرض مضغوط', 'off'], ['bs_bold', 'خط عريض', 'off'], ['bs_motion', 'الحركات والانتقالات', 'on']];
+        extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الرئيسية والعرض العام</h3>
+          ${toggles.map(([k, t, d]) => `<label class="flex items-center justify-between gap-3 text-sm font-bold">${t}<input type="checkbox" data-pref="${k}" ${(safeStorageGet(k) || d) === 'on' ? 'checked' : ''} style="width:22px;height:22px"></label>`).join('')}
+          <label class="block text-xs font-bold">لون البرنامج<select id="ui-accent" class="erp-input">${opts([['', 'لون السمة'], ['#2563eb', 'أزرق'], ['#0f766e', 'أخضر'], ['#7c3aed', 'بنفسجي'], ['#be123c', 'أحمر']], safeStorageGet('bs_accent') || '')}</select></label>
+          <label class="block text-xs font-bold">شاشة البداية<select id="ui-start" class="erp-input">${opts([['dashboard', 'الرئيسية'], ['pos', 'الكاشير'], ['machines', 'مكن الشحن'], ['wallets', 'المحافظ']], safeStorageGet('bs_start') || 'dashboard')}</select></label></div>`);
         mount.appendChild(extra);
         mount.querySelectorAll('h3').forEach((h3, i) => {
           const card = h3.closest('.glass-card');
           if (!card) return;
-          const key = extra.contains(card) && i ? (card.querySelector('#ui-font') ? 'ui-panel' : 'users') : h3.textContent.trim();
+          const key = h3.textContent.trim();
           const d = document.createElement('details');
           d.className = card.className + ' acc';
           d.open = openPanels.has(key);
@@ -4931,7 +4871,11 @@
           d.append(sum, body);
           card.replaceWith(d);
         });
-        [['ui-font', 'bs_font'], ['ui-radius', 'bs_radius']].forEach(([id, key]) => {
+        mount.querySelectorAll('[data-pref]').forEach(box => box.addEventListener('change', () => {
+          safeStorageSet(box.dataset.pref, box.checked ? 'on' : 'off');
+          applyUiPrefs();
+        }));
+        [['ui-font', 'bs_font'], ['ui-radius', 'bs_radius'], ['ui-accent', 'bs_accent'], ['ui-start', 'bs_start']].forEach(([id, key]) => {
           const el = mount.querySelector('#' + id);
           if (el) el.addEventListener('change', () => { safeStorageSet(key, el.value); applyUiPrefs(); });
         });
