@@ -674,12 +674,36 @@
     .hero-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
     .hero-mini>div{background:rgba(0,0,0,.16);border-radius:var(--radius-btn);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
     .hero-mini b{font-size:.85rem;white-space:nowrap}
+
+    html[data-theme="midnight-amber"]{--bg-canvas:#0c1221;--bg-gradient:linear-gradient(#0c1221,#0c1221);--surface-card:#151d30;--surface-elevated:#151d30;--surface-drawer:#151d30;--surface-input:#0f1626;--text-primary:#eef2ff;--text-secondary:#cdd6ee;--text-muted:#a7b3cf;--accent-primary:#fbbf24;--accent-secondary:#f5b301;--accent-contrast:#17120a;--border-subtle:#263150;--shadow-card:none}
+    html[data-theme="midnight-amber"] .glass-card{border-color:#263150}
+    .hello{font-size:1.1rem;font-weight:900}
+    .all-money strong{display:block;font-size:2.2rem;color:var(--accent-primary)}
+    .split{display:flex;height:10px;border-radius:9px;overflow:hidden;margin:8px 0}.split i{transition:width .6s}
+    .home-row em{display:inline-block;width:10px;height:10px;border-radius:5px;margin-inline-end:8px}
+    .low h3{color:#f87171}
+    .home>*{animation:rise .35s both}.home>:nth-child(2){animation-delay:.06s}.home>:nth-child(3){animation-delay:.12s}.home>:nth-child(n+4){animation-delay:.18s}
+    @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+    #fab{display:none;position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:40;flex-direction:column;align-items:flex-end;gap:8px}
+    body.ready:has(#auth-screen.hidden) #fab{display:flex}
+    .fab-btn{width:56px;height:56px;border-radius:28px;border:0;font-size:1.5rem;background:#3b82f6;color:#fff;box-shadow:0 10px 24px -8px #3b82f6}
+    .fab-menu{display:flex;flex-direction:column;gap:6px}.fab-menu.hidden{display:none}
+    .fab-menu button{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--surface-elevated);font-weight:800;text-align:start}
+    .done-pop{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,8,18,.75);color:#fff;pointer-events:none}
+    .done-pop svg{width:96px;height:96px;fill:none;stroke:#22c55e;stroke-width:4;stroke-linecap:round}
+    .done-pop path{stroke-dasharray:40;animation:draw .5s both .15s}@keyframes draw{from{stroke-dashoffset:40}}
+    #splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0c1221;color:#eef2ff;font-size:1.5rem;font-weight:900;animation:bye .4s 1.3s forwards;pointer-events:none}
+    #splash i{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;background:#fbbf24;color:#17120a;font-style:normal;font-size:2.2rem;animation:pop .6s both}
+    @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes bye{to{opacity:0;visibility:hidden}}
+    #splash i,.lg-logo{background:none!important}
 </style>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkODY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMGMxMjIxIi8+CjxwYXRoIGQ9Ik0xODYgMTkwdi0zNGE3MCA3MCAwIDAgMSAxNDAgMHYzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzNCAxODJoMjQ0bDI0IDIxNGEzMCAzMCAwIDAgMS0zMCAzNEgxNDBhMzAgMzAgMCAwIDEtMzAtMzR6IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yODAgMjE0bC04MiAxMDhoNTBsLTIwIDc4IDg4LTExMmgtNTJ6IiBmaWxsPSIjMGMxMjIxIi8+Cjwvc3ZnPgo=">
 </head>
 <body>
+  <div id="splash" aria-hidden="true"><i><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkODY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMGMxMjIxIi8+CjxwYXRoIGQ9Ik0xODYgMTkwdi0zNGE3MCA3MCAwIDAgMSAxNDAgMHYzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzNCAxODJoMjQ0bDI0IDIxNGEzMCAzMCAwIDAgMS0zMCAzNEgxNDBhMzAgMzAgMCAwIDEtMzAtMzR6IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yODAgMjE0bC04MiAxMDhoNTBsLTIwIDc4IDg4LTExMmgtNTJ6IiBmaWxsPSIjMGMxMjIxIi8+Cjwvc3ZnPgo=" alt="براند ستور" style="width:100%;height:100%"></i>براند ستور</div>
   <section id="auth-screen" class="lg">
   <div class="lg-box">
-    <header class="lg-head"><div class="lg-logo">BS</div><h1>براند ستور</h1><p>لجميع خدمات التكنولوجيا</p></header>
+    <header class="lg-head"><div class="lg-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZkODY2Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZjU5ZTBiIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSIjMGMxMjIxIi8+CjxwYXRoIGQ9Ik0xODYgMTkwdi0zNGE3MCA3MCAwIDAgMSAxNDAgMHYzNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjMwIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzNCAxODJoMjQ0bDI0IDIxNGEzMCAzMCAwIDAgMS0zMCAzNEgxNDBhMzAgMzAgMCAwIDEtMzAtMzR6IiBmaWxsPSJ1cmwoI2cpIi8+CjxwYXRoIGQ9Ik0yODAgMjE0bC04MiAxMDhoNTBsLTIwIDc4IDg4LTExMmgtNTJ6IiBmaWxsPSIjMGMxMjIxIi8+Cjwvc3ZnPgo=" alt="براند ستور" style="width:100%;height:100%"></div><h1>براند ستور</h1><p>لجميع خدمات التكنولوجيا</p></header>
     <div class="lg-card">
       <div class="lg-tabs"><button type="button" data-auth-tab="password" style="background:var(--accent-primary);color:var(--accent-contrast)">كلمة المرور</button><button type="button" data-auth-tab="pin" style="background:transparent;color:var(--text-secondary)">رمز PIN</button><button type="button" data-auth-tab="biometric" style="background:transparent;color:var(--text-secondary)">البصمة</button></div>
       <form id="login-password-form" class="lg-form">
@@ -1455,6 +1479,7 @@
 
           if (!Array.isArray(appState.invoices)) appState.invoices = [];
           appState.invoices.unshift(record);
+          celebrate('تمت العملية');
           return record;
         } catch (err) {
           console.error('createInvoiceRecord failed:', err);
@@ -1698,7 +1723,7 @@
 
       function formatEGP(num) {
         const n = Number(num) || 0;
-        return `${n.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ج.م`;
+        return `${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} ج.م`;
       }
 
       function escapeHtml(str) {
@@ -2410,6 +2435,7 @@
       // يُستدعى أول كل رسم: صلاحيات الكاشير وسجل الرجوع
       function guardTab() {
         document.body.classList.toggle('cashier', isCashier());
+        document.body.classList.add('ready');
         if (isCashier() && !CASHIER_TABS.includes(activeSectionId)) activeSectionId = 'pos';
         if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
         goingBack = false;
@@ -2485,6 +2511,62 @@
           } else {
             plugin('App').exitApp();
           }
+        });
+      }
+
+      function lowBalances() {
+        const limit = Number(safeStorageGet('bs_low') || 1000);
+        return [...appState.chargeMachines, ...appState.wallets].filter(x => x.balance !== undefined && Number(x.balance) < limit);
+      }
+
+      function celebrate(text) {
+        const el = document.createElement('div');
+        el.className = 'done-pop';
+        el.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg><b></b>';
+        el.querySelector('b').textContent = text;
+        document.body.appendChild(el);
+        if (navigator.vibrate) navigator.vibrate(60);
+        setTimeout(() => el.remove(), 1400);
+      }
+
+      function closeShift() {
+        const expected = computeFinancialSummary().cashNet;
+        const typed = prompt('عدّ الدرج واكتب المبلغ الموجود');
+        if (typed === null || typed.trim() === '' || isNaN(Number(typed))) return;
+        const diff = Number(typed) - expected;
+        const text = diff === 0 ? 'الدرج مظبوط' : `${diff > 0 ? 'زيادة' : 'عجز'} ${formatEGP(Math.abs(diff))}`;
+        addDailyLog({ type: 'تقفيل وردية', source: 'الخزينة الرئيسية', description: `المعدود ${formatEGP(Number(typed))} — ${text}`, amount: 0, direction: 'in' });
+        persistState(appState, false);
+        showToast(text, diff < 0 ? 'error' : 'success');
+      }
+
+      function dailySummary() {
+        const d = nowStamp().slice(0, 10);
+        const inv = appState.invoices.filter(v => String(v.date).startsWith(d));
+        const total = list => list.reduce((t, x) => t + (Number(x) || 0), 0);
+        const text = `${appState.meta.storeName}\nملخص ${d}\nالمبيعات: ${formatEGP(total(inv.map(v => v.total)))}\nعدد الفواتير: ${inv.length}\nالمصروفات: ${formatEGP(total(appState.expenses.filter(e => String(e.date).startsWith(d)).map(e => e.amount)))}\nالخزينة: ${formatEGP(computeFinancialSummary().cashNet)}`;
+        if (native()) plugin('Share').share({ text }).catch(() => {});
+        else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+      }
+
+      function mountFab() {
+        const box = document.createElement('div');
+        box.id = 'fab';
+        box.innerHTML = '<div class="fab-menu hidden"></div><button type="button" class="fab-btn" aria-label="عمليات سريعة">⚡</button>';
+        document.body.appendChild(box);
+        const menu = box.querySelector('.fab-menu');
+        const go = id => () => { activeSectionId = id; renderAppShell(); };
+        box.querySelector('.fab-btn').addEventListener('click', () => {
+          const items = [['بيع جديد', go('pos')], ['شحن رصيد', go('machines')], ['تحويل أو سحب', go('wallets')], ['استلام صيانة', go('repairs')]];
+          if (!isCashier()) items.push(['تسجيل مصروف', go('accounting')], ['تقفيل الوردية', closeShift], ['ملخص اليوم على واتساب', dailySummary]);
+          menu.replaceChildren(...items.map(([t, fn]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = t;
+            b.onclick = () => { menu.classList.add('hidden'); fn(); };
+            return b;
+          }));
+          menu.classList.toggle('hidden');
         });
       }
 
@@ -2613,7 +2695,19 @@
         const spent = sum(appState.expenses.filter(e => days.includes(day(e))), e => e.amount);
         const mini = `<div class="hero-mini">${[['المحصّل', sum(inv, v => v.paid)], ['آجل', sum(inv, v => v.remaining)], ['مصروفات', spent]].map(([t, v]) => `<div><small>${t}</small><b>${money(v)}</b></div>`).join('')}</div>`;
 
+        const parts = [['الخزينة', fin.cashNet, '#fbbf24'], ['مكن الشحن', fin.machinesTotal, '#38bdf8'], ['المحافظ', fin.walletsTotal, '#a78bfa']];
+        const total = sum(parts, p => p[1]);
+        const base = Math.max(1, sum(parts, p => Math.max(0, p[1])));
+        const hello = new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
+        const low = lowBalances();
+        const moneyCard = isCashier() ? '' : `<div class="glass-card all-money"><small>كل فلوسك</small><strong>${money(total)}</strong>
+          <div class="split">${parts.map(p => `<i style="width:${Math.max(0, p[1]) / base * 100}%;background:${p[2]}"></i>`).join('')}</div>
+          ${parts.map(p => `<div class="home-row"><span><em style="background:${p[2]}"></em>${p[0]}</span><b>${money(p[1])}</b></div>`).join('')}</div>`;
+
         mount.innerHTML = `<div class="home">
+          <h2 class="hello">${hello}، ${escapeHtml((appState.session.user || {}).fullName || '')}</h2>
+          ${moneyCard}
+          ${low.length ? `<div class="glass-card low"><h3>رصيد قليل</h3>${low.map(x => `<div class="home-row"><span>${escapeHtml(x.name)}</span><b>${money(x.balance)}</b></div>`).join('')}</div>` : ''}
           <div class="chips">${[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوم']].map(([n, t]) => `<button type="button" data-days="${n}" class="${n === dashDays ? 'on' : ''}">${t}</button>`).join('')}</div>
           <div class="home-hero"><small>مبيعات الفترة</small><strong>${money(sales)}</strong>
             ${trend}
@@ -4905,6 +4999,7 @@
           ['bs_hide', 'إخفاء المبالغ في الرئيسية', 'off'], ['bs_compact', 'عرض مضغوط', 'off'], ['bs_bold', 'خط عريض', 'off'], ['bs_motion', 'الحركات والانتقالات', 'on']];
         extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الرئيسية والعرض العام</h3>
           ${toggles.map(([k, t, d]) => `<label class="flex items-center justify-between gap-3 text-sm font-bold">${t}<input type="checkbox" data-pref="${k}" ${(safeStorageGet(k) || d) === 'on' ? 'checked' : ''} style="width:22px;height:22px"></label>`).join('')}
+          <label class="block text-xs font-bold">نبهني لو رصيد مكنة أو محفظة أقل من<input id="ui-low" type="number" inputmode="numeric" class="erp-input" value="${safeStorageGet('bs_low') || 1000}"></label>
           <label class="block text-xs font-bold">لون البرنامج<select id="ui-accent" class="erp-input">${opts([['', 'لون السمة'], ['#2563eb', 'أزرق'], ['#0f766e', 'أخضر'], ['#7c3aed', 'بنفسجي'], ['#be123c', 'أحمر']], safeStorageGet('bs_accent') || '')}</select></label>
           <label class="block text-xs font-bold">شاشة البداية<select id="ui-start" class="erp-input">${opts([['dashboard', 'الرئيسية'], ['pos', 'الكاشير'], ['machines', 'مكن الشحن'], ['wallets', 'المحافظ']], safeStorageGet('bs_start') || 'dashboard')}</select></label></div>`);
         if (isAdmin) extra.insertAdjacentHTML('beforeend', '<div class="glass-card space-y-3"><h3>بدء التشغيل الفعلي</h3><p class="text-xs">صدّر نسخة احتياطية أولاً.</p><button type="button" id="btn-clear-demo" class="lg-main w-full">مسح البيانات التجريبية</button></div>');
@@ -4932,7 +5027,7 @@
           safeStorageSet(box.dataset.pref, box.checked ? 'on' : 'off');
           applyUiPrefs();
         }));
-        [['ui-font', 'bs_font'], ['ui-radius', 'bs_radius'], ['ui-accent', 'bs_accent'], ['ui-start', 'bs_start']].forEach(([id, key]) => {
+        [['ui-font', 'bs_font'], ['ui-radius', 'bs_radius'], ['ui-accent', 'bs_accent'], ['ui-start', 'bs_start'], ['ui-low', 'bs_low']].forEach(([id, key]) => {
           const el = mount.querySelector('#' + id);
           if (el) el.addEventListener('change', () => { safeStorageSet(key, el.value); applyUiPrefs(); });
         });
@@ -4960,7 +5055,7 @@
         const vCfg = appState.settings.voiceAssistant;
 
         const themes = [
-          { id: 'midnight-amber', name: 'ذهبي ملكي', swatch: '#ffc53d' },
+          { id: 'midnight-amber', name: 'كحلي ذهبي', swatch: '#ffc53d' },
           { id: 'frosted-glass-light', name: 'فاتح كريستال', swatch: '#4f46e5' },
           { id: 'obsidian-glass-3d', name: 'نيون سايبر', swatch: '#e040fb' },
           { id: 'royal-cobalt-3d', name: 'محيط عميق', swatch: '#00c2ff' },
@@ -5394,6 +5489,7 @@
         });
 
         applyUiPrefs();
+        mountFab();
         refreshSetup();
         document.getElementById('btn-biometric-login').addEventListener('click', biometricLogin);
 
