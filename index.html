@@ -617,150 +617,48 @@
     .home-stats b{font-size:1.2rem}
     .home h3{font-weight:900;margin-bottom:6px}
     .home-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-subtle)}
+
+    #auth-screen.lg{position:fixed;inset:0;z-index:50;overflow-y:auto;display:flex;padding:max(48px,env(safe-area-inset-top,0px)) 20px 24px;background:var(--bg-canvas,#0b1020)}
+    #auth-screen.lg.hidden{display:none}
+    .lg-box{width:100%;max-width:400px;margin:auto;display:flex;flex-direction:column;gap:20px}
+    .lg-head{text-align:center}.lg-head h1{font-size:1.6rem;font-weight:900;margin-top:10px}.lg-head p,.lg-foot{color:var(--text-muted);font-size:.85rem;text-align:center}
+    .lg-logo{width:68px;height:68px;margin:auto;border-radius:20px;display:grid;place-items:center;font-size:1.5rem;font-weight:900;background:var(--accent-primary);color:var(--accent-contrast)}
+    .lg-card{background:var(--surface-elevated);border:1px solid var(--border-subtle);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:18px}
+    .lg-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;border:1px solid var(--border-subtle)}
+    .lg-tabs button{border:0;border-radius:10px;min-height:40px;font-family:inherit;font-size:.8rem;font-weight:800;white-space:nowrap}
+    .lg-form{display:flex;flex-direction:column;gap:14px;font-size:.85rem;font-weight:700}.lg-form.hidden,#setup-box.hidden{display:none}
+    .lg-form .erp-input{width:100%;min-height:52px;margin-top:6px}
+    .lg-main{min-height:52px;border:0;border-radius:14px;font-family:inherit;font-size:1rem;font-weight:900;background:var(--accent-primary);color:var(--accent-contrast)}
+    .lg-error{font-size:.8rem;font-weight:800;padding:10px;border:1px solid;border-radius:10px}
+
+    @media (max-width:640px){#btn-quick-pos{display:none!important}}
+    html.in-app body{padding-top:max(36px,env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
-  <section id="auth-screen" aria-label="شاشة الدخول والترحيب">
-    <div class="auth-shell">
-      <div class="glass-card sculpt-3d flex flex-col justify-between gap-5 p-5 sm:p-6">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                   style="background: var(--accent-soft); border: 1px solid var(--border-strong); color: var(--accent-primary);">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
-                  <path d="M2 17l10 5 10-5"></path>
-                  <path d="M2 12l10 5 10-5"></path>
-                </svg>
-              </div>
-              <div>
-                <div class="text-xs font-extrabold" style="color: var(--accent-primary);">منظومة ERP متكاملة</div>
-                <h1 class="text-lg sm:text-xl font-black">براند ستور — لجميع خدمات التكنولوجيا</h1>
-              </div>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold border"
-                  style="background: var(--accent-soft); border-color: var(--border-strong); color: var(--accent-primary);">
-              جاهز للعمل
-            </span>
-          </div>
-
-          <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">
-            نظام متكامل لإدارة الكاشير الشامل، خدمات الاتصالات والإنترنت، ماكينات الشحن (أوباي • أمان • فوري)، المحافظ الإلكترونية، المخزون، العملاء والآجل، الصيانة، الموظفين والرواتب، الحسابات، التقارير التحليلية، الفواتير، وحركة اليوم في واجهة موحدة عالية السرعة.
-          </p>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-bold tabular-nums">
-            <div class="p-3 rounded-2xl border" style="background: var(--surface-input); border-color: var(--border-subtle);">
-              <div style="color: var(--text-muted);">الأقسام الرئيسية</div>
-              <div class="text-base font-black mt-1" style="color: var(--accent-primary);">14 قسماً</div>
-            </div>
-            <div class="p-3 rounded-2xl border" style="background: var(--surface-input); border-color: var(--border-subtle);">
-              <div style="color: var(--text-muted);">مكن الشحن</div>
-              <div class="text-base font-black mt-1" style="color: var(--accent-secondary);">أوباي • أمان • فوري</div>
-            </div>
-            <div class="p-3 rounded-2xl border col-span-2 sm:col-span-1" style="background: var(--surface-input); border-color: var(--border-subtle);">
-              <div style="color: var(--text-muted);">المساعد الذكي</div>
-              <div class="text-base font-black mt-1" style="color: var(--success);">صوتي ونصي</div>
-            </div>
-          </div>
-        </div>
-
-              </div>
-
-      <div class="glass-card sculpt-3d flex flex-col justify-between gap-4 p-5 sm:p-6">
-        <div class="space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-black">تسجيل الدخول إلى النظام</h2>
-            <button id="btn-quick-enter-demo" type="button"
-                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold btn-3d cursor-pointer"
-                    style="background: var(--accent-primary); color: var(--accent-contrast);">
-              دخول سريع (مدير)
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl border"
-               style="background: var(--surface-input); border-color: var(--border-subtle);">
-            <button type="button" data-auth-tab="password" id="auth-tab-password"
-                    class="py-2 rounded-xl text-xs font-extrabold cursor-pointer"
-                    style="background: var(--accent-primary); color: var(--accent-contrast);">
-              حساب وكلمة مرور
-            </button>
-            <button type="button" data-auth-tab="pin" id="auth-tab-pin"
-                    class="py-2 rounded-xl text-xs font-bold cursor-pointer"
-                    style="background: transparent; color: var(--text-secondary);">
-              رمز PIN سريع
-            </button>
-            <button type="button" data-auth-tab="biometric" id="auth-tab-biometric"
-                    class="py-2 rounded-xl text-xs font-bold cursor-pointer"
-                    style="background: transparent; color: var(--text-secondary);">
-              بصمة / دخول فوري
-            </button>
-          </div>
-
-          <form id="login-password-form" class="space-y-3">
-            <div>
-              <label class="block text-xs font-bold mb-1">اسم المستخدم</label>
-              <input id="login-username" type="text" class="erp-input" value="admin" placeholder="أدخل اسم المستخدم" required />
-            </div>
-            <div>
-              <label class="block text-xs font-bold mb-1">كلمة المرور</label>
-              <input id="login-password" type="password" class="erp-input" placeholder="أدخل كلمة المرور" required />
-            </div>
-            <div id="setup-box" class="hidden">
-              <p class="text-xs font-bold mb-2">أول تشغيل: اكتب كلمة مرور للمدير (admin) ورمز PIN جديدين.</p>
-              <input id="setup-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="رمز PIN من 4 إلى 6 أرقام" />
-            </div>
-            <button type="submit" class="w-full py-3 rounded-xl text-sm font-black btn-3d cursor-pointer"
-                    style="background: var(--accent-primary); color: var(--accent-contrast);">
-              دخول إلى لوحة العمل
-            </button>
-          </form>
-
-          <form id="login-pin-form" class="space-y-3 hidden">
-            <div>
-              <label class="block text-xs font-bold mb-1">رمز PIN السريع (4 أرقام)</label>
-              <input id="login-pin-input" type="password" inputmode="numeric" maxlength="6" class="erp-input text-center text-lg font-black tabular-nums"
-                     placeholder="••••" required />
-            </div>
-            <button type="submit" class="w-full py-3 rounded-xl text-sm font-black btn-3d cursor-pointer"
-                    style="background: var(--accent-primary); color: var(--accent-contrast);">
-              تحقق ودخول برمز PIN
-            </button>
-          </form>
-
-          <div id="login-biometric-panel" class="space-y-3 hidden text-center py-2">
-            <div class="w-16 h-16 mx-auto rounded-full flex items-center justify-center border"
-                 style="background: var(--accent-soft); border-color: var(--border-strong); color: var(--accent-primary);">
-              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 11a4 4 0 0 1 4 4v5"></path>
-                <path d="M8 15v5"></path>
-                <path d="M12 7a8 8 0 0 1 8 8v3"></path>
-                <path d="M4 15v3"></path>
-                <path d="M12 3a12 12 0 0 1 12 12"></path>
-              </svg>
-            </div>
-            <p class="text-xs" style="color: var(--text-secondary);">
-              تفعيل الدخول السريع بالبصمة المحلية أو فتح الجلسة المباشرة للمدير على هذا الجهاز.
-            </p>
-            <button id="btn-biometric-login" type="button" class="w-full py-3 rounded-xl text-sm font-black btn-3d cursor-pointer"
-                    style="background: var(--accent-primary); color: var(--accent-contrast);">
-              تأكيد البصمة وفتح البرنامج
-            </button>
-          </div>
-
-          <div id="auth-error-msg" class="text-xs font-extrabold hidden p-2.5 rounded-xl border"
-               style="background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.35); color: #f87171;">
-          </div>
-        </div>
-
-        <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs"
-             style="border-color: var(--border-subtle); color: var(--text-muted);">
-          <span>براند ستور — لجميع خدمات التكنولوجيا</span>
-          <span class="tabular-nums" dir="ltr">01020242976 - 01145490778</span>
-        </div>
-      </div>
+  <section id="auth-screen" class="lg">
+  <div class="lg-box">
+    <header class="lg-head"><div class="lg-logo">BS</div><h1>براند ستور</h1><p>لجميع خدمات التكنولوجيا</p></header>
+    <div class="lg-card">
+      <div class="lg-tabs"><button type="button" data-auth-tab="password" style="background:var(--accent-primary);color:var(--accent-contrast)">كلمة المرور</button><button type="button" data-auth-tab="pin" style="background:transparent;color:var(--text-secondary)">رمز PIN</button><button type="button" data-auth-tab="biometric" style="background:transparent;color:var(--text-secondary)">البصمة</button></div>
+      <form id="login-password-form" class="lg-form">
+        <label>اسم المستخدم<input id="login-username" type="text" class="erp-input" value="admin" autocomplete="username" required></label>
+        <label>كلمة المرور<input id="login-password" type="password" class="erp-input" placeholder="••••••" required></label>
+        <div id="setup-box" class="hidden"><p>أول تشغيل: اختر كلمة مرور (6 على الأقل) ورمز PIN.</p>
+          <input id="setup-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="رمز PIN جديد"></div>
+        <button type="submit" class="lg-main">دخول</button>
+      </form>
+      <form id="login-pin-form" class="lg-form hidden">
+        <label>رمز PIN<input id="login-pin-input" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="••••" required></label>
+        <button type="submit" class="lg-main">دخول</button>
+      </form>
+      <div id="login-biometric-panel" class="lg-form hidden"><p>افتح النظام ببصمة الجهاز.</p>
+        <button type="button" id="btn-biometric-login" class="lg-main">استخدم البصمة</button></div>
+      <div id="auth-error-msg" class="hidden lg-error"></div>
     </div>
-  </section>
+    <footer class="lg-foot" dir="ltr">01020242976 · 01145490778</footer>
+  </div>
+</section>
 
   <div id="app-shell" class="hidden">
     <header class="top-header no-print">
@@ -5297,15 +5195,7 @@
           el.classList.remove('hidden');
         };
 
-        document.getElementById('btn-quick-enter-demo').addEventListener('click', () => {
-          const adminUser = (appState.settings.security.users && appState.settings.security.users[0]) || {
-            username: 'admin',
-            fullName: 'مدير النظام',
-            role: 'مدير النظام'
-          };
-          enterWorkspace(adminUser);
-        });
-
+        
         document.getElementById('login-password-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const uInput = (document.getElementById('login-username').value || '').trim().toLowerCase();
@@ -5453,5 +5343,6 @@
       }
     })();
   </script>
+<script>if (window.Capacitor) document.documentElement.classList.add('in-app');</script>
 </body>
 </html>
