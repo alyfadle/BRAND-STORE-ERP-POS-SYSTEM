@@ -720,6 +720,15 @@
     #cust-modal .sheet>*{flex-shrink:0}#cust-modal .erp-input{width:100%}
     .cust-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:start;margin-bottom:8px;cursor:pointer}.cust-row small{display:block;color:var(--text-muted)}
     .home button.late{width:100%;background:none;border:0;border-bottom:1px solid var(--border-subtle)}
+
+    #pos-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+    #pos-tiles button{min-height:64px;padding:8px;border-radius:var(--radius-btn);border:1px solid var(--border-subtle);background:var(--surface-elevated);display:flex;flex-direction:column;gap:2px;text-align:start;font-size:.8rem}
+    #pos-tiles small{color:var(--accent-primary);font-weight:800}
+    [data-pick-op]{border-inline-start-width:5px!important}
+    [data-pick-op="فودافون"]{border-inline-start-color:#ef4444!important}[data-pick-op="اتصالات"]{border-inline-start-color:#22c55e!important}
+    [data-pick-op="أورانج"]{border-inline-start-color:#f97316!important}[data-pick-op="وي"]{border-inline-start-color:#a855f7!important}
+    .btn-3d{background:var(--surface-elevated);color:var(--text-primary);border:1px solid var(--border-subtle)}
+    .lg-main{border:0}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
@@ -2469,7 +2478,8 @@
         document.body.classList.toggle('cashier', isCashier());
         document.body.classList.add('ready');
         document.body.dataset.tab = activeSectionId;
-        setTimeout(runAutoFees, 50);
+        setTimeout(() => { runAutoFees(); decorate(); }, 50);
+        try { snapshots(); } catch (err) { /* ignore */ }
         if (isCashier() && !CASHIER_TABS.includes(activeSectionId)) activeSectionId = 'pos';
         if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
         goingBack = false;
@@ -2593,7 +2603,7 @@
         const menu = box.querySelector('.fab-menu');
         const go = id => () => { activeSectionId = id; renderAppShell(); };
         box.querySelector('.fab-btn').addEventListener('click', () => {
-          const items = [['بيع جديد', go('pos')], ['شحن رصيد', go('machines')], ['تحويل أو سحب', go('wallets')], ['استلام صيانة', go('repairs')]];
+          const items = [['بيع جديد', go('pos')], ['كروت الفكة', cardsTool], ['شحن رصيد', go('machines')], ['تحويل أو سحب', go('wallets')], ['استلام صيانة', go('repairs')]];
           if (!isCashier()) items.push(['تسجيل مصروف', go('accounting')], ['تقفيل الوردية', closeShift], ['ملخص اليوم على واتساب', dailySummary]);
           menu.replaceChildren(...items.map(([t, fn]) => {
             const b = document.createElement('button');
@@ -2719,8 +2729,11 @@
         const perDay = days.map(d => sum(inv.filter(v => day(v) === d), v => v.total));
         const max = Math.max(1, ...perDay);
         const group = (pairs) => Object.entries(pairs.reduce((m, [k, v]) => (m[k] = (m[k] || 0) + v, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 5);
-        const names = { pos: 'الكاشير', machines: 'مكن الشحن', wallets: 'المحافظ', services: 'الخدمات', repairs: 'الصيانة', customers: 'العملاء' };
+        const names = { cards: 'كروت الفكة', pos: 'الكاشير', machines: 'مكن الشحن', wallets: 'المحافظ', services: 'الخدمات', repairs: 'الصيانة', customers: 'العملاء' };
         const bars = (title, rows, fmt) => `<div class="glass-card"><h3>${title}</h3>${rows.map(([k, v]) => `<div class="hbar"><span>${escapeHtml(k)}</span><b>${fmt(v)}</b><i style="width:${Math.max(3, v / (rows[0][1] || 1) * 100)}%"></i></div>`).join('') || '<p>لا توجد بيانات في الفترة دي</p>'}</div>`;
+        const target = Number(safeStorageGet('bs_target')) || 0;
+        const monthKey = new Date().toISOString().slice(0, 7);
+        const monthSales = sum(appState.invoices.filter(v => day(v).startsWith(monthKey) && v.sourceTab !== 'customers'), v => v.total);
         const kpis = [['صافي الربح', money(profit)], ['عدد الفواتير', inv.length], ['متوسط الفاتورة', money(inv.length ? sales / inv.length : 0)], ['النقدية', money(fin.cashNet)], ['المحافظ', money(fin.walletsTotal)], ['مكن الشحن', money(fin.machinesTotal)], ['آجل العملاء', money(fin.receivablesTotal)], ['قيمة المخزون', money(fin.inventoryCostValue)]];
 
         const yd = new Date();
@@ -2752,6 +2765,8 @@
             ${dashDays === 1 ? mini : `<svg viewBox="0 0 ${days.length * 10} 60" preserveAspectRatio="none" style="width:100%;height:90px;direction:ltr">${perDay.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${59 - v / max * 56}" width="7" height="${v / max * 56 + 1}" rx="1.5" fill="currentColor"><title>${days[i]}: ${money(v)}</title></rect>`).join('')}</svg><small>أفضل يوم: ${days[perDay.indexOf(Math.max(...perDay))].slice(5)} • ${money(Math.max(...perDay))}</small>`}
             <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button></div>
           <div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
+          ${isCashier() ? '' : bars('ربح كل قسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', ['machines', 'wallets'].includes(v.sourceTab) ? Number(v.fee) || 0 : (Number(v.total) || 0) - (Number(v.costTotal) || 0)])), money)}
+          ${target ? `<div class="glass-card"><h3>هدف الشهر</h3><div class="home-row"><span>${money(monthSales)} من ${money(target)}</span><b>${Math.min(100, Math.round(monthSales / target * 100))}%</b></div><div class="split"><i style="width:${Math.min(100, monthSales / target * 100)}%;background:var(--accent-primary)"></i></div></div>` : ''}
           ${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}
           ${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}
           ${safeStorageGet('bs_alerts') === 'off' ? '' : bars('نواقص المخزون (الكمية المتبقية)', appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5)).slice(0, 5).map(p => [p.name, Number(p.stock) || 0]), v => v)}
@@ -3523,7 +3538,7 @@
                       <button type="button" data-topup-machine="${m.id}"
                               class="px-3 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer"
                               style="background: var(--surface-elevated); border-color: var(--border-strong); color: var(--accent-primary);">
-                        + تغذية 5,000
+                        + تغذية
                       </button>
                     </div>
                   </div>
@@ -3650,7 +3665,8 @@
             const mObj = appState.chargeMachines.find(x => x.id === mId);
             if (!mObj) return;
             requestPinOrRun('editBalance', `تغذية رصيد ${mObj.name}`, () => {
-              const topupAmt = 5000;
+              const topupAmt = Number(prompt('مبلغ التغذية', '5000'));
+              if (!(topupAmt > 0)) return;
               const balRes = adjustMachineBalance({
                 machineId: mObj.id,
                 deltaBalance: topupAmt,
@@ -4002,6 +4018,19 @@
         autoFee('mach-amt-inp', 'mach-fee-inp', 'machine');
         autoFee('w-op-amt', 'w-op-fee', mode && mode.value === 'cashout' ? 'cashout' : 'transfer');
         const box = document.getElementById('pos-universal-search');
+        if (box && !document.getElementById('pos-tiles')) {
+          const t = document.createElement('div');
+          t.id = 'pos-tiles';
+          appState.inventory.slice().sort((a, b) => num(b.soldCount) - num(a.soldCount)).slice(0, 8).forEach(p => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.innerHTML = `<b></b><small>${formatEGP(p.price)}</small>`;
+            b.firstChild.textContent = p.name;
+            b.onclick = () => { box.value = p.name; box.dispatchEvent(new Event('input', { bubbles: true })); };
+            t.appendChild(b);
+          });
+          box.parentNode.insertBefore(t, box);
+        }
         if (box && !document.getElementById('scan-btn')) {
           const b = document.createElement('button');
           b.type = 'button';
@@ -4055,6 +4084,207 @@
         scan.onclick = async () => { const c = await scanCode(); if (c) document.getElementById('g-code').value = c; };
       }
 
+      const MANAGE = {
+        inventory: { title: 'الأصناف', list: () => appState.inventory, label: x => `${x.name} (${num(x.stock)})`, add: () => ({ id: 'prd-' + Date.now(), soldCount: 0 }),
+          fields: [['name', 'الاسم'], ['sku', 'الكود'], ['category', 'التصنيف'], ['cost', 'التكلفة', 1], ['price', 'سعر القطاعي', 1], ['wholesale', 'سعر الجملة', 1], ['stock', 'الكمية', 1], ['minStock', 'حد التنبيه', 1]] },
+        wallets: { title: 'المحافظ', list: () => appState.wallets, label: x => x.name, add: () => ({ id: 'w-' + Date.now(), usedToday: 0, opsCount: 0 }),
+          fields: [['name', 'الاسم'], ['number', 'الرقم'], ['balance', 'الرصيد', 1], ['dailyLimit', 'الحد اليومي', 1]] },
+        machines: { title: 'المكن', list: () => appState.chargeMachines, label: x => x.name, add: () => ({ id: 'm-' + Date.now(), usedMonthly: 0, opsCount: 0, operators: [...CORE_OPERATORS], serviceTypes: [...CORE_MACHINE_SERVICES] }),
+          fields: [['name', 'الاسم'], ['providerCode', 'الكود'], ['balance', 'الرصيد', 1], ['monthlyLimit', 'الحد الشهري', 1]] },
+        employees: { title: 'الموظفين', list: () => appState.employees, label: x => x.fullName, add: () => ({ id: 'emp-' + Date.now(), code: 'EMP-' + Date.now().toString().slice(-4), status: 'active', salesTotal: 0, bonuses: 0, deductions: 0, advances: 0, paidSalaryAmount: 0, commissionRate: 0 }),
+          fields: [['fullName', 'الاسم'], ['role', 'الوظيفة'], ['shiftName', 'الوردية'], ['baseSalary', 'المرتب', 1], ['bonuses', 'مكافآت', 1], ['deductions', 'خصومات', 1]] },
+        repairs: { title: 'تذاكر الصيانة', list: () => appState.repairs, label: x => `${x.ticketNumber} ${x.customerName}`,
+          fields: [['customerName', 'العميل'], ['phone', 'الموبايل'], ['device', 'الجهاز'], ['issue', 'العطل'], ['status', 'الحالة'], ['estimatedCost', 'التكلفة', 1], ['deposit', 'العربون', 1]] },
+        servicesCatalog: { title: 'الخدمات', list: () => appState.servicesCatalog, label: x => x.name, add: () => ({ id: 'srv-' + Date.now(), opsCount: 0, revenue: 0 }),
+          fields: [['name', 'الاسم'], ['category', 'التصنيف'], ['price', 'السعر', 1], ['cost', 'التكلفة', 1]] },
+        expenses: { title: 'المصروفات', list: () => appState.expenses, label: x => `${x.title} — ${formatEGP(x.amount)}`,
+          fields: [['title', 'البند'], ['category', 'التصنيف'], ['amount', 'المبلغ', 1], ['notes', 'ملاحظات']] }
+      };
+
+      const cardStock = () => (appState.cards || (appState.cards = {}));
+      const NETS = ['فودافون', 'اتصالات', 'أورانج', 'وي'];
+
+      function cardsTool() {
+        const m = custModalEl();
+        const draw = () => {
+          const rows = Object.entries(cardStock()).filter(([, c]) => c.qty > 0 || c.keep).sort();
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>كروت الفكة</h3><button type="button" class="lg-main" data-buy>+ شراء كروت</button>
+            ${rows.map(([k, c]) => `<div class="home-row"><span>${escapeHtml(k.replace('|', ' فئة '))}<small style="display:block;color:${c.qty <= 5 ? '#f87171' : 'var(--text-muted)'}">المتاح ${c.qty} • بيع ${formatEGP(c.price)}</small></span><button type="button" class="btn-3d" data-sell="${escapeHtml(k)}">بيع</button></div>`).join('') || '<p>لا يوجد مخزون كروت</p>'}
+            <p>${formatEGP(rows.reduce((t, [, c]) => t + c.qty * c.cost, 0))} تكلفة المخزون</p><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          m.querySelector('[data-buy]').onclick = buy;
+          m.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => sell(b.dataset.sell));
+        };
+        const buy = () => {
+          m.innerHTML = `<div class="sheet"><h3>شراء كروت</h3><select id="k-net" class="erp-input">${NETS.map(n => `<option>${n}</option>`).join('')}</select>
+            <input id="k-face" type="number" class="erp-input" placeholder="فئة الكارت (مثلاً 5)"><input id="k-qty" type="number" class="erp-input" placeholder="العدد"><input id="k-cost" type="number" step="any" class="erp-input" placeholder="تكلفة الكارت عليك"><input id="k-price" type="number" step="any" class="erp-input" placeholder="سعر بيع الكارت">
+            <button type="button" class="lg-main" data-ok>حفظ وخصم من الخزينة</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
+          m.querySelector('[data-x]').onclick = draw;
+          m.querySelector('[data-ok]').onclick = () => {
+            const v = id => m.querySelector(id).value.trim();
+            const qty = Math.floor(num(v('#k-qty'))), cost = num(v('#k-cost')), price = num(v('#k-price')), face = num(v('#k-face'));
+            if (!(face > 0) || qty <= 0 || cost <= 0 || price < cost) { showToast('راجع الفئة والعدد والسعر (البيع مينفعش أقل من التكلفة)', 'error'); return; }
+            const key = `${v('#k-net')}|${face}`;
+            const c = cardStock()[key] || (cardStock()[key] = { qty: 0, cost, price, keep: true });
+            c.cost = (c.qty * c.cost + qty * cost) / (c.qty + qty);
+            c.qty += qty;
+            c.price = price;
+            recordFinancialEvent({ type: 'شراء كروت', source: 'كروت الفكة', description: `${qty} كارت ${key.replace('|', ' فئة ')}`, amount: qty * cost, direction: 'out', tabId: 'machines' });
+            persistState(appState, false);
+            draw();
+          };
+        };
+        const sell = key => {
+          const c = cardStock()[key];
+          m.innerHTML = `<div class="sheet"><h3>بيع ${escapeHtml(key.replace('|', ' فئة '))}</h3><input id="k-qty" type="number" class="erp-input" placeholder="العدد (المتاح ${c.qty})" value="1">
+            <select id="k-pay" class="erp-input"><option>نقدي</option><option>آجل</option></select><input id="k-who" class="erp-input" placeholder="اسم العميل (للآجل)">
+            <button type="button" class="lg-main" data-ok>تأكيد البيع</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
+          m.querySelector('[data-x]').onclick = draw;
+          m.querySelector('[data-ok]').onclick = () => {
+            const qty = Math.floor(num(m.querySelector('#k-qty').value));
+            const credit = m.querySelector('#k-pay').value === 'آجل';
+            const who = m.querySelector('#k-who').value.trim();
+            if (qty <= 0 || qty > c.qty || credit && !who) { showToast('راجع العدد واسم العميل', 'error'); return; }
+            const total = qty * c.price;
+            const inv = createInvoiceRecord({ customerName: credit ? who : 'عميل نقدي', paymentMethod: credit ? 'آجل' : 'نقدي', subtotal: total, total, paid: credit ? 0 : total, remaining: credit ? total : 0,
+              costTotal: qty * c.cost, sourceTab: 'cards', items: [{ name: `كارت ${key.replace('|', ' فئة ')} × ${qty}`, qty, unitPrice: c.price, cost: c.cost }] });
+            c.qty -= qty;
+            if (credit) {
+              settleCustomerCredit({ customerName: who, deltaCredit: total });
+              addDailyLog({ type: 'كروت آجل', source: 'كروت الفكة', description: `${who} • ${key.replace('|', ' فئة ')} × ${qty}`, amount: total, direction: 'in', tabId: 'machines' });
+            } else {
+              recordFinancialEvent({ type: 'بيع كروت', source: 'كروت الفكة', description: `${key.replace('|', ' فئة ')} × ${qty} • فاتورة ${inv ? inv.number : ''}`, amount: total, direction: 'in', tabId: 'machines' });
+            }
+            persistState(appState, false);
+            renderAppShell();
+            celebrate('تم بيع الكروت');
+            draw();
+          };
+        };
+        draw();
+      }
+
+      function manageTool(kind) {
+        const cfg = MANAGE[kind];
+        const m = custModalEl();
+        const draw = () => {
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>إدارة ${cfg.title}</h3>${cfg.add ? '<button type="button" class="lg-main" data-new>+ جديد</button>' : ''}
+            ${cfg.list().map((x, i) => `<div class="home-row"><span>${escapeHtml(cfg.label(x))}</span><span><button type="button" class="btn-3d" data-e="${i}">تعديل</button> <button type="button" class="btn-3d" data-d="${i}" style="color:#f87171">حذف</button></span></div>`).join('') || '<p>لا يوجد</p>'}
+            <button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          if (cfg.add) m.querySelector('[data-new]').onclick = () => form(cfg.add(), true);
+          m.querySelectorAll('[data-e]').forEach(b => b.onclick = () => form(cfg.list()[b.dataset.e], false));
+          m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+            const x = cfg.list()[b.dataset.d];
+            if (!confirm(`حذف ${cfg.label(x)}؟`)) return;
+            if (kind === 'expenses') appState.cashbox.cashOut = Math.max(0, num(appState.cashbox.cashOut) - num(x.amount));
+            appState[kind === 'machines' ? 'chargeMachines' : kind] = cfg.list().filter(y => y !== x);
+            logAudit('', `حذف من ${cfg.title}: ${cfg.label(x)}`);
+            persistState(appState, false);
+            renderAppShell();
+            draw();
+          });
+        };
+        const form = (item, isNew) => {
+          m.innerHTML = `<div class="sheet"><h3>${isNew ? 'جديد' : 'تعديل'}</h3>${cfg.fields.map(([k, t, n]) => `<label class="text-xs font-bold">${t}<input class="erp-input" data-k="${k}" ${n ? 'type="number" step="any"' : ''} value="${escapeHtml(String(item[k] ?? ''))}"></label>`).join('')}
+            <button type="button" class="lg-main" data-ok>حفظ</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
+          m.querySelector('[data-x]').onclick = draw;
+          m.querySelector('[data-ok]').onclick = () => {
+            const before = kind === 'expenses' ? num(item.amount) : 0;
+            const vals = {};
+            m.querySelectorAll('[data-k]').forEach(i => { vals[i.dataset.k] = i.type === 'number' ? (i.value === '' ? '' : Number(i.value)) : i.value.trim(); });
+            if (!vals[cfg.fields[0][0]]) { showToast('الاسم مطلوب', 'error'); return; }
+            Object.assign(item, vals);
+            if (kind === 'expenses') appState.cashbox.cashOut = num(appState.cashbox.cashOut) + num(item.amount) - before;
+            if (isNew) cfg.list().unshift(item);
+            logAudit('', `${isNew ? 'إضافة' : 'تعديل'} في ${cfg.title}: ${cfg.label(item)}`);
+            persistState(appState, false);
+            renderAppShell();
+            draw();
+          };
+        };
+        draw();
+      }
+
+      function decorate() {
+        const main = document.querySelector('main');
+        const kind = ({ inventory: 'inventory', wallets: 'wallets', machines: 'machines', employees: 'employees', repairs: 'repairs', services: 'servicesCatalog', accounting: 'expenses' })[activeSectionId];
+        if (!main || !kind || isCashier() && !['repairs', 'services'].includes(activeSectionId) && !['wallets', 'machines'].includes(activeSectionId) || document.getElementById('manage-btn')) return;
+        if (isCashier()) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'manage-btn';
+        b.className = 'lg-main';
+        b.style.cssText = 'width:100%;margin-bottom:10px';
+        b.textContent = `⚙ إدارة ${MANAGE[kind].title} (إضافة وتعديل وحذف)`;
+        b.onclick = () => manageTool(kind);
+        main.prepend(b);
+        if (activeSectionId === 'machines' && !document.getElementById('cards-btn')) {
+          const c = document.createElement('button');
+          c.type = 'button';
+          c.id = 'cards-btn';
+          c.className = 'btn-3d';
+          c.style.cssText = 'width:100%;margin-bottom:10px';
+          c.textContent = '🎴 كروت الفكة (شراء وبيع ومخزون)';
+          c.onclick = cardsTool;
+          main.prepend(c);
+        }
+        if (activeSectionId === 'wallets') {
+          const t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'btn-3d';
+          t.style.cssText = 'width:100%;margin-bottom:10px';
+          t.textContent = '+ تغذية رصيد محفظة';
+          t.onclick = () => {
+            const w = appState.wallets[Number(prompt(appState.wallets.map((x, i) => `${i + 1}- ${x.name}`).join('\n') + '\nاكتب رقم المحفظة')) - 1];
+            const amt = Number(prompt('مبلغ التغذية'));
+            if (!w || !(amt > 0)) return;
+            w.balance = num(w.balance) + amt;
+            recordFinancialEvent({ type: 'تغذية محفظة', source: w.name, description: `تغذية ${w.name}`, amount: amt, direction: 'out', tabId: 'wallets' });
+            persistState(appState, false);
+            renderAppShell();
+          };
+          main.prepend(t);
+        }
+      }
+
+      // شاشة تأكيد قبل أي شحن أو تحويل
+      document.addEventListener('submit', e => {
+        const f = e.target;
+        if (!['machine-op-form', 'wallet-op-form'].includes(f.id) || f.dataset.ok) { if (f.dataset) delete f.dataset.ok; return; }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const val = id => (document.getElementById(id) || {}).value || '';
+        const lines = f.id === 'machine-op-form' ? [['الرقم', val('mach-ref-inp') || 'بدون رقم'], ['المبلغ', val('mach-amt-inp')], ['العمولة', val('mach-fee-inp')]] : [['المبلغ', val('w-op-amt')], ['العمولة', val('w-op-fee')]];
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>تأكيد العملية</h3>${lines.map(([t, v]) => `<div class="home-row"><span>${t}</span><b style="font-size:1.6rem">${escapeHtml(v)}</b></div>`).join('')}<button type="button" class="lg-main" data-ok>تأكيد وتنفيذ</button><button type="button" class="btn-3d" data-x>إلغاء</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('[data-ok]').onclick = () => { m.classList.add('hidden'); f.dataset.ok = '1'; f.requestSubmit(); };
+      }, true);
+
+      // نسخ يومية داخل الجهاز
+      function snapshots() {
+        const today = nowStamp().slice(0, 10);
+        if (safeStorageGet('bs_snap_last') === today) return;
+        const keys = JSON.parse(safeStorageGet('bs_snaps') || '[]');
+        safeStorageSet('bs_snap_' + today, JSON.stringify(appState));
+        keys.unshift(today);
+        keys.splice(7).forEach(k => { try { localStorage.removeItem('bs_snap_' + k); } catch (err) { /* ignore */ } });
+        safeStorageSet('bs_snaps', JSON.stringify(keys.slice(0, 7)));
+        safeStorageSet('bs_snap_last', today);
+      }
+
+      function restoreTool() {
+        const keys = JSON.parse(safeStorageGet('bs_snaps') || '[]');
+        const day = prompt(keys.length ? `استرجاع نسخة يوم؟\n${keys.join('\n')}` : 'لا توجد نسخ');
+        if (!keys.includes(day) || !confirm('هتتبدل بيانات البرنامج بنسخة ' + day)) return;
+        safeStorageSet(STORAGE_KEY, safeStorageGet('bs_snap_' + day));
+        location.reload();
+      }
+
       function goodsBar(mount) {
         const bar = document.createElement('div');
         bar.className = 'goods-bar';
@@ -4103,7 +4333,7 @@
                           <td class="py-2.5 px-2 font-extrabold" style="color: var(--accent-primary);">${formatEGP(item.price)}</td>
                           <td class="py-2.5 px-2"><span class="px-2 py-0.5 rounded-lg font-bold" style="background: ${isLow ? 'rgba(239,68,68,0.16)' : 'rgba(16,185,129,0.15)'}; color: ${isLow ? '#f87171' : '#34d399'};">${Number(item.stock)}</span></td>
                           <td class="py-2.5 px-2">
-                            <button type="button" data-add-stock="${item.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="background: var(--surface-input); border-color: var(--border-subtle);">+5</button>
+                            <button type="button" data-add-stock="${item.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer" style="background: var(--surface-input); border-color: var(--border-subtle);">+ كمية</button>
                           </td>
                         </tr>
                       `;
@@ -4155,11 +4385,12 @@
           btn.addEventListener('click', () => {
             const it = appState.inventory.find(p => p.id === btn.getAttribute('data-add-stock'));
             if (!it) return;
-            const addQty = 5;
+            const addQty = Math.floor(Number(prompt('الكمية المضافة', '5')));
+            if (!(addQty > 0)) return;
             const stkRes = adjustInventoryStock({
               productId: it.id,
               deltaQty: addQty,
-              reason: 'توريد سريع (+5)',
+              reason: `توريد (+${addQty})`,
               sourceTab: 'inventory'
             });
             if (!stkRes.ok) {
@@ -4421,6 +4652,9 @@
           btn.addEventListener('click', () => {
             const rep = appState.repairs.find(x => x.id === btn.getAttribute('data-deliver-repair'));
             if (!rep) return;
+            const finalCost = Number(prompt('السعر النهائي للصيانة', rep.estimatedCost));
+            if (!(finalCost >= 0)) return;
+            rep.estimatedCost = finalCost;
             const est = Math.max(0, safeNum(rep.estimatedCost, 0));
             const dep = Math.max(0, safeNum(rep.deposit, 0));
             const balanceDue = Math.max(0, Number((est - dep).toFixed(2)));
@@ -4558,7 +4792,7 @@
                         <div class="flex flex-wrap gap-1.5">
                           <button type="button" data-emp-checkin="${emp.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer" style="background: var(--surface-input); border-color: var(--border-subtle); color: var(--success);">حضور</button>
                           <button type="button" data-emp-checkout="${emp.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer" style="background: var(--surface-input); border-color: var(--border-subtle); color: var(--warning);">انصراف</button>
-                          <button type="button" data-emp-adv="${emp.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer" style="background: var(--surface-input); border-color: var(--border-subtle);">+ سلفة 200</button>
+                          <button type="button" data-emp-adv="${emp.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold border cursor-pointer" style="background: var(--surface-input); border-color: var(--border-subtle);">+ سلفة</button>
                           ${pay.netPayable > 0 ? `
                             <button type="button" data-emp-pay="${emp.id}" class="px-3 py-1.5 rounded-xl text-xs font-black btn-3d cursor-pointer" style="background: var(--accent-primary); color: var(--accent-contrast);">صرف المستحق</button>
                           ` : ''}
@@ -4691,7 +4925,8 @@
             const emp = appState.employees.find(x => x.id === btn.getAttribute('data-emp-adv'));
             if (!emp) return;
             requestPinOrRun('editBalance', `سلفة للموظف ${emp.fullName}`, () => {
-              const advAmt = 200;
+              const advAmt = Number(prompt('مبلغ السلفة', '200'));
+              if (!(advAmt > 0)) return;
               emp.advances = Number(((Number(emp.advances) || 0) + advAmt).toFixed(2));
               appState.payrollTransactions.unshift({
                 id: 'pay-' + Date.now(),
@@ -5344,6 +5579,11 @@
         const cr = commRules();
         const commRow = (k, t) => `<div class="grid grid-cols-2 gap-2"><label class="text-xs font-bold">${t} — نسبة %<input type="number" step="0.05" class="erp-input" data-comm="${k}.pct" value="${(cr[k] || {}).pct || ''}"></label><label class="text-xs font-bold">أقل عمولة<input type="number" step="0.5" class="erp-input" data-comm="${k}.min" value="${(cr[k] || {}).min || ''}"></label></div>`;
         extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>العمولات التلقائية</h3><p class="text-xs">العمولة بتتحسب لوحدها وتقدر تعدلها يدوي في العملية. سيبها فاضية لو مش عايزها.</p>${commRow('machine', 'مكن الشحن')}${commRow('transfer', 'تحويل من المحفظة')}${commRow('cashout', 'سحب على المحفظة')}</div>`);
+        extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الهدف والنسخ وسجل المراقبة</h3>
+          <label class="text-xs font-bold">هدف مبيعات الشهر<input id="ui-target" type="number" class="erp-input" value="${safeStorageGet('bs_target') || ''}"></label>
+          <p class="text-xs">نسخة تلقائية يومية بتتحفظ على الجهاز (آخر ٧ أيام). صدّر نسخة برا الجهاز كل فترة.</p>
+          <button type="button" id="btn-restore" class="btn-3d w-full">استرجاع نسخة يومية</button>
+          <div class="text-xs">${(appState.settings.auditLog || []).slice(0, 25).map(a => `<div class="home-row"><span>${escapeHtml(String(a.time).slice(5, 16))} • ${escapeHtml(a.action)}</span></div>`).join('') || 'لا توجد عمليات'}</div></div>`);
         const toggles = [['bs_quick', 'أزرار الوصول السريع في الرئيسية', 'on'], ['bs_alerts', 'تنبيهات النواقص في الرئيسية', 'on'], ['bs_recent', 'آخر الفواتير في الرئيسية', 'on'],
           ['bs_hide', 'إخفاء المبالغ في الرئيسية', 'off'], ['bs_compact', 'عرض مضغوط', 'off'], ['bs_bold', 'خط عريض', 'off'], ['bs_motion', 'الحركات والانتقالات', 'on']];
         extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الرئيسية والعرض العام</h3>
@@ -5373,6 +5613,8 @@
           d.append(sum, body);
           card.replaceWith(d);
         });
+        mount.querySelector('#ui-target').addEventListener('change', e => safeStorageSet('bs_target', e.target.value));
+        mount.querySelector('#btn-restore').addEventListener('click', restoreTool);
         mount.querySelectorAll('[data-comm]').forEach(el => el.addEventListener('change', () => {
           const [k, f] = el.dataset.comm.split('.');
           const all = commRules();
