@@ -671,6 +671,9 @@
     html[data-theme="emerald-prism-glass"] .glass-card{border:1px solid #19f5a640}
     html[data-theme="titanium-bronze-3d"]{--bg-canvas:#14040a;--bg-gradient:radial-gradient(circle at 100% 0,#57101f,transparent 55%),radial-gradient(circle at 0 100%,#57101f,transparent 50%),linear-gradient(#14040a,#14040a);--surface-card:#240c14;--surface-elevated:#240c14;--surface-drawer:#240c14;--surface-input:#14040a;--text-primary:#fff1f2;--text-secondary:#fff1f2dd;--text-muted:#fff1f299;--accent-primary:#ff4d6d;--accent-secondary:#ff9e2c;--accent-contrast:#1f0006;--accent-soft:#ff4d6d2b;--border-subtle:#ff4d6d30;--border-strong:#ff4d6d88;--shadow-card:0 14px 34px -20px #ff4d6d66}
     html[data-theme="titanium-bronze-3d"] .glass-card{border:1px solid #ff4d6d40}
+    .hero-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+    .hero-mini>div{background:rgba(0,0,0,.16);border-radius:var(--radius-btn);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+    .hero-mini b{font-size:.85rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2602,10 +2605,19 @@
         const bars = (title, rows, fmt) => `<div class="glass-card"><h3>${title}</h3>${rows.map(([k, v]) => `<div class="hbar"><span>${escapeHtml(k)}</span><b>${fmt(v)}</b><i style="width:${Math.max(3, v / (rows[0][1] || 1) * 100)}%"></i></div>`).join('') || '<p>لا توجد بيانات في الفترة دي</p>'}</div>`;
         const kpis = [['صافي الربح', money(profit)], ['عدد الفواتير', inv.length], ['متوسط الفاتورة', money(inv.length ? sales / inv.length : 0)], ['النقدية', money(fin.cashNet)], ['المحافظ', money(fin.walletsTotal)], ['مكن الشحن', money(fin.machinesTotal)], ['آجل العملاء', money(fin.receivablesTotal)], ['قيمة المخزون', money(fin.inventoryCostValue)]];
 
+        const yd = new Date();
+        yd.setDate(yd.getDate() - 1);
+        const yKey = `${yd.getFullYear()}-${pad(yd.getMonth() + 1)}-${pad(yd.getDate())}`;
+        const ySales = sum(appState.invoices.filter(v => day(v) === yKey), v => v.total);
+        const trend = dashDays !== 1 ? '' : `<small>${ySales ? `${sales >= ySales ? '▲' : '▼'} ${Math.round(Math.abs(sales - ySales) / ySales * 100)}% عن أمس` : 'لا توجد مبيعات أمس للمقارنة'}</small>`;
+        const spent = sum(appState.expenses.filter(e => days.includes(day(e))), e => e.amount);
+        const mini = `<div class="hero-mini">${[['المحصّل', sum(inv, v => v.paid)], ['آجل', sum(inv, v => v.remaining)], ['مصروفات', spent]].map(([t, v]) => `<div><small>${t}</small><b>${money(v)}</b></div>`).join('')}</div>`;
+
         mount.innerHTML = `<div class="home">
           <div class="chips">${[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوم']].map(([n, t]) => `<button type="button" data-days="${n}" class="${n === dashDays ? 'on' : ''}">${t}</button>`).join('')}</div>
           <div class="home-hero"><small>مبيعات الفترة</small><strong>${money(sales)}</strong>
-            <svg viewBox="0 0 ${days.length * 10} 60" preserveAspectRatio="none" style="width:100%;height:90px;direction:ltr">${perDay.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${59 - v / max * 56}" width="7" height="${v / max * 56 + 1}" rx="1.5" fill="currentColor"><title>${days[i]}: ${money(v)}</title></rect>`).join('')}</svg>
+            ${trend}
+            ${dashDays === 1 ? mini : `<svg viewBox="0 0 ${days.length * 10} 60" preserveAspectRatio="none" style="width:100%;height:90px;direction:ltr">${perDay.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${59 - v / max * 56}" width="7" height="${v / max * 56 + 1}" rx="1.5" fill="currentColor"><title>${days[i]}: ${money(v)}</title></rect>`).join('')}</svg><small>أفضل يوم: ${days[perDay.indexOf(Math.max(...perDay))].slice(5)} • ${money(Math.max(...perDay))}</small>`}
             <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button></div>
           <div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
           ${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}
