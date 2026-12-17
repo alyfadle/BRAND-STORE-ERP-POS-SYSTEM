@@ -36,6 +36,7 @@ jobs:
           cd android-src
           npm init -y
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          npm install @capacitor/app@8 @capacitor/filesystem@8 @capacitor/share@8 @capgo/capacitor-native-biometric@8
           npx cap init "Brand Store ERP&POS" "com.brandstore.erppos" --web-dir www
           npx cap add android
 
@@ -47,6 +48,14 @@ jobs:
           cp icon-192.png android-src/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
           cp apple-touch-icon.png android-src/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
           cp favicon.png android-src/android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+
+      - name: Use fixed signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "Add the ANDROID_KEYSTORE_B64 secret first"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
 
       - name: Build Debug APK
         run: |
