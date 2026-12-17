@@ -633,6 +633,22 @@
 
     @media (max-width:640px){#btn-quick-pos{display:none!important}}
     html.in-app body{padding-top:max(36px,env(safe-area-inset-top,0px))}
+
+    :where(button,select,input,textarea){color:var(--text-primary)}
+    input[type=range],input[type=checkbox]{accent-color:var(--accent-primary)}
+    [data-pick-theme]{min-height:76px}
+    [data-pick-theme] span.rounded-full{width:30px;height:30px;border:2px solid var(--border-subtle)}
+    html.in-app body{padding-top:0!important}
+    html.in-app .top-header{padding-top:max(40px,env(safe-area-inset-top,0px))!important}
+    @media (max-width:640px){#header-role-badge{display:none}.top-header{overflow:hidden}}
+    html[data-theme="midnight-amber"]{--bg-canvas:#0b0f19;--bg-gradient:linear-gradient(180deg,#0b0f19,#0b0f19);--surface-card:#141a28;--surface-elevated:#1c2435;--surface-input:#0f1421;--surface-drawer:#141a28;--text-primary:#f8fafc;--text-secondary:#d5dce8;--text-muted:#9aa6bc;--accent-primary:#fbbf24;--accent-secondary:#38bdf8;--accent-contrast:#17120a;--accent-soft:#fbbf2426;--border-strong:#fbbf2466;--border-subtle:#9aa6bc33;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #fbbf24}
+    html[data-theme="frosted-glass-light"]{--bg-canvas:#f4f6fb;--bg-gradient:linear-gradient(180deg,#f4f6fb,#f4f6fb);--surface-card:#ffffff;--surface-elevated:#ffffff;--surface-input:#eef1f7;--surface-drawer:#ffffff;--text-primary:#0f172a;--text-secondary:#334155;--text-muted:#5b677a;--accent-primary:#2563eb;--accent-secondary:#0ea5e9;--accent-contrast:#ffffff;--accent-soft:#2563eb26;--border-strong:#2563eb66;--border-subtle:#5b677a33;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #2563eb}
+    html[data-theme="obsidian-glass-3d"]{--bg-canvas:#09090b;--bg-gradient:linear-gradient(180deg,#09090b,#09090b);--surface-card:#151518;--surface-elevated:#202024;--surface-input:#101013;--surface-drawer:#151518;--text-primary:#fafafa;--text-secondary:#d4d4d8;--text-muted:#a1a1aa;--accent-primary:#c084fc;--accent-secondary:#f472b6;--accent-contrast:#1a0b26;--accent-soft:#c084fc26;--border-strong:#c084fc66;--border-subtle:#a1a1aa33;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #c084fc}
+    html[data-theme="royal-cobalt-3d"]{--bg-canvas:#08122b;--bg-gradient:linear-gradient(180deg,#08122b,#08122b);--surface-card:#101e42;--surface-elevated:#172954;--surface-input:#0b1735;--surface-drawer:#101e42;--text-primary:#f5f8ff;--text-secondary:#d3defa;--text-muted:#98a9d4;--accent-primary:#60a5fa;--accent-secondary:#a5b4fc;--accent-contrast:#06122b;--accent-soft:#60a5fa26;--border-strong:#60a5fa66;--border-subtle:#98a9d433;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #60a5fa}
+    html[data-theme="emerald-prism-glass"]{--bg-canvas:#06130f;--bg-gradient:linear-gradient(180deg,#06130f,#06130f);--surface-card:#0d211b;--surface-elevated:#142e26;--surface-input:#091a15;--surface-drawer:#0d211b;--text-primary:#f0fdf8;--text-secondary:#cbeade;--text-muted:#8fbaaa;--accent-primary:#34d399;--accent-secondary:#5eead4;--accent-contrast:#04201a;--accent-soft:#34d39926;--border-strong:#34d39966;--border-subtle:#8fbaaa33;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #34d399}
+    html[data-theme="titanium-bronze-3d"]{--bg-canvas:#13100d;--bg-gradient:linear-gradient(180deg,#13100d,#13100d);--surface-card:#1f1a15;--surface-elevated:#2a231c;--surface-input:#18130f;--surface-drawer:#1f1a15;--text-primary:#fbf7f2;--text-secondary:#e4d8ca;--text-muted:#b3a291;--accent-primary:#e0a46a;--accent-secondary:#d6c3a5;--accent-contrast:#1f1206;--accent-soft:#e0a46a26;--border-strong:#e0a46a66;--border-subtle:#b3a29133;--shadow-card:0 8px 24px -14px rgba(0,0,0,.35);--shadow-btn:0 6px 16px -10px #e0a46a}
+    .top-header p{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .top-header div{min-width:0}
 </style>
 </head>
 <body>
@@ -4801,12 +4817,12 @@
         const vCfg = appState.settings.voiceAssistant;
 
         const themes = [
-          { id: 'midnight-amber', name: 'ليلي كهرماني', swatch: '#f59e0b' },
-          { id: 'frosted-glass-light', name: 'زجاجي فاتح', swatch: '#0284c7' },
-          { id: 'obsidian-glass-3d', name: 'أوبسيديان 3D', swatch: '#22d3ee' },
+          { id: 'midnight-amber', name: 'ليلي كهرماني', swatch: '#fbbf24' },
+          { id: 'frosted-glass-light', name: 'زجاجي فاتح', swatch: '#2563eb' },
+          { id: 'obsidian-glass-3d', name: 'أوبسيديان 3D', swatch: '#c084fc' },
           { id: 'royal-cobalt-3d', name: 'كوبالت ملكي 3D', swatch: '#60a5fa' },
-          { id: 'emerald-prism-glass', name: 'زمردي زجاجي', swatch: '#10b981' },
-          { id: 'titanium-bronze-3d', name: 'تيتانيوم برونزي 3D', swatch: '#fbbf24' }
+          { id: 'emerald-prism-glass', name: 'زمردي زجاجي', swatch: '#34d399' },
+          { id: 'titanium-bronze-3d', name: 'تيتانيوم برونزي 3D', swatch: '#e0a46a' }
         ];
 
         const orderedSecs = getOrderedSections();
