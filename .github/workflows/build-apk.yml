@@ -39,6 +39,7 @@ jobs:
           npm install @capacitor/app@8 @capacitor/filesystem@8 @capacitor/share@8 @capgo/capacitor-native-biometric@8
           npx cap init "Brand Store ERP&POS" "com.brandstore.erppos" --web-dir www
           npx cap add android
+          sed -i "s/versionCode 1$/versionCode $((1000 + GITHUB_RUN_NUMBER))/; s/versionName \"1.0\"/versionName \"2.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
 
       - name: Set App Icon
         run: |
