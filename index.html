@@ -729,6 +729,11 @@
     [data-pick-op="أورانج"]{border-inline-start-color:#f97316!important}[data-pick-op="وي"]{border-inline-start-color:#a855f7!important}
     .btn-3d{background:var(--surface-elevated);color:var(--text-primary);border:1px solid var(--border-subtle)}
     .lg-main{border:0}
+
+    .hello-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.hello-row .hello{margin:0}.hello-row .eye{align-self:auto;flex:none}
+    .home{gap:10px!important}
+    .chart-legend{display:flex;gap:14px;font-size:.75rem;margin:6px 0}.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+    .hero-mini.kp>div{background:var(--surface-input)}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
@@ -2153,21 +2158,30 @@
         renderVoiceHistory();
       }
 
-      function speakArabic(text) {
+      function speakArabic(text, force) {
         const cfg = appState.settings.voiceAssistant;
-        if (!cfg || !cfg.speakReplies) return;
-        if (!('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
+        if (!force && (!cfg || !cfg.speakReplies)) return;
+        if (!('speechSynthesis' in window)) { showToast('الجهاز لا يدعم النطق', 'warning'); return; }
+        const say = () => {
+          const synth = window.speechSynthesis;
           const utter = new SpeechSynthesisUtterance(String(text || ''));
-          utter.lang = cfg.language || 'ar-EG';
-          utter.rate = Number(cfg.speechRate) || 1.0;
-          utter.pitch = Number(cfg.speechPitch) || 1.0;
-          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const arVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ar'));
-          if (arVoice) utter.voice = arVoice;
-          window.speechSynthesis.speak(utter);
-        } catch (_) {}
+          const voices = synth.getVoices ? synth.getVoices() : [];
+          const want = (cfg.language || 'ar-EG').toLowerCase();
+          const voice = voices.find(v => (v.lang || '').toLowerCase().replace('_', '-') === want) || voices.find(v => (v.lang || '').toLowerCase().startsWith('ar'));
+          if (voice) utter.voice = voice;
+          utter.lang = (voice && voice.lang) || cfg.language || 'ar-EG';
+          utter.rate = Number(cfg.speechRate) || 1;
+          utter.pitch = Number(cfg.speechPitch) || 1;
+          utter.onerror = () => showToast('النطق مش شغال: ثبّت صوت عربي من إعدادات Google للنطق', 'warning');
+          synth.cancel();
+          synth.resume();
+          synth.speak(utter);
+          if (!voice && voices.length) showToast('مفيش صوت عربي مثبت على الجهاز', 'warning');
+        };
+        try {
+          if (window.speechSynthesis.getVoices().length) say();
+          else { window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.onvoiceschanged = null; say(); }; setTimeout(say, 800); }
+        } catch (err) { /* ignore */ }
       }
 
       function renderVoiceHistory() {
@@ -2409,6 +2423,24 @@
           showToast('المساعد الصوتي معطل في الإعدادات', 'warning');
           return;
         }
+        if (native() && plugin('SpeechRecognition')) {
+          const sr = plugin('SpeechRecognition');
+          const st = document.getElementById('voice-status-text');
+          if (st) st.textContent = 'جاري الاستماع الآن... تحدث بوضوح';
+          (async () => {
+            try {
+              await sr.requestPermissions();
+              const res = await sr.start({ language: cfg.language || 'ar-EG', maxResults: 1, prompt: 'اتكلم دلوقتي', partialResults: false, popup: true });
+              const text = res && res.matches && res.matches[0];
+              if (text) handleAssistantQueryOrCommand(text);
+              else showToast('مسمعتش كلام، جرب تاني', 'warning');
+            } catch (err) {
+              showToast('المايك مش شغال: اتأكد من إذن الميكروفون للتطبيق', 'error');
+            }
+            if (st) st.textContent = 'جاهز للاستماع أو الكتابة';
+          })();
+          return;
+        }
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
           showToast('المتصفح لا يدعم الإملاء الصوتي المباشر، يمكنك الكتابة في مربع الأوامر', 'info');
@@ -2603,7 +2635,7 @@
         const menu = box.querySelector('.fab-menu');
         const go = id => () => { activeSectionId = id; renderAppShell(); };
         box.querySelector('.fab-btn').addEventListener('click', () => {
-          const items = [['بيع جديد', go('pos')], ['كروت الفكة', cardsTool], ['شحن رصيد', go('machines')], ['تحويل أو سحب', go('wallets')], ['استلام صيانة', go('repairs')]];
+          const items = [['بيع جديد', go('pos')], ['كروت الفكة', cardsTool], ['الضمان', warrantyTool], ['شحن رصيد', go('machines')], ['تحويل أو سحب', go('wallets')], ['استلام صيانة', go('repairs')]];
           if (!isCashier()) items.push(['تسجيل مصروف', go('accounting')], ['تقفيل الوردية', closeShift], ['ملخص اليوم على واتساب', dailySummary]);
           menu.replaceChildren(...items.map(([t, fn]) => {
             const b = document.createElement('button');
@@ -2716,7 +2748,7 @@
         }
       }
 
-      let dashDays = 7;
+      let dashDays = 1;
       function renderDashboardSection(mount, fin) {
         const money = v => safeStorageGet('bs_hide') === 'on' ? '••••' : formatEGP(v);
         const pad = n => String(n).padStart(2, '0');
@@ -2753,18 +2785,34 @@
           <div class="split">${parts.map(p => `<i style="width:${Math.max(0, p[1]) / base * 100}%;background:${p[2]}"></i>`).join('')}</div>
           ${parts.map(p => `<div class="home-row"><span><em style="background:${p[2]}"></em>${p[0]}</span><b>${money(p[1])}</b></div>`).join('')}</div>`;
 
+        const dayCost = days.map(d => sum(inv.filter(v => day(v) === d), v => v.costTotal) + sum(appState.expenses.filter(e => day(e) === d), e => e.amount));
+        const profits = perDay.map((v, i) => v - dayCost[i]);
+        const chartTop = dashDays === 1 ? '' : (() => {
+          const W = 340, H = 170, n = days.length, bw = W / n, top = Math.max(1, ...perDay, ...profits), low0 = Math.min(0, ...profits), rng = top - low0 || 1;
+          const y = v => 10 + (top - v) / rng * (H - 30);
+          const line = profits.map((v, i) => `${(i * bw + bw / 2).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+          const step = n > 10 ? 5 : 1;
+          return `<div class="glass-card"><h3>المبيعات والربح اليومي</h3>
+            <svg viewBox="0 0 ${W} ${H + 14}" style="width:100%;direction:ltr"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="currentColor" opacity=".25"/>
+              ${perDay.map((v, i) => `<rect x="${(i * bw + bw * .2).toFixed(1)}" y="${Math.min(y(v), y(0)).toFixed(1)}" width="${(bw * .6).toFixed(1)}" height="${Math.max(1, Math.abs(y(0) - y(v))).toFixed(1)}" rx="2" fill="var(--accent-primary)"><title>${days[i]}: ${money(v)}</title></rect>`).join('')}
+              <polyline points="${line}" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>
+              ${days.map((d, i) => i % step === 0 ? `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H + 10}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">${d.slice(8)}</text>` : '').join('')}
+              <text x="2" y="10" font-size="9" fill="currentColor" opacity=".7">${safeStorageGet('bs_hide') === 'on' ? '' : Math.round(top)}</text></svg>
+            <div class="chart-legend"><span><i style="background:var(--accent-primary)"></i>مبيعات</span><span><i style="background:#34d399"></i>ربح</span></div>
+            <div class="hero-mini kp">${[['أفضل يوم', money(Math.max(...perDay))], ['متوسط اليوم', money(sales / n)], ['عدد الفواتير', inv.length]].map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`).join('')}</div></div>`;
+        })();
         mount.innerHTML = `<div class="home">
-          <button type="button" class="eye" data-eye>${safeStorageGet('bs_hide') === 'on' ? '👁 إظهار المبالغ' : '🙈 إخفاء المبالغ'}</button>
-          <h2 class="hello">${hello}، ${escapeHtml((appState.session.user || {}).fullName || '')}</h2>
+          <div class="hello-row"><h2 class="hello">${hello}، ${escapeHtml((appState.session.user || {}).fullName || '')}</h2><button type="button" class="eye" data-eye>${safeStorageGet('bs_hide') === 'on' ? '👁 إظهار' : '🙈 إخفاء'}</button></div>
+          <div class="chips">${[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوم']].map(([n, t]) => `<button type="button" data-days="${n}" class="${n === dashDays ? 'on' : ''}">${t}</button>`).join('')}</div>
+          <div class="home-hero"><small>${dashDays === 1 ? 'مبيعات اليوم' : 'مبيعات الفترة'}</small><strong>${money(sales)}</strong>
+            ${trend}
+            ${dashDays === 1 ? mini : ''}
+            <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button></div>
+          ${chartTop}
+          <div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
           ${moneyCard}
           ${low.length ? `<div class="glass-card low"><h3>رصيد قليل</h3>${low.map(x => `<div class="home-row"><span>${escapeHtml(x.name)}</span><b>${money(x.balance)}</b></div>`).join('')}</div>` : ''}
           ${appState.customers.some(isLate) ? `<div class="glass-card low"><h3>آجل متأخر</h3>${appState.customers.filter(isLate).slice(0, 5).map(c => `<button type="button" class="home-row late" data-cust="${escapeHtml(c.id)}"><span>${escapeHtml(c.name)}</span><b>${money(c.creditBalance)}</b></button>`).join('')}</div>` : ''}
-          <div class="chips">${[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوم']].map(([n, t]) => `<button type="button" data-days="${n}" class="${n === dashDays ? 'on' : ''}">${t}</button>`).join('')}</div>
-          <div class="home-hero"><small>مبيعات الفترة</small><strong>${money(sales)}</strong>
-            ${trend}
-            ${dashDays === 1 ? mini : `<svg viewBox="0 0 ${days.length * 10} 60" preserveAspectRatio="none" style="width:100%;height:90px;direction:ltr">${perDay.map((v, i) => `<rect x="${i * 10 + 1.5}" y="${59 - v / max * 56}" width="7" height="${v / max * 56 + 1}" rx="1.5" fill="currentColor"><title>${days[i]}: ${money(v)}</title></rect>`).join('')}</svg><small>أفضل يوم: ${days[perDay.indexOf(Math.max(...perDay))].slice(5)} • ${money(Math.max(...perDay))}</small>`}
-            <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button></div>
-          <div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
           ${isCashier() ? '' : bars('ربح كل قسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', ['machines', 'wallets'].includes(v.sourceTab) ? Number(v.fee) || 0 : (Number(v.total) || 0) - (Number(v.costTotal) || 0)])), money)}
           ${target ? `<div class="glass-card"><h3>هدف الشهر</h3><div class="home-row"><span>${money(monthSales)} من ${money(target)}</span><b>${Math.min(100, Math.round(monthSales / target * 100))}%</b></div><div class="split"><i style="width:${Math.min(100, monthSales / target * 100)}%;background:var(--accent-primary)"></i></div></div>` : ''}
           ${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}
@@ -4221,6 +4269,16 @@
         b.textContent = `⚙ إدارة ${MANAGE[kind].title} (إضافة وتعديل وحذف)`;
         b.onclick = () => manageTool(kind);
         main.prepend(b);
+        if (activeSectionId === 'repairs' && !document.getElementById('rep-btn')) {
+          const r = document.createElement('button');
+          r.type = 'button';
+          r.id = 'rep-btn';
+          r.className = 'btn-3d';
+          r.style.cssText = 'width:100%;margin-bottom:10px';
+          r.textContent = '📄 إيصال استلام / رسالة "جهازك جاهز"';
+          r.onclick = repairTool;
+          main.prepend(r);
+        }
         if (activeSectionId === 'machines' && !document.getElementById('cards-btn')) {
           const c = document.createElement('button');
           c.type = 'button';
@@ -4285,10 +4343,85 @@
         location.reload();
       }
 
+      function warrantyTool() {
+        const list = appState.warranties || (appState.warranties = []);
+        const m = custModalEl();
+        const state = w => {
+          const end = addMonths(w.start, num(w.months));
+          const days = Math.ceil((new Date(end) - Date.now()) / 864e5);
+          return days >= 0 ? { t: `ساري — باقي ${days} يوم`, c: '#34d399' } : { t: `منتهي من ${-days} يوم`, c: '#f87171' };
+        };
+        const draw = (q = '') => {
+          const found = list.filter(w => !q || normalizeArabicText(`${w.serial} ${w.customer} ${w.product} ${w.phone}`).includes(normalizeArabicText(q)));
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>الضمان</h3><input class="erp-input" data-q placeholder="بحث بالسيريال أو IMEI أو العميل" value="${escapeHtml(q)}"><button type="button" class="lg-main" data-new>+ تسجيل ضمان</button>
+            ${found.slice(0, 30).map(w => `<div class="home-row"><span>${escapeHtml(w.product)} • ${escapeHtml(w.serial)}<small style="display:block">${escapeHtml(w.customer)} • ${escapeHtml(w.start)}</small></span><b style="color:${state(w).c}">${state(w).t}</b></div>`).join('') || '<p>لا توجد نتائج</p>'}
+            <button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          m.querySelector('[data-q]').onchange = e => draw(e.target.value);
+          m.querySelector('[data-new]').onclick = () => {
+            m.innerHTML = `<div class="sheet"><h3>تسجيل ضمان</h3><input id="w-prod" class="erp-input" placeholder="الصنف (مثلاً موبايل X)"><input id="w-ser" class="erp-input" placeholder="السيريال أو IMEI"><input id="w-cus" class="erp-input" placeholder="اسم العميل"><input id="w-ph" class="erp-input" placeholder="موبايل العميل"><input id="w-mon" type="number" class="erp-input" placeholder="مدة الضمان بالشهور" value="12">
+              <button type="button" class="lg-main" data-ok>حفظ</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
+            m.querySelector('[data-x]').onclick = () => draw();
+            m.querySelector('[data-ok]').onclick = () => {
+              const v = id => m.querySelector(id).value.trim();
+              if (!v('#w-prod') || !v('#w-ser') || !(Number(v('#w-mon')) > 0)) { showToast('الصنف والسيريال والمدة مطلوبين', 'error'); return; }
+              if (list.some(w => w.serial === v('#w-ser'))) { showToast('السيريال متسجل قبل كده', 'error'); return; }
+              list.unshift({ id: 'wr-' + Date.now(), product: v('#w-prod'), serial: v('#w-ser'), customer: v('#w-cus') || 'عميل', phone: v('#w-ph'), months: Number(v('#w-mon')), start: nowStamp().slice(0, 10) });
+              persistState(appState, false);
+              draw();
+            };
+          };
+        };
+        draw();
+      }
+
+      function shareLines(lines, name) {
+        const c = document.createElement('canvas');
+        c.width = 384;
+        c.height = lines.length * 36 + 40;
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = '#000';
+        g.direction = 'rtl';
+        g.textAlign = 'center';
+        g.font = 'bold 20px sans-serif';
+        lines.forEach((t, i) => g.fillText(String(t || ''), 192, 40 + i * 36, 370));
+        const url = c.toDataURL('image/png');
+        if (native()) return shareFile(name, url.split(',')[1]);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        a.click();
+      }
+
+      function repairTool() {
+        const list = appState.repairs;
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>إيصال وتذكير الصيانة</h3>${list.map((r, i) => `<div class="home-row"><span>${escapeHtml(r.ticketNumber)} • ${escapeHtml(r.customerName)}<small style="display:block">${escapeHtml(r.device)} — ${escapeHtml(r.status)}</small></span><span><button type="button" class="btn-3d" data-r="${i}">إيصال</button> <button type="button" class="btn-3d" data-w="${i}">واتساب</button></span></div>`).join('') || '<p>لا توجد تذاكر</p>'}<button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+          const r = list[b.dataset.r];
+          shareLines([appState.meta.storeName, appState.meta.phone, `إيصال استلام ${r.ticketNumber}`, nowStamp().slice(0, 16), `العميل: ${r.customerName}`, `الجهاز: ${r.device}`, `العطل: ${r.issue}`,
+            `التكلفة المبدئية: ${formatEGP(r.estimatedCost)}`, `العربون: ${formatEGP(r.deposit)}`, 'التسليم بالإيصال فقط'], `repair-${String(r.ticketNumber).replace(/[^\w-]/g, '')}.png`);
+        });
+        m.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+          const r = list[b.dataset.w];
+          const left = Math.max(0, num(r.estimatedCost) - num(r.deposit));
+          const ready = r.status === 'جاهز للتسليم' || confirm('الجهاز لسه مش في حالة "جاهز للتسليم". تبعت الرسالة برضه؟');
+          if (!ready) return;
+          const phone = String(r.phone || '').replace(/\D/g, '').replace(/^0/, '20');
+          const text = `مرحباً ${r.customerName}\nجهازك ${r.device} جاهز للاستلام من ${appState.meta.storeName}.\nالمتبقي: ${formatEGP(left)}`;
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+        });
+      }
+
       function goodsBar(mount) {
         const bar = document.createElement('div');
         bar.className = 'goods-bar';
-        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool]].forEach(([t, fn]) => {
+        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool], ['ضمان', warrantyTool]].forEach(([t, fn]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'glass-card';
@@ -4464,7 +4597,15 @@
       };
       const sameName = (a, b) => normalizeArabicText(a || '') === normalizeArabicText(b || '');
       const dueDays = () => Number(safeStorageGet('bs_due') || 30);
-      const isLate = c => Number(c.creditBalance) > 0 && (Date.now() - new Date(c.debtSince || c.lastDueDate || Date.now()).getTime()) / 864e5 >= dueDays();
+      const addMonths = (d, n) => { const x = new Date(d); x.setMonth(x.getMonth() + n); return x.toISOString().slice(0, 10); };
+      function planInfo(c) {
+        const p = c.plan;
+        if (!p || !(Number(c.creditBalance) > 0)) return null;
+        const done = Math.floor((num(p.paid) + 0.01) / p.amount);
+        if (done >= p.count) return null;
+        return { due: addMonths(p.start, done), amount: Math.min(p.amount, Number(c.creditBalance)), left: p.count - done };
+      }
+      const isLate = c => (planInfo(c) && planInfo(c).due < new Date().toISOString().slice(0, 10)) || Number(c.creditBalance) > 0 && !c.plan && (Date.now() - new Date(c.debtSince || c.lastDueDate || Date.now()).getTime()) / 864e5 >= dueDays();
       const balanceText = c => Number(c.creditBalance) > 0 ? `عليه ${formatEGP(c.creditBalance)}` : Number(c.advance) > 0 ? `له ${formatEGP(c.advance)}` : 'خالص';
       const balanceColor = c => Number(c.creditBalance) > 0 ? '#f87171' : Number(c.advance) > 0 ? '#38bdf8' : '#34d399';
 
@@ -4516,6 +4657,7 @@
           const debt = Number(cst.creditBalance) || 0;
           if (amount > debt && !confirm(`الزيادة ${formatEGP(amount - debt)} هتتسجل رصيد ليه. تمام؟`)) return;
           settleCustomerCredit({ customerId: cst.id, deltaCredit: -Math.min(amount, debt) });
+          if (cst.plan) cst.plan.paid = num(cst.plan.paid) + Math.min(amount, debt);
           cst.advance = (Number(cst.advance) || 0) + Math.max(0, amount - debt);
           cst.history.unshift({ date: nowStamp(), text: 'دفعة', amount: -amount });
           recordFinancialEvent({ type: 'تحصيل آجل', description: `دفعة من ${cst.name}`, amount, direction: 'in', tabId: 'customers' });
@@ -4534,9 +4676,10 @@
         m.className = '';
         m.innerHTML = `<div class="sheet"><h3>${escapeHtml(cst.name)}</h3><p>${escapeHtml(cst.phone || '')} ${escapeHtml(cst.notes || '')}</p>
           <b style="font-size:1.8rem;color:${balanceColor(cst)}">${balanceText(cst)}</b>
+          ${planInfo(cst) ? `<p>القسط القادم ${formatEGP(planInfo(cst).amount)} يوم ${planInfo(cst).due} • باقي ${planInfo(cst).left} أقساط</p>` : ''}
           <p>عدد العمليات: ${bought.length} • إجمالي التعامل: ${formatEGP(bought.reduce((t, v) => t + (Number(v.total) || 0), 0))}${isLate(cst) ? ' • <b style="color:#f87171">متأخر</b>' : ''}</p>
           <div class="goods-bar"><button type="button" class="glass-card" data-a="pay">تسجيل دفعة</button><button type="button" class="glass-card" data-a="debt">إضافة دين</button>
-          <button type="button" class="glass-card" data-a="wa">كشف حساب واتساب</button><button type="button" class="glass-card" data-a="edit">تعديل</button></div>
+          <button type="button" class="glass-card" data-a="wa">كشف حساب واتساب</button><button type="button" class="glass-card" data-a="edit">تعديل</button><button type="button" class="glass-card" data-a="plan">تقسيط</button></div>
           ${rows.map(r => `<div class="home-row"><span>${escapeHtml(String(r.date).slice(0, 10))} • ${escapeHtml(r.text)}</span><b>${formatEGP(r.amount)}</b></div>`).join('') || '<p>لا توجد حركات</p>'}
           ${isCashier() ? '' : '<button type="button" class="btn-3d" data-a="del" style="color:#f87171">حذف العميل</button>'}<button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
         m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
@@ -4544,6 +4687,14 @@
           const a = b.dataset.a;
           if (a === 'pay' || a === 'debt') custMoney(cst, a);
           else if (a === 'edit') custForm(cst);
+          else if (a === 'plan') {
+            const debt = Number(cst.creditBalance) || 0;
+            const n = Math.floor(Number(prompt(`عدد الأقساط الشهرية للمديونية ${formatEGP(debt)}`, '3')));
+            if (!(debt > 0) || !(n > 0)) { showToast('لا توجد مديونية أو العدد غير صحيح', 'error'); return; }
+            cst.plan = { start: addMonths(new Date(), 1), count: n, amount: Math.ceil(debt / n * 100) / 100, paid: 0 };
+            custCommit('تم إنشاء خطة التقسيط');
+            custCard(cst);
+          }
           else if (a === 'wa') {
             const phone = String(cst.phone || '').replace(/\D/g, '').replace(/^0/, '20');
             window.open(`https://wa.me/${phone}?text=${encodeURIComponent(statement)}`, '_blank');
@@ -5584,6 +5735,30 @@
           <p class="text-xs">نسخة تلقائية يومية بتتحفظ على الجهاز (آخر ٧ أيام). صدّر نسخة برا الجهاز كل فترة.</p>
           <button type="button" id="btn-restore" class="btn-3d w-full">استرجاع نسخة يومية</button>
           <div class="text-xs">${(appState.settings.auditLog || []).slice(0, 25).map(a => `<div class="home-row"><span>${escapeHtml(String(a.time).slice(5, 16))} • ${escapeHtml(a.action)}</span></div>`).join('') || 'لا توجد عمليات'}</div></div>`);
+        const va = appState.settings.voiceAssistant;
+        const vsel = (id, t, list, cur) => `<label class="block text-xs font-bold">${t}<select id="${id}" class="erp-input">${opts(list, String(cur))}</select></label>`;
+        extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>المساعد الصوتي (إعدادات كاملة)</h3>
+          ${vsel('va-enabled', 'المساعد', [['true', 'مفعّل'], ['false', 'معطّل']], va.enabled)}
+          ${vsel('va-speak', 'نطق الردود', [['true', 'شغال'], ['false', 'صامت']], va.speakReplies)}
+          ${vsel('va-lang', 'لغة الاستماع والنطق', [['ar-EG', 'عربي مصري'], ['ar-SA', 'عربي فصحى'], ['en-US', 'English']], va.language || 'ar-EG')}
+          ${vsel('va-cont', 'الاستماع المستمر', [['false', 'مرة واحدة'], ['true', 'مستمر']], va.continuous)}
+          <label class="block text-xs font-bold">سرعة النطق<input id="va-rate" type="range" min="0.6" max="1.6" step="0.1" value="${va.speechRate || 1}" class="w-full"></label>
+          <label class="block text-xs font-bold">درجة الصوت<input id="va-pitch" type="range" min="0.6" max="1.6" step="0.1" value="${va.speechPitch || 1}" class="w-full"></label>
+          ${vsel('va-confirm', 'تأكيد الأوامر قبل التنفيذ', [['true', 'مطلوب'], ['false', 'بدون']], va.requireConfirmationForActions)}
+          ${vsel('va-pin', 'PIN للأوامر الحساسة', [['false', 'لا'], ['true', 'نعم']], va.requirePinForSensitiveActions)}
+          <button type="button" id="va-test-speak" class="btn-3d w-full">🔊 اختبار النطق</button><button type="button" id="va-test-mic" class="btn-3d w-full">🎙 اختبار المايك</button><button type="button" id="va-clear" class="btn-3d w-full">مسح سجل المحادثة</button></div>`);
+        const vaSave = () => {
+          const g = id => extra.querySelector('#' + id).value;
+          Object.assign(appState.settings.voiceAssistant, { enabled: g('va-enabled') === 'true', speakReplies: g('va-speak') === 'true', language: g('va-lang'), continuous: g('va-cont') === 'true',
+            speechRate: Number(g('va-rate')), speechPitch: Number(g('va-pitch')), requireConfirmationForActions: g('va-confirm') === 'true', requirePinForSensitiveActions: g('va-pin') === 'true' });
+          const old = document.getElementById('set-voice-speak');
+          if (old) old.value = String(g('va-speak') === 'true');
+          persistState(appState, false);
+        };
+        ['va-enabled', 'va-speak', 'va-lang', 'va-cont', 'va-rate', 'va-pitch', 'va-confirm', 'va-pin'].forEach(id => extra.querySelector('#' + id).addEventListener('change', vaSave));
+        extra.querySelector('#va-test-speak').addEventListener('click', () => speakArabic('أهلا بيك في براند ستور، الصوت شغال', true));
+        extra.querySelector('#va-test-mic').addEventListener('click', startVoiceRecognition);
+        extra.querySelector('#va-clear').addEventListener('click', () => { try { localStorage.removeItem('bs_voice_history'); } catch (err) { /* ignore */ } showToast('تم مسح السجل', 'success'); });
         const toggles = [['bs_quick', 'أزرار الوصول السريع في الرئيسية', 'on'], ['bs_alerts', 'تنبيهات النواقص في الرئيسية', 'on'], ['bs_recent', 'آخر الفواتير في الرئيسية', 'on'],
           ['bs_hide', 'إخفاء المبالغ في الرئيسية', 'off'], ['bs_compact', 'عرض مضغوط', 'off'], ['bs_bold', 'خط عريض', 'off'], ['bs_motion', 'الحركات والانتقالات', 'on']];
         extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الرئيسية والعرض العام</h3>
