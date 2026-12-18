@@ -748,6 +748,12 @@
     .day-lock{display:flex;flex-direction:column;gap:12px;text-align:center;padding:24px}
     #pos-results-list{min-width:0;width:100%}#pos-results-list>*{min-width:0;overflow-wrap:anywhere}
     #pos-execute-form,#pos-results-list{max-width:100%}
+
+    .pos-search-row{display:flex;gap:8px;align-items:stretch}.pos-search-row .erp-input{flex:1;min-width:0}.scan-ic{flex:none;width:52px;font-size:1.3rem;padding:0}
+    #pos-execute-form>h3{display:none}
+    #pos-results-list [data-pick-pos]{padding:10px 14px;min-height:60px}
+    #pos-results-list [data-pick-pos]>div:first-child>div:first-child{display:none}
+    .pos-chips button{flex:1;padding:0 6px;min-height:44px}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
@@ -2869,7 +2875,7 @@
             refId: p.id,
             categoryLabel: 'مخزون وأصناف',
             title: p.name,
-            meta: `متاح: ${Number(p.stock)} • تكلفة: ${formatEGP(p.cost)}`,
+            meta: `متاح: ${Number(p.stock)}`,
             price: Number(p.price) || 0,
             cost: Number(p.cost) || 0,
             stock: Number(p.stock) || 0
@@ -2917,7 +2923,7 @@
             refId: s.id,
             categoryLabel: s.category || 'خدمات إلكترونية',
             title: s.name,
-            meta: `خدمة مباشرة • تكلفة: ${formatEGP(s.cost)}`,
+            meta: 'خدمة',
             price: Number(s.price) || 0,
             cost: Number(s.cost) || 0
           });
@@ -3088,7 +3094,7 @@
             if (!q) return true;
             const hay = normalizeArabicText(`${item.title} ${item.categoryLabel} ${item.meta}`);
             return q.split(/\s+/).every(token => hay.includes(token));
-          }).slice(0, 18);
+          }).sort((a, b) => q ? 0 : ((b.kind === 'inventory' && num((appState.inventory.find(x => x.id === b.refId) || {}).stock) > 0) - (a.kind === 'inventory' && num((appState.inventory.find(x => x.id === a.refId) || {}).stock) > 0)) || (b.kind === 'inventory') - (a.kind === 'inventory') || num((appState.inventory.find(x => x.id === b.refId) || {}).soldCount) - num((appState.inventory.find(x => x.id === a.refId) || {}).soldCount)).slice(0, 18);
 
           if (!filtered.length) {
             resultsEl.innerHTML = `<div class="glass-card text-center text-xs sm:text-sm" style="color: var(--text-muted);">لا توجد نتائج مطابقة للبحث الحالي</div>`;
@@ -4100,25 +4106,13 @@
         autoFee('mach-amt-inp', 'mach-fee-inp', 'machine');
         autoFee('w-op-amt', 'w-op-fee', mode && mode.value === 'cashout' ? 'cashout' : 'transfer');
         const box = document.getElementById('pos-universal-search');
-        if (box && !document.getElementById('pos-tiles')) {
-          const t = document.createElement('div');
-          t.id = 'pos-tiles';
-          appState.inventory.filter(p => num(p.stock) > 0).sort((a, b) => num(b.soldCount) - num(a.soldCount)).slice(0, 6).forEach(p => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.innerHTML = `<b></b><small>${formatEGP(p.price)}</small>`;
-            b.firstChild.textContent = p.name;
-            b.onclick = () => { box.value = p.name; box.dispatchEvent(new Event('input', { bubbles: true })); };
-            t.appendChild(b);
-          });
-          box.parentNode.insertBefore(t, box);
-        }
         if (box && !document.getElementById('scan-btn')) {
           const b = document.createElement('button');
           b.type = 'button';
           b.id = 'scan-btn';
-          b.className = 'btn-3d';
-          b.textContent = '📷 مسح باركود';
+          b.className = 'btn-3d scan-ic';
+          b.setAttribute('aria-label', 'مسح باركود');
+          b.textContent = '📷';
           b.onclick = () => scanCode().then(code => {
             if (!code) return;
             const p = appState.inventory.find(x => x.barcode === code || x.sku === code);
@@ -4126,7 +4120,10 @@
             box.dispatchEvent(new Event('input', { bubbles: true }));
             if (!p) showToast('الباركود غير مسجل لصنف', 'warning');
           });
-          box.parentNode.insertBefore(b, box);
+          const row = document.createElement('div');
+          row.className = 'pos-search-row';
+          box.parentNode.insertBefore(row, box);
+          row.append(box, b);
         }
       }
 
@@ -4567,6 +4564,16 @@
         if (!form || form.dataset.enh) return;
         form.dataset.enh = '1';
         const search = document.getElementById('pos-universal-search'), kind = document.getElementById('pos-kind-filter'), pay = document.getElementById('pos-payment-method');
+        const title = [...document.querySelectorAll('main h2')].find(h => h.textContent.includes('الكاشير'));
+        if (title) {
+          title.textContent = 'الكاشير';
+          const box = title.parentElement;
+          const p = box.querySelector('p');
+          if (p) p.remove();
+          const chip = box.parentElement.querySelector(':scope > span');
+          if (chip) chip.remove();
+        }
+        if (search) search.placeholder = 'ابحث: صنف، شحن، محفظة، خدمة...';
         const head = document.createElement('div');
         head.className = 'pos-sheet-head';
         head.innerHTML = '<b>إتمام البيع</b><button type="button" aria-label="إغلاق">✕</button>';
@@ -4590,7 +4597,7 @@
           return row;
         };
         if (kind) chips(kind, { all: 'الكل', inventory: 'أصناف', machine: 'شحن', wallet: 'محافظ', service: 'خدمات' });
-        if (pay) chips(pay, {});
+        if (pay) chips(pay, { 'نقدي': 'نقدي', 'محفظة': 'محفظة', 'آجل': 'آجل' });
         const qty = document.getElementById('pos-qty-or-fee-input');
         if (qty && !qty.parentNode.querySelector('.stepper')) {
           const st = document.createElement('div');
