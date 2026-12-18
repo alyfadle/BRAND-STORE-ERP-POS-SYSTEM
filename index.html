@@ -734,6 +734,20 @@
     .home{gap:10px!important}
     .chart-legend{display:flex;gap:14px;font-size:.75rem;margin:6px 0}.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
     .hero-mini.kp>div{background:var(--surface-input)}
+
+    .pos-chips{margin:6px 0}.pos-chips button{min-height:44px;font-size:.8rem}
+    .stepper{display:flex;gap:8px;margin-top:6px}.stepper button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--surface-elevated);font-size:1.3rem;font-weight:900}
+    .pos-sheet-head{display:none;justify-content:space-between;align-items:center}.pos-sheet-head button{width:40px;height:40px;border-radius:20px;border:1px solid var(--border-subtle);background:var(--surface-elevated)}
+    #pos-results-list{display:grid;grid-template-columns:1fr;gap:8px}
+    @media (max-width:1023px){
+      #pos-execute-form{display:none}
+      #pos-execute-form.open{display:block;position:fixed;inset:auto 0 0 0;z-index:48;max-height:84vh;overflow-y:auto;border-radius:24px 24px 0 0;background:var(--bg-canvas)!important;box-shadow:0 -20px 50px -10px rgba(0,0,0,.6)!important}
+      #pos-execute-form.open .pos-sheet-head{display:flex}
+      #pos-execute-form.open>div:last-child{position:sticky;bottom:0;background:var(--bg-canvas);padding-top:8px}
+    }
+    .day-lock{display:flex;flex-direction:column;gap:12px;text-align:center;padding:24px}
+    #pos-results-list{min-width:0;width:100%}#pos-results-list>*{min-width:0;overflow-wrap:anywhere}
+    #pos-execute-form,#pos-results-list{max-width:100%}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
@@ -1051,7 +1065,6 @@
         'شحن رصيد',
         'تجديد باقة',
         'فاتورة موبايل',
-        'كارت فكه',
         'فاتورة أرضي',
         'فاتورة نت',
         'أخرى'
@@ -2161,7 +2174,13 @@
       function speakArabic(text, force) {
         const cfg = appState.settings.voiceAssistant;
         if (!force && (!cfg || !cfg.speakReplies)) return;
-        if (!('speechSynthesis' in window)) { showToast('الجهاز لا يدعم النطق', 'warning'); return; }
+        const tts = native() ? pluginLike(/(speechsynthesis|texttospeech|tts)/i) : null;
+        if (tts) {
+          tts.speak({ text: String(text || ''), language: cfg.language || 'ar-EG', lang: cfg.language || 'ar-EG', rate: Number(cfg.speechRate) || 1, pitch: Number(cfg.speechPitch) || 1, volume: 1 })
+            .catch(() => showToast('النطق مش شغال: ثبّت صوت عربي من إعدادات Google للنطق', 'warning'));
+          return;
+        }
+        if (!('speechSynthesis' in window)) { showToast('النطق محتاج تحديث التطبيق بإضافة الصوت', 'warning'); return; }
         const say = () => {
           const synth = window.speechSynthesis;
           const utter = new SpeechSynthesisUtterance(String(text || ''));
@@ -2423,8 +2442,8 @@
           showToast('المساعد الصوتي معطل في الإعدادات', 'warning');
           return;
         }
-        if (native() && plugin('SpeechRecognition')) {
-          const sr = plugin('SpeechRecognition');
+        if (native() && pluginLike(/speechrecognition/i)) {
+          const sr = pluginLike(/speechrecognition/i);
           const st = document.getElementById('voice-status-text');
           if (st) st.textContent = 'جاري الاستماع الآن... تحدث بوضوح';
           (async () => {
@@ -2499,10 +2518,19 @@
 
       const native = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       const plugin = n => window.Capacitor.Plugins[n];
+      const pluginLike = re => { const P = (window.Capacitor && window.Capacitor.Plugins) || {}; const k = Object.keys(P).find(x => re.test(x)); return k ? P[k] : null; };
       const isCashier = () => !!(appState.session.user && appState.session.user.username !== 'admin');
       const CASHIER_TABS = ['pos', 'services', 'machines', 'wallets', 'customers', 'repairs', 'invoices'];
       const navStack = [];
       let lastBack = 0;
+      let skipDayPrompt = false;
+      document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('#btn-exit-app');
+        if (!b || skipDayPrompt || dayStatus() !== 'ok') { if (b) skipDayPrompt = false; return; }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeDayFlow({ exit: () => { skipDayPrompt = true; b.click(); showToast('اضغط خروج مرة تانية للتأكيد', 'warning'); } });
+      }, true);
       let lastTab = null, goingBack = false;
 
       // يُستدعى أول كل رسم: صلاحيات الكاشير وسجل الرجوع
@@ -2510,7 +2538,7 @@
         document.body.classList.toggle('cashier', isCashier());
         document.body.classList.add('ready');
         document.body.dataset.tab = activeSectionId;
-        setTimeout(() => { runAutoFees(); decorate(); }, 50);
+        setTimeout(() => { applyDayLock(); runAutoFees(); decorate(); enhancePos(); }, 50);
         try { snapshots(); } catch (err) { /* ignore */ }
         if (isCashier() && !CASHIER_TABS.includes(activeSectionId)) activeSectionId = 'pos';
         if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
@@ -2586,7 +2614,8 @@
             activeSectionId = home;
             renderAppShell();
           } else {
-            if (Date.now() - lastBack < 2000) plugin('App').exitApp();
+            if (dayStatus() === 'ok') closeDayFlow({ exit: () => plugin('App').exitApp() });
+            else if (Date.now() - lastBack < 2000) plugin('App').exitApp();
             else { lastBack = Date.now(); showToast('اسحب مرة تانية للخروج من البرنامج', 'warning'); }
           }
         });
@@ -2635,8 +2664,11 @@
         const menu = box.querySelector('.fab-menu');
         const go = id => () => { activeSectionId = id; renderAppShell(); };
         box.querySelector('.fab-btn').addEventListener('click', () => {
-          const items = [['بيع جديد', go('pos')], ['كروت الفكة', cardsTool], ['الضمان', warrantyTool], ['شحن رصيد', go('machines')], ['تحويل أو سحب', go('wallets')], ['استلام صيانة', go('repairs')]];
-          if (!isCashier()) items.push(['تسجيل مصروف', go('accounting')], ['تقفيل الوردية', closeShift], ['ملخص اليوم على واتساب', dailySummary]);
+          const gate = fn => () => { if (dayGate()) fn(); };
+          const items = [['بيع جديد', gate(go('pos'))], ['كروت الفكة', gate(go('inventory'))], ['الضمان', gate(warrantyTool)], ['شحن رصيد', gate(go('machines'))], ['تحويل أو سحب', gate(go('wallets'))], ['استلام صيانة', gate(go('repairs'))]];
+          if (!isCashier()) items.push(['تسجيل مصروف', gate(go('accounting'))], ['الخزينة والدرج', cashTool]);
+          items.push(['قفل اليوم', () => closeDayFlow()]);
+          if (!isCashier()) items.push(['ملخص اليوم على واتساب', dailySummary]);
           menu.replaceChildren(...items.map(([t, fn]) => {
             const b = document.createElement('button');
             b.type = 'button';
@@ -2752,8 +2784,8 @@
       function renderDashboardSection(mount, fin) {
         const money = v => safeStorageGet('bs_hide') === 'on' ? '••••' : formatEGP(v);
         const pad = n => String(n).padStart(2, '0');
-        const days = [...Array(dashDays)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (dashDays - 1 - i)); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; });
-        const day = x => String(x.date || x.time || '').slice(0, 10);
+        const days = [...Array(dashDays)].map((_, i) => { const d = new Date(bizOf() + 'T12:00:00'); d.setDate(d.getDate() - (dashDays - 1 - i)); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; });
+        const day = x => bizOf(x.date || x.time);
         const inv = appState.invoices.filter(v => days.includes(day(v)) && v.sourceTab !== 'customers');
         const sum = (list, f) => list.reduce((t, x) => t + (Number(f(x)) || 0), 0);
         const sales = sum(inv, v => v.total);
@@ -2764,11 +2796,11 @@
         const names = { cards: 'كروت الفكة', pos: 'الكاشير', machines: 'مكن الشحن', wallets: 'المحافظ', services: 'الخدمات', repairs: 'الصيانة', customers: 'العملاء' };
         const bars = (title, rows, fmt) => `<div class="glass-card"><h3>${title}</h3>${rows.map(([k, v]) => `<div class="hbar"><span>${escapeHtml(k)}</span><b>${fmt(v)}</b><i style="width:${Math.max(3, v / (rows[0][1] || 1) * 100)}%"></i></div>`).join('') || '<p>لا توجد بيانات في الفترة دي</p>'}</div>`;
         const target = Number(safeStorageGet('bs_target')) || 0;
-        const monthKey = new Date().toISOString().slice(0, 7);
+        const monthKey = bizOf().slice(0, 7);
         const monthSales = sum(appState.invoices.filter(v => day(v).startsWith(monthKey) && v.sourceTab !== 'customers'), v => v.total);
         const kpis = [['صافي الربح', money(profit)], ['عدد الفواتير', inv.length], ['متوسط الفاتورة', money(inv.length ? sales / inv.length : 0)], ['النقدية', money(fin.cashNet)], ['المحافظ', money(fin.walletsTotal)], ['مكن الشحن', money(fin.machinesTotal)], ['آجل العملاء', money(fin.receivablesTotal)], ['قيمة المخزون', money(fin.inventoryCostValue)]];
 
-        const yd = new Date();
+        const yd = new Date(bizOf() + 'T12:00:00');
         yd.setDate(yd.getDate() - 1);
         const yKey = `${yd.getFullYear()}-${pad(yd.getMonth() + 1)}-${pad(yd.getDate())}`;
         const ySales = sum(appState.invoices.filter(v => day(v) === yKey), v => v.total);
@@ -2776,7 +2808,7 @@
         const spent = sum(appState.expenses.filter(e => days.includes(day(e))), e => e.amount);
         const mini = `<div class="hero-mini">${[['المحصّل', sum(inv, v => v.paid)], ['آجل', sum(inv, v => v.remaining)], ['مصروفات', spent]].map(([t, v]) => `<div><small>${t}</small><b>${money(v)}</b></div>`).join('')}</div>`;
 
-        const parts = [['الخزينة', fin.cashNet, '#fbbf24'], ['مكن الشحن', fin.machinesTotal, '#38bdf8'], ['المحافظ', fin.walletsTotal, '#a78bfa']];
+        const parts = [['الدرج', fin.cashNet - vaultBal(), '#fbbf24'], ['الخزينة', vaultBal(), '#f59e0b'], ['مكن الشحن', fin.machinesTotal, '#38bdf8'], ['المحافظ', fin.walletsTotal, '#a78bfa']];
         const total = sum(parts, p => p[1]);
         const base = Math.max(1, sum(parts, p => Math.max(0, p[1])));
         const hello = new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
@@ -2802,6 +2834,7 @@
             <div class="hero-mini kp">${[['أفضل يوم', money(Math.max(...perDay))], ['متوسط اليوم', money(sales / n)], ['عدد الفواتير', inv.length]].map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`).join('')}</div></div>`;
         })();
         mount.innerHTML = `<div class="home">
+          ${dayStatus() !== 'ok' ? `<button type="button" class="glass-card low" data-daylock style="width:100%;text-align:start"><b>${dayStatus() === 'stale' ? '⚠ يوم قديم لسه مفتوح، اضغط لقفله' : '🔒 اليوم مقفول، اضغط للتفاصيل'}</b></button>` : ''}
           <div class="hello-row"><h2 class="hello">${hello}، ${escapeHtml((appState.session.user || {}).fullName || '')}</h2><button type="button" class="eye" data-eye>${safeStorageGet('bs_hide') === 'on' ? '👁 إظهار' : '🙈 إخفاء'}</button></div>
           <div class="chips">${[[1, 'اليوم'], [7, '7 أيام'], [30, '30 يوم']].map(([n, t]) => `<button type="button" data-days="${n}" class="${n === dashDays ? 'on' : ''}">${t}</button>`).join('')}</div>
           <div class="home-hero"><small>${dashDays === 1 ? 'مبيعات اليوم' : 'مبيعات الفترة'}</small><strong>${money(sales)}</strong>
@@ -2819,6 +2852,7 @@
           ${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}
           ${safeStorageGet('bs_alerts') === 'off' ? '' : bars('نواقص المخزون (الكمية المتبقية)', appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5)).slice(0, 5).map(p => [p.name, Number(p.stock) || 0]), v => v)}
         </div>`;
+        mount.querySelectorAll('[data-daylock]').forEach(b => b.addEventListener('click', () => { if (dayStatus() === 'stale') closeDayFlow(); else { activeSectionId = 'pos'; renderAppShell(); } }));
         mount.querySelector('[data-eye]').addEventListener('click', () => { safeStorageSet('bs_hide', safeStorageGet('bs_hide') === 'on' ? 'off' : 'on'); renderDashboardSection(mount, fin); });
         mount.querySelectorAll('[data-cust]').forEach(b => b.addEventListener('click', () => custCard(appState.customers.find(c => c.id === b.dataset.cust))));
         mount.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => { dashDays = Number(b.dataset.days); renderDashboardSection(mount, fin); }));
@@ -2846,7 +2880,7 @@
           const ops = Array.isArray(m.operators) && m.operators.length ? m.operators : CORE_OPERATORS;
           const srvs = Array.isArray(m.serviceTypes) && m.serviceTypes.length ? m.serviceTypes : CORE_MACHINE_SERVICES;
           ops.forEach(op => {
-            srvs.forEach(srv => {
+            srvs.filter(srv => !String(srv).includes('فك')).forEach(srv => {
               list.push({
                 uid: `mach-${m.id}-${op}-${srv}`,
                 kind: 'machine',
@@ -3548,9 +3582,9 @@
         const machineOps = Array.isArray(activeMachine.operators) && activeMachine.operators.length ? activeMachine.operators : CORE_OPERATORS;
         if (!machineOps.includes(selectedMachineOperator)) selectedMachineOperator = machineOps[0];
 
-        const machineServices = Array.isArray(activeMachine.serviceTypes) && activeMachine.serviceTypes.length
+        const machineServices = (Array.isArray(activeMachine.serviceTypes) && activeMachine.serviceTypes.length
           ? activeMachine.serviceTypes
-          : CORE_MACHINE_SERVICES;
+          : CORE_MACHINE_SERVICES).filter(x => !String(x).includes('فك'));
         if (!machineServices.includes(selectedMachineServiceType)) selectedMachineServiceType = machineServices[0];
 
         const customList = appState.settings.walletsAndMachines.customMachineServices || [];
@@ -4069,7 +4103,7 @@
         if (box && !document.getElementById('pos-tiles')) {
           const t = document.createElement('div');
           t.id = 'pos-tiles';
-          appState.inventory.slice().sort((a, b) => num(b.soldCount) - num(a.soldCount)).slice(0, 8).forEach(p => {
+          appState.inventory.filter(p => num(p.stock) > 0).sort((a, b) => num(b.soldCount) - num(a.soldCount)).slice(0, 6).forEach(p => {
             const b = document.createElement('button');
             b.type = 'button';
             b.innerHTML = `<b></b><small>${formatEGP(p.price)}</small>`;
@@ -4153,64 +4187,30 @@
       const NETS = ['فودافون', 'اتصالات', 'أورانج', 'وي'];
 
       function cardsTool() {
+        const sets = [['15', 15], ['19', 19], ['22.5', 22.5], ['30', 30], ['115', 115], ['230', 230], ['345', 345]];
         const m = custModalEl();
-        const draw = () => {
-          const rows = Object.entries(cardStock()).filter(([, c]) => c.qty > 0 || c.keep).sort();
-          m.className = '';
-          m.innerHTML = `<div class="sheet"><h3>كروت الفكة</h3><button type="button" class="lg-main" data-buy>+ شراء كروت</button>
-            ${rows.map(([k, c]) => `<div class="home-row"><span>${escapeHtml(k.replace('|', ' فئة '))}<small style="display:block;color:${c.qty <= 5 ? '#f87171' : 'var(--text-muted)'}">المتاح ${c.qty} • بيع ${formatEGP(c.price)}</small></span><button type="button" class="btn-3d" data-sell="${escapeHtml(k)}">بيع</button></div>`).join('') || '<p>لا يوجد مخزون كروت</p>'}
-            <p>${formatEGP(rows.reduce((t, [, c]) => t + c.qty * c.cost, 0))} تكلفة المخزون</p><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
-          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
-          m.querySelector('[data-buy]').onclick = buy;
-          m.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => sell(b.dataset.sell));
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>إضافة كروت الشحن للمخزون</h3><p>هتتضاف كأصناف عادية (قابلة للتعديل والحذف والبيع من الكاشير) للشبكات الأربع بفئات: ${sets.map(x => x[0]).join(' • ')}. الأسعار أسعار البيع للمستهلك من أمان بعد زيادة 15% في مايو 2026، والتكلفة اتحطت زيها وإنت تعدلها بتكلفتك الفعلية.</p>
+          <button type="button" class="lg-main" data-ok>إضافة الأصناف الناقصة</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('[data-ok]').onclick = () => {
+          let added = 0;
+          NETS.forEach(net => sets.forEach(([face, price]) => {
+            const name = `كارت ${net} فئة ${face}`;
+            if (appState.inventory.some(p => p.name === name)) return;
+            appState.inventory.push({ id: 'prd-card-' + Date.now() + '-' + added, sku: `CARD-${net}-${face}`, name, category: 'كروت فكة', cost: price, price, wholesale: price, stock: 0, minStock: 5, soldCount: 0 });
+            added++;
+          }));
+          Object.entries(appState.cards || {}).forEach(([k, c]) => {
+            const p = appState.inventory.find(x => x.name === `كارت ${k.split('|')[0]} فئة ${k.split('|')[1]}`);
+            if (p && c.qty > 0) { p.stock = num(p.stock) + c.qty; p.cost = c.cost; p.price = c.price; }
+          });
+          appState.cards = {};
+          persistState(appState, false);
+          m.classList.add('hidden');
+          renderAppShell();
+          showToast(`تمت إضافة ${added} صنف. اعمل فاتورة شراء لإضافة الكميات`, 'success');
         };
-        const buy = () => {
-          m.innerHTML = `<div class="sheet"><h3>شراء كروت</h3><select id="k-net" class="erp-input">${NETS.map(n => `<option>${n}</option>`).join('')}</select>
-            <input id="k-face" type="number" class="erp-input" placeholder="فئة الكارت (مثلاً 5)"><input id="k-qty" type="number" class="erp-input" placeholder="العدد"><input id="k-cost" type="number" step="any" class="erp-input" placeholder="تكلفة الكارت عليك"><input id="k-price" type="number" step="any" class="erp-input" placeholder="سعر بيع الكارت">
-            <button type="button" class="lg-main" data-ok>حفظ وخصم من الخزينة</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
-          m.querySelector('[data-x]').onclick = draw;
-          m.querySelector('[data-ok]').onclick = () => {
-            const v = id => m.querySelector(id).value.trim();
-            const qty = Math.floor(num(v('#k-qty'))), cost = num(v('#k-cost')), price = num(v('#k-price')), face = num(v('#k-face'));
-            if (!(face > 0) || qty <= 0 || cost <= 0 || price < cost) { showToast('راجع الفئة والعدد والسعر (البيع مينفعش أقل من التكلفة)', 'error'); return; }
-            const key = `${v('#k-net')}|${face}`;
-            const c = cardStock()[key] || (cardStock()[key] = { qty: 0, cost, price, keep: true });
-            c.cost = (c.qty * c.cost + qty * cost) / (c.qty + qty);
-            c.qty += qty;
-            c.price = price;
-            recordFinancialEvent({ type: 'شراء كروت', source: 'كروت الفكة', description: `${qty} كارت ${key.replace('|', ' فئة ')}`, amount: qty * cost, direction: 'out', tabId: 'machines' });
-            persistState(appState, false);
-            draw();
-          };
-        };
-        const sell = key => {
-          const c = cardStock()[key];
-          m.innerHTML = `<div class="sheet"><h3>بيع ${escapeHtml(key.replace('|', ' فئة '))}</h3><input id="k-qty" type="number" class="erp-input" placeholder="العدد (المتاح ${c.qty})" value="1">
-            <select id="k-pay" class="erp-input"><option>نقدي</option><option>آجل</option></select><input id="k-who" class="erp-input" placeholder="اسم العميل (للآجل)">
-            <button type="button" class="lg-main" data-ok>تأكيد البيع</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
-          m.querySelector('[data-x]').onclick = draw;
-          m.querySelector('[data-ok]').onclick = () => {
-            const qty = Math.floor(num(m.querySelector('#k-qty').value));
-            const credit = m.querySelector('#k-pay').value === 'آجل';
-            const who = m.querySelector('#k-who').value.trim();
-            if (qty <= 0 || qty > c.qty || credit && !who) { showToast('راجع العدد واسم العميل', 'error'); return; }
-            const total = qty * c.price;
-            const inv = createInvoiceRecord({ customerName: credit ? who : 'عميل نقدي', paymentMethod: credit ? 'آجل' : 'نقدي', subtotal: total, total, paid: credit ? 0 : total, remaining: credit ? total : 0,
-              costTotal: qty * c.cost, sourceTab: 'cards', items: [{ name: `كارت ${key.replace('|', ' فئة ')} × ${qty}`, qty, unitPrice: c.price, cost: c.cost }] });
-            c.qty -= qty;
-            if (credit) {
-              settleCustomerCredit({ customerName: who, deltaCredit: total });
-              addDailyLog({ type: 'كروت آجل', source: 'كروت الفكة', description: `${who} • ${key.replace('|', ' فئة ')} × ${qty}`, amount: total, direction: 'in', tabId: 'machines' });
-            } else {
-              recordFinancialEvent({ type: 'بيع كروت', source: 'كروت الفكة', description: `${key.replace('|', ' فئة ')} × ${qty} • فاتورة ${inv ? inv.number : ''}`, amount: total, direction: 'in', tabId: 'machines' });
-            }
-            persistState(appState, false);
-            renderAppShell();
-            celebrate('تم بيع الكروت');
-            draw();
-          };
-        };
-        draw();
       }
 
       function manageTool(kind) {
@@ -4278,16 +4278,6 @@
           r.textContent = '📄 إيصال استلام / رسالة "جهازك جاهز"';
           r.onclick = repairTool;
           main.prepend(r);
-        }
-        if (activeSectionId === 'machines' && !document.getElementById('cards-btn')) {
-          const c = document.createElement('button');
-          c.type = 'button';
-          c.id = 'cards-btn';
-          c.className = 'btn-3d';
-          c.style.cssText = 'width:100%;margin-bottom:10px';
-          c.textContent = '🎴 كروت الفكة (شراء وبيع ومخزون)';
-          c.onclick = cardsTool;
-          main.prepend(c);
         }
         if (activeSectionId === 'wallets') {
           const t = document.createElement('button');
@@ -4418,10 +4408,223 @@
         });
       }
 
+      // ===== اليوم والخزينة والدرج =====
+      const CUTOFF_HOUR = 6;
+      const bizOf = t => {
+        const d = t ? new Date(String(t).length > 10 ? String(t).replace(' ', 'T') : String(t) + 'T12:00:00') : new Date();
+        const x = new Date(d.getTime() - (String(t || '').length > 10 || !t ? CUTOFF_HOUR * 36e5 : 0));
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+      };
+      const VIEW_TABS = ['dashboard', 'reports', 'invoices', 'daily-movement', 'settings'];
+      const vaultBal = () => Math.max(0, num(appState.vault));
+      const cashTotal = () => computeFinancialSummary().cashNet;
+      const drawerBal = () => cashTotal() - vaultBal();
+
+      function ensureDay() {
+        if (!appState.day) appState.day = { date: bizOf(), status: 'open', openedAt: nowStamp(), history: [] };
+        return appState.day;
+      }
+
+      function dayStatus() {
+        const d = ensureDay(), today = bizOf();
+        if (d.status === 'open') return d.date < today ? 'stale' : 'ok';
+        return d.date < today ? 'closed-ready' : 'closed-wait';
+      }
+
+      function dayGate() {
+        if (dayStatus() === 'ok') return true;
+        showToast('اليوم مقفول أو محتاج قفل، راجع شاشة اليوم', 'warning');
+        return false;
+      }
+
+      function daySummary(date) {
+        const inv = appState.invoices.filter(v => bizOf(v.date) === date && v.sourceTab !== 'customers');
+        const total = (list, f) => list.reduce((t, x) => t + (num(f(x))), 0);
+        return { invoices: inv.length, sales: total(inv, v => v.total), credit: total(inv, v => v.remaining), expenses: total(appState.expenses.filter(e => bizOf(e.date) === date), e => e.amount) };
+      }
+
+      function openDayNow(float) {
+        const d = ensureDay();
+        const f = Math.min(num(float), vaultBal());
+        appState.vault = vaultBal() - f;
+        Object.assign(d, { date: bizOf(), status: 'open', openedAt: nowStamp(), closedAt: '' });
+        addDailyLog({ type: 'فتح يوم', source: 'الدرج', description: `بدأ يوم ${d.date}${f ? ` بفكة ${formatEGP(f)} من الخزينة` : ''}`, amount: f, direction: 'in' });
+        persistState(appState, false);
+        renderAppShell();
+        celebrate('تم فتح اليوم');
+      }
+
+      function closeDayFlow(opts = {}) {
+        const d = ensureDay();
+        if (d.status !== 'open') { showToast('اليوم مقفول بالفعل', 'warning'); return; }
+        const sum = daySummary(d.date), expected = drawerBal();
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>قفل يوم ${d.date}</h3>
+          <div class="home-row"><span>عدد الفواتير</span><b>${sum.invoices}</b></div><div class="home-row"><span>المبيعات</span><b>${formatEGP(sum.sales)}</b></div>
+          <div class="home-row"><span>آجل لم يُحصّل</span><b>${formatEGP(sum.credit)}</b></div><div class="home-row"><span>المصروفات</span><b>${formatEGP(sum.expenses)}</b></div>
+          <div class="home-row"><span>المتوقع في الدرج</span><b style="color:var(--accent-primary)">${formatEGP(expected)}</b></div>
+          <label class="text-xs font-bold">عدّيت كام في الدرج؟<input id="d-count" type="number" inputmode="decimal" class="erp-input" placeholder="المبلغ الفعلي"></label>
+          <label class="text-xs font-bold">فكة تفضل في الدرج لبكرة<input id="d-float" type="number" inputmode="decimal" class="erp-input" value="0"></label>
+          <p id="d-note" class="text-xs"></p>
+          <button type="button" class="lg-main" data-ok>قفل اليوم وترحيل للخزينة</button>
+          ${opts.exit ? '<button type="button" class="btn-3d" data-skip>خروج بدون قفل</button>' : ''}<button type="button" class="btn-3d" data-x>رجوع</button></div>`;
+        const g = id => m.querySelector(id);
+        const note = () => {
+          const c = num(g('#d-count').value), diff = c - expected, mv = Math.max(0, c - num(g('#d-float').value));
+          g('#d-note').textContent = g('#d-count').value === '' ? '' : `${diff === 0 ? 'الدرج مظبوط' : diff > 0 ? 'زيادة ' + formatEGP(diff) : 'عجز ' + formatEGP(-diff)} • هيترحل للخزينة ${formatEGP(mv)}`;
+        };
+        g('#d-count').oninput = note;
+        g('#d-float').oninput = note;
+        g('[data-x]').onclick = () => m.classList.add('hidden');
+        if (opts.exit) g('[data-skip]').onclick = () => { m.classList.add('hidden'); opts.exit(); };
+        g('[data-ok]').onclick = () => {
+          if (g('#d-count').value === '' || num(g('#d-count').value) < 0) { showToast('اكتب المبلغ اللي عديته', 'error'); return; }
+          const counted = num(g('#d-count').value), diff = counted - expected, move = Math.max(0, counted - Math.max(0, num(g('#d-float').value)));
+          if (diff > 0) appState.cashbox.cashIn = num(appState.cashbox.cashIn) + diff;
+          if (diff < 0) appState.cashbox.cashOut = num(appState.cashbox.cashOut) - diff;
+          if (diff) addDailyLog({ type: diff > 0 ? 'زيادة جرد الدرج' : 'عجز جرد الدرج', source: 'الدرج', description: `قفل ${d.date}: المتوقع ${formatEGP(expected)} والمعدود ${formatEGP(counted)}`, amount: Math.abs(diff), direction: diff > 0 ? 'in' : 'out' });
+          appState.vault = vaultBal() + move;
+          addDailyLog({ type: 'ترحيل للخزينة', source: 'الدرج', description: `ترحيل قفل ${d.date}`, amount: move, direction: 'in' });
+          d.history.unshift({ date: d.date, expected, counted, diff, move, closedAt: nowStamp(), ...sum });
+          d.history.length = Math.min(d.history.length, 60);
+          d.status = 'closed';
+          d.closedAt = nowStamp();
+          logAudit('', `قفل يوم ${d.date}: عجز/زيادة ${diff}`);
+          if (d.date < bizOf()) { Object.assign(d, { date: bizOf(), status: 'open', openedAt: nowStamp(), closedAt: '' }); }
+          persistState(appState, false);
+          renderAppShell();
+          const text = `${appState.meta.storeName}\nقفل يوم ${d.history[0].date}\nالمبيعات: ${formatEGP(sum.sales)} (${sum.invoices} فاتورة)\nالمصروفات: ${formatEGP(sum.expenses)}\nالدرج: المتوقع ${formatEGP(expected)} / المعدود ${formatEGP(counted)}\nتم ترحيل ${formatEGP(move)} للخزينة\nرصيد الخزينة: ${formatEGP(vaultBal())}`;
+          m.innerHTML = `<div class="sheet"><h3>تم قفل اليوم</h3><pre style="white-space:pre-wrap;font-family:inherit;line-height:1.9">${escapeHtml(text)}</pre>
+            <button type="button" class="lg-main" data-share>مشاركة الملخص</button>${opts.exit ? '<button type="button" class="btn-3d" data-quit>خروج</button>' : ''}<button type="button" class="btn-3d" data-x>تمام</button></div>`;
+          g('[data-x]').onclick = () => m.classList.add('hidden');
+          g('[data-share]').onclick = () => { if (native()) plugin('Share').share({ text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); };
+          if (opts.exit) g('[data-quit]').onclick = () => { m.classList.add('hidden'); opts.exit(); };
+        };
+      }
+
+      function lockCard() {
+        const st = dayStatus(), d = ensureDay();
+        const card = document.createElement('div');
+        card.className = 'glass-card day-lock';
+        const msg = { stale: `يوم ${d.date} لسه مفتوح ومتقفلش. لازم تقفله وتعد الدرج قبل أي عمليات جديدة.`,
+          'closed-wait': `اليوم اتقفل. اليوم الجديد بيبدأ الساعة ${CUTOFF_HOUR} صباحاً، ومفيش عمليات قبل كده.`,
+          'closed-ready': 'اليوم السابق مقفول. افتح يوم جديد عشان تبدأ العمليات.' }[st];
+        card.innerHTML = `<h3>${st === 'stale' ? 'محتاج قفل اليوم القديم' : 'اليوم مقفول'}</h3><p>${msg}</p>`;
+        const add = (t, fn, cls = 'lg-main') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; card.appendChild(b); };
+        if (st === 'stale') add('قفل اليوم القديم', () => closeDayFlow());
+        if (st === 'closed-ready') add('فتح يوم جديد', () => { const f = prompt('فكة تاخدها من الخزينة للدرج (اتركها 0 لو مفيش)', '0'); if (f !== null) openDayNow(f); });
+        if (st === 'closed-wait' && !isCashier()) add('إعادة فتح اليوم (للتصحيح)', () => { if (prompt('PIN المدير') === appState.settings.security.users[0].pin) { ensureDay().status = 'open'; persistState(appState, false); renderAppShell(); } else showToast('PIN غير صحيح', 'error'); }, 'btn-3d');
+        add('عرض الرئيسية', () => { activeSectionId = 'dashboard'; renderAppShell(); }, 'btn-3d');
+        return card;
+      }
+
+      function applyDayLock() {
+        const main = document.querySelector('main');
+        if (!main) return;
+        if (dayStatus() !== 'ok' && !VIEW_TABS.includes(activeSectionId)) main.replaceChildren(lockCard());
+      }
+
+      const cashOpsList = () => (appState.cashOps || (appState.cashOps = []));
+      function cashTool() {
+        if (!dayGate()) return;
+        const m = custModalEl();
+        const draw = () => {
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>الخزينة والدرج</h3>
+            <div class="home-row"><span>الدرج</span><b>${formatEGP(drawerBal())}</b></div><div class="home-row"><span>الخزينة</span><b>${formatEGP(vaultBal())}</b></div><div class="home-row"><span>الإجمالي</span><b>${formatEGP(cashTotal())}</b></div>
+            <div class="goods-bar">${[['drawer>vault', 'ترحيل الدرج ← الخزينة'], ['vault>drawer', 'سحب من الخزينة للدرج'], ['in-vault', 'إيداع في الخزينة'], ['out-vault', 'سحب من الخزينة'], ['in-drawer', 'إيداع في الدرج'], ['out-drawer', 'سحب من الدرج']].map(([k, t]) => `<button type="button" class="glass-card" data-op="${k}">${t}</button>`).join('')}</div>
+            ${cashOpsList().slice(0, 8).map(o => `<div class="home-row"><span>${escapeHtml(o.time.slice(5))} • ${escapeHtml(o.label)}<small style="display:block">${escapeHtml(o.note || '')}</small></span><b>${formatEGP(o.amount)}</b></div>`).join('')}
+            <button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          m.querySelectorAll('[data-op]').forEach(b => b.onclick = () => run(b.dataset.op, b.textContent));
+        };
+        const run = (op, label) => {
+          const amount = num(prompt(`${label}: المبلغ`));
+          if (!(amount > 0)) return;
+          const note = prompt('ملاحظة (اختياري)') || '';
+          const cb = appState.cashbox;
+          const fail = t => showToast(t, 'error');
+          if (op === 'drawer>vault') { if (amount > drawerBal()) return fail('الدرج مفيهوش المبلغ ده'); appState.vault = vaultBal() + amount; }
+          else if (op === 'vault>drawer') { if (amount > vaultBal()) return fail('الخزينة مفيهاش المبلغ ده'); appState.vault = vaultBal() - amount; }
+          else if (op === 'in-vault') { cb.cashIn = num(cb.cashIn) + amount; appState.vault = vaultBal() + amount; }
+          else if (op === 'out-vault') { if (amount > vaultBal()) return fail('الخزينة مفيهاش المبلغ ده'); cb.cashOut = num(cb.cashOut) + amount; appState.vault = vaultBal() - amount; }
+          else if (op === 'in-drawer') cb.cashIn = num(cb.cashIn) + amount;
+          else { if (amount > drawerBal()) return fail('الدرج مفيهوش المبلغ ده'); cb.cashOut = num(cb.cashOut) + amount; }
+          cashOpsList().unshift({ time: nowStamp(), op, label, amount, note });
+          cashOpsList().length = Math.min(cashOpsList().length, 100);
+          addDailyLog({ type: label, source: 'الخزينة والدرج', description: note || label, amount, direction: op.startsWith('in') ? 'in' : op.startsWith('out') ? 'out' : 'in' });
+          logAudit('', `${label}: ${amount}`);
+          persistState(appState, false);
+          renderAppShell();
+          draw();
+        };
+        draw();
+      }
+
+      function enhancePos() {
+        const form = document.getElementById('pos-execute-form');
+        if (!form || form.dataset.enh) return;
+        form.dataset.enh = '1';
+        const search = document.getElementById('pos-universal-search'), kind = document.getElementById('pos-kind-filter'), pay = document.getElementById('pos-payment-method');
+        const head = document.createElement('div');
+        head.className = 'pos-sheet-head';
+        head.innerHTML = '<b>إتمام البيع</b><button type="button" aria-label="إغلاق">✕</button>';
+        head.querySelector('button').onclick = () => form.classList.remove('open');
+        form.prepend(head);
+        const chips = (select, labels, onPick) => {
+          const row = document.createElement('div');
+          row.className = 'chips pos-chips';
+          [...select.options].forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = labels[o.value] || o.textContent;
+            b.dataset.v = o.value;
+            b.onclick = () => { select.value = o.value; select.dispatchEvent(new Event('change', { bubbles: true })); sync(); if (onPick) onPick(); };
+            row.appendChild(b);
+          });
+          const sync = () => row.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === select.value));
+          select.style.display = 'none';
+          select.after(row);
+          sync();
+          return row;
+        };
+        if (kind) chips(kind, { all: 'الكل', inventory: 'أصناف', machine: 'شحن', wallet: 'محافظ', service: 'خدمات' });
+        if (pay) chips(pay, {});
+        const qty = document.getElementById('pos-qty-or-fee-input');
+        if (qty && !qty.parentNode.querySelector('.stepper')) {
+          const st = document.createElement('div');
+          st.className = 'stepper';
+          [['−', -1], ['+', 1]].forEach(([t, d]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = t;
+            b.onclick = () => { qty.value = Math.max(0, num(qty.value) + d); qty.dispatchEvent(new Event('input', { bubbles: true })); };
+            st.appendChild(b);
+          });
+          qty.after(st);
+        }
+        const who = document.getElementById('pos-customer-or-ref');
+        if (who) {
+          const dl = document.createElement('datalist');
+          dl.id = 'pos-custs';
+          dl.innerHTML = appState.customers.map(c => `<option value="${escapeHtml(c.name)}">`).join('');
+          who.setAttribute('list', 'pos-custs');
+          who.after(dl);
+        }
+        const results = document.getElementById('pos-results-list');
+        results.addEventListener('click', e => { if (e.target.closest('button, [data-uid]')) setTimeout(() => form.classList.add('open'), 0); });
+        form.addEventListener('submit', () => {
+          const before = appState.invoices.length;
+          setTimeout(() => { if (appState.invoices.length > before) form.classList.remove('open'); }, 80);
+        });
+        if (search) search.addEventListener('input', () => form.classList.remove('open'));
+      }
+
       function goodsBar(mount) {
         const bar = document.createElement('div');
         bar.className = 'goods-bar';
-        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool], ['ضمان', warrantyTool]].forEach(([t, fn]) => {
+        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool], ['ضمان', warrantyTool], ['كروت الفكة', cardsTool]].forEach(([t, fn]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'glass-card';
@@ -5642,7 +5845,7 @@
         const get = (k, d) => safeStorageGet(k) || d;
         let st = document.getElementById('look-style');
         if (!st) { st = document.createElement('style'); st.id = 'look-style'; document.head.appendChild(st); }
-        let css = '';
+        let css = get('bs_perf', 'on') === 'on' ? '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation:none!important;transition:none!important;box-shadow:none!important;text-shadow:none!important}body{background-attachment:scroll!important}' : '';
         if (get('bs_glass', 'on') === 'on') {
           const c1 = get('bs_c1', '#4f46e5'), c2 = get('bs_c2', '#0891b2'), a = get('bs_alpha', '10'), blur = get('bs_blur2', '18');
           const light = get('bs_glass_light', 'off') === 'on';
@@ -5759,7 +5962,7 @@
         extra.querySelector('#va-test-speak').addEventListener('click', () => speakArabic('أهلا بيك في براند ستور، الصوت شغال', true));
         extra.querySelector('#va-test-mic').addEventListener('click', startVoiceRecognition);
         extra.querySelector('#va-clear').addEventListener('click', () => { try { localStorage.removeItem('bs_voice_history'); } catch (err) { /* ignore */ } showToast('تم مسح السجل', 'success'); });
-        const toggles = [['bs_quick', 'أزرار الوصول السريع في الرئيسية', 'on'], ['bs_alerts', 'تنبيهات النواقص في الرئيسية', 'on'], ['bs_recent', 'آخر الفواتير في الرئيسية', 'on'],
+        const toggles = [['bs_perf', 'وضع الأداء السريع (يقلل التغبيش والحركات)', 'on'], ['bs_quick', 'أزرار الوصول السريع في الرئيسية', 'on'], ['bs_alerts', 'تنبيهات النواقص في الرئيسية', 'on'], ['bs_recent', 'آخر الفواتير في الرئيسية', 'on'],
           ['bs_hide', 'إخفاء المبالغ في الرئيسية', 'off'], ['bs_compact', 'عرض مضغوط', 'off'], ['bs_bold', 'خط عريض', 'off'], ['bs_motion', 'الحركات والانتقالات', 'on']];
         extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الرئيسية والعرض العام</h3>
           ${toggles.map(([k, t, d]) => `<label class="flex items-center justify-between gap-3 text-sm font-bold">${t}<input type="checkbox" data-pref="${k}" ${(safeStorageGet(k) || d) === 'on' ? 'checked' : ''} style="width:22px;height:22px"></label>`).join('')}
@@ -6373,5 +6576,6 @@
     })();
   </script>
 <script>if (window.Capacitor) document.documentElement.classList.add('in-app');</script>
+<script>setTimeout(function () { var el = document.getElementById('splash'); if (el) el.remove(); }, 1600);</script>
 </body>
 </html>
