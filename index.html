@@ -754,6 +754,11 @@
     #pos-results-list [data-pick-pos]{padding:10px 14px;min-height:60px}
     #pos-results-list [data-pick-pos]>div:first-child>div:first-child{display:none}
     .pos-chips button{flex:1;padding:0 6px;min-height:44px}
+
+    #cart-bar{position:fixed;left:84px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:41;min-height:56px;border-radius:18px;border:0;padding:0 16px;display:none;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(135deg,var(--accent-primary),var(--accent-secondary));color:var(--accent-contrast);font-weight:800}
+    .cart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-subtle)}
+    .cart-row .link{display:block;background:none;border:0;color:var(--accent-primary);font-weight:800;padding:0}
+    .stepper2{display:flex;align-items:center;gap:6px}.stepper2 button{width:40px;height:40px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--surface-elevated);font-weight:900}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
@@ -2544,7 +2549,7 @@
         document.body.classList.toggle('cashier', isCashier());
         document.body.classList.add('ready');
         document.body.dataset.tab = activeSectionId;
-        setTimeout(() => { applyDayLock(); runAutoFees(); decorate(); enhancePos(); }, 50);
+        setTimeout(() => { applyDayLock(); runAutoFees(); decorate(); decorate2(); enhancePos(); drawCartBar(); }, 50);
         try { snapshots(); } catch (err) { /* ignore */ }
         if (isCashier() && !CASHIER_TABS.includes(activeSectionId)) activeSectionId = 'pos';
         if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
@@ -2576,26 +2581,10 @@
       // الإيصال كصورة: يدعم العربي مع تطبيقات الطابعات الحرارية
       function shareReceipt(inv) {
         const lines = [appState.meta.storeName, appState.meta.phone, `فاتورة ${inv.number}`, inv.date, inv.customerName, '------------------------------',
-          ...(inv.items || []).map(it => `${it.name} × ${it.qty || 1} = ${formatEGP((Number(it.unitPrice) || 0) * (Number(it.qty) || 1))}`),
-          '------------------------------', `الإجمالي: ${formatEGP(inv.total)}`, `المدفوع: ${formatEGP(inv.paid)}`, `المتبقي: ${formatEGP(inv.remaining)}`];
-        const c = document.createElement('canvas');
-        c.width = 384;
-        c.height = lines.length * 36 + 40;
-        const g = c.getContext('2d');
-        g.fillStyle = '#fff';
-        g.fillRect(0, 0, c.width, c.height);
-        g.fillStyle = '#000';
-        g.direction = 'rtl';
-        g.textAlign = 'center';
-        g.font = 'bold 20px sans-serif';
-        lines.forEach((t, i) => g.fillText(String(t || ''), 192, 40 + i * 36, 370));
-        const url = c.toDataURL('image/png');
-        const name = `receipt-${String(inv.number).replace(/[^\w-]/g, '')}.png`;
-        if (native()) return shareFile(name, url.split(',')[1]);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        a.click();
+          ...(inv.items || []).map(it => `${it.name} = ${formatEGP((Number(it.unitPrice) || 0) * (Number(it.qty) || 1))}`),
+          '------------------------------', ...(Number(inv.discount) ? [`الخصم: ${formatEGP(inv.discount)}`] : []), `الإجمالي: ${formatEGP(inv.total)}`, `المدفوع: ${formatEGP(inv.paid)}`, `المتبقي: ${formatEGP(inv.remaining)}`, 'شكراً لتعاملكم معنا'];
+        const first = String(appState.meta.phone || '').replace(/[^\d]/g, ' ').trim().split(/\s+/).find(x => x.length >= 10) || '';
+        shareLines(lines, `receipt-${String(inv.number).replace(/[^\w-]/g, '')}.png`, first ? `https://wa.me/${first.replace(/^0/, '20')}` : '');
       }
 
       function clearDemoData() {
@@ -4363,24 +4352,111 @@
         draw();
       }
 
-      function shareLines(lines, name) {
-        const c = document.createElement('canvas');
-        c.width = 384;
-        c.height = lines.length * 36 + 40;
-        const g = c.getContext('2d');
-        g.fillStyle = '#fff';
-        g.fillRect(0, 0, c.width, c.height);
-        g.fillStyle = '#000';
-        g.direction = 'rtl';
-        g.textAlign = 'center';
-        g.font = 'bold 20px sans-serif';
-        lines.forEach((t, i) => g.fillText(String(t || ''), 192, 40 + i * 36, 370));
-        const url = c.toDataURL('image/png');
-        if (native()) return shareFile(name, url.split(',')[1]);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        a.click();
+      function qrMatrix(text) {
+        const bytes = [...new TextEncoder().encode(text)];
+        const CAP = { 1: 19, 2: 34, 3: 55, 4: 80, 5: 108 }, ECC = { 1: 7, 2: 10, 3: 15, 4: 20, 5: 26 };
+        let v = 1;
+        while (v <= 5 && bytes.length > CAP[v] - 2) v++;
+        if (v > 5) return null;
+        const bits = [];
+        const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        put(4, 4); put(bytes.length, 8); bytes.forEach(b => put(b, 8));
+        const total = CAP[v] * 8;
+        put(0, Math.min(4, total - bits.length));
+        while (bits.length % 8) bits.push(0);
+        for (let pad = 0; bits.length < total; pad ^= 1) put(pad ? 0x11 : 0xEC, 8);
+        const data = [];
+        for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+        // Reed-Solomon
+        const exp = new Array(512), log = new Array(256);
+        for (let i = 0, x = 1; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+        for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+        const mul = (a, b) => (a && b ? exp[log[a] + log[b]] : 0);
+        let gen = [1];
+        for (let i = 0; i < ECC[v]; i++) { const next = new Array(gen.length + 1).fill(0); gen.forEach((c, j) => { next[j] ^= c; next[j + 1] ^= mul(c, exp[i]); }); gen = next; }
+        const rem = new Array(ECC[v]).fill(0);
+        data.forEach(d => { const f = d ^ rem.shift(); rem.push(0); if (f) gen.slice(1).forEach((g, j) => { rem[j] ^= mul(g, f); }); });
+        const all = data.concat(rem);
+        const n = 17 + 4 * v;
+        const M = Array.from({ length: n }, () => new Array(n).fill(null));
+        const setF = (r, c, val) => { if (r >= 0 && c >= 0 && r < n && c < n) M[r][c] = val; };
+        const finder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) { const d = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)); setF(r0 + r, c0 + c, d); } };
+        finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+        for (let i = 8; i < n - 8; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }
+        if (v >= 2) { const p = 4 * v + 10; for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) setF(p + r, p + c, Math.max(Math.abs(r), Math.abs(c)) !== 1); }
+        setF(4 * v + 9, 8, true);
+        const reserved = M.map(row => row.map(x => x !== null));
+        for (let i = 0; i < 9; i++) { reserved[8][i] = true; reserved[i][8] = true; }
+        for (let i = 0; i < 8; i++) { reserved[8][n - 1 - i] = true; reserved[n - 1 - i][8] = true; }
+        const dbits = [];
+        all.forEach(b => { for (let i = 7; i >= 0; i--) dbits.push((b >> i) & 1); });
+        const place = mask => {
+          const G = M.map(r => r.slice());
+          let k = 0, up = true;
+          for (let col = n - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            for (let i = 0; i < n; i++) {
+              const r = up ? n - 1 - i : i;
+              for (let c = col; c > col - 2; c--) {
+                if (reserved[r][c]) continue;
+                let bit = k < dbits.length ? dbits[k] : 0; k++;
+                const m = [(r + c) % 2 === 0, r % 2 === 0, c % 3 === 0, (r + c) % 3 === 0, (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r * c) % 2 + (r * c) % 3 === 0, ((r * c) % 2 + (r * c) % 3) % 2 === 0, ((r + c) % 2 + (r * c) % 3) % 2 === 0][mask];
+                G[r][c] = !!(bit ^ (m ? 1 : 0));
+              }
+            }
+            up = !up;
+          }
+          let f = (1 << 3) | mask, q = f << 10;
+          for (let i = 14; i >= 10; i--) if ((q >> i) & 1) q ^= 0x537 << (i - 10);
+          f = ((f << 10) | q) ^ 0x5412;
+          const fb = i => ((f >> i) & 1) === 1;
+          for (let i = 0; i < 6; i++) G[i][8] = fb(i);
+          G[7][8] = fb(6); G[8][8] = fb(7); G[8][7] = fb(8);
+          for (let i = 9; i < 15; i++) G[8][14 - i] = fb(i);
+          for (let i = 0; i < 8; i++) G[8][n - 1 - i] = fb(i);
+          for (let i = 8; i < 15; i++) G[n - 15 + i][8] = fb(i);
+          G[n - 8][8] = true;
+          return G;
+        };
+        const penalty = G => { let p = 0; for (let r = 0; r < n; r++) { let run = 1; for (let c = 1; c < n; c++) { if (G[r][c] === G[r][c - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } } for (let c = 0; c < n; c++) { let run = 1; for (let r = 1; r < n; r++) { if (G[r][c] === G[r - 1][c]) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } } return p; };
+        let best = null, bp = 1e9;
+        for (let mk = 0; mk < 8; mk++) { const G = place(mk), p = penalty(G); if (p < bp) { bp = p; best = G; } }
+        return best;
+      }
+
+      function shareLines(lines, name, qrText) {
+        const logo = document.querySelector('#splash img, .lg-logo img');
+        const draw = img => {
+          const c = document.createElement('canvas');
+          c.width = 384;
+          const qm = qrText ? qrMatrix(qrText) : null;
+          c.height = lines.length * 36 + 40 + (img ? 90 : 0) + (qm ? 200 : 0);
+          const g = c.getContext('2d');
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, c.width, c.height);
+          if (img) g.drawImage(img, 152, 8, 80, 80);
+          g.fillStyle = '#000';
+          g.direction = 'rtl';
+          g.textAlign = 'center';
+          g.font = 'bold 20px sans-serif';
+          lines.forEach((t, i) => g.fillText(String(t || ''), 192, 40 + (img ? 90 : 0) + i * 36, 370));
+          if (qm) {
+            const cell = Math.floor(150 / (qm.length + 8)), size = cell * (qm.length + 8), ox = (c.width - size) / 2, oy = 40 + (img ? 90 : 0) + lines.length * 36;
+            g.fillStyle = '#fff';
+            g.fillRect(ox, oy, size, size);
+            g.fillStyle = '#000';
+            qm.forEach((row, r) => row.forEach((on, cc) => { if (on) g.fillRect(ox + (cc + 4) * cell, oy + (r + 4) * cell, cell, cell); }));
+            g.font = '16px sans-serif';
+            g.fillText('تواصل معنا على واتساب', 192, oy + size + 22);
+          }
+          const url = c.toDataURL('image/png');
+          if (native()) return shareFile(name, url.split(',')[1]);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = name;
+          a.click();
+        };
+        if (logo && logo.src) { const im = new Image(); im.onload = () => draw(im); im.onerror = () => draw(null); im.src = logo.src; } else draw(null);
       }
 
       function repairTool() {
@@ -4620,6 +4696,18 @@
           who.after(dl);
         }
         const results = document.getElementById('pos-results-list');
+        results.addEventListener('click', e => {
+          const b = e.target.closest('[data-pick-pos]');
+          const uid = b && b.getAttribute('data-pick-pos');
+          if (uid && (uid.startsWith('inv-') || uid.startsWith('srv-'))) { e.stopPropagation(); addToCart(uid); showToast('اتضاف للسلة', 'success'); }
+        }, true);
+        if (bundlesList().length && !document.getElementById('pos-bundles')) {
+          const row = document.createElement('div');
+          row.id = 'pos-bundles';
+          row.className = 'chips pos-chips';
+          bundlesList().forEach(bd => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `🎁 ${bd.name} ${formatEGP(bd.price)}`; b.onclick = () => { addToCart('bun-' + bd.id); showToast('اتضاف العرض للسلة', 'success'); }; row.appendChild(b); });
+          results.before(row);
+        }
         results.addEventListener('click', e => { if (e.target.closest('button, [data-uid]')) setTimeout(() => form.classList.add('open'), 0); });
         form.addEventListener('submit', () => {
           const before = appState.invoices.length;
@@ -4628,10 +4716,267 @@
         if (search) search.addEventListener('input', () => form.classList.remove('open'));
       }
 
+      // ===== السلة =====
+      let cart = [];
+      let wholesaleMode = false;
+      const bundlesList = () => (appState.bundles || (appState.bundles = []));
+      const itemPrice = it => wholesaleMode && it.wholesale > 0 ? it.wholesale : it.price;
+      const cartTotal = () => cart.reduce((t, it) => t + itemPrice(it) * it.qty, 0);
+
+      function addToCart(uid) {
+        let it = null;
+        if (uid.startsWith('inv-')) {
+          const p = appState.inventory.find(x => x.id === uid.slice(4));
+          if (p) it = { key: uid, kind: 'inv', ref: p.id, name: p.name, price: num(p.price), wholesale: num(p.wholesale), cost: num(p.cost) };
+        } else if (uid.startsWith('srv-')) {
+          const sv = appState.servicesCatalog.find(x => 'srv-' + x.id === uid);
+          if (sv) it = { key: uid, kind: 'srv', ref: sv.id, name: sv.name, price: num(sv.price), wholesale: 0, cost: num(sv.cost) };
+        } else if (uid.startsWith('bun-')) {
+          const bd = bundlesList().find(x => 'bun-' + x.id === uid);
+          if (bd) it = { key: uid, kind: 'bun', ref: bd.id, name: bd.name, price: num(bd.price), wholesale: 0, cost: bd.items.reduce((t, c) => t + num((appState.inventory.find(p => p.id === c.id) || {}).cost) * c.qty, 0) };
+        }
+        if (!it) return;
+        const ex = cart.find(x => x.key === it.key);
+        if (ex) ex.qty += 1; else cart.push({ ...it, qty: 1 });
+        drawCartBar();
+      }
+
+      function drawCartBar() {
+        let bar = document.getElementById('cart-bar');
+        if (!bar) { bar = document.createElement('button'); bar.type = 'button'; bar.id = 'cart-bar'; bar.onclick = cartModal; document.body.appendChild(bar); }
+        const show = cart.length && activeSectionId === 'pos';
+        bar.style.display = show ? 'flex' : 'none';
+        if (show) bar.innerHTML = `<span>🛒 ${cart.reduce((t, x) => t + x.qty, 0)} قطعة</span><b>${formatEGP(cartTotal())}</b><span>عرض السلة ›</span>`;
+      }
+
+      function cartModal() {
+        const m = custModalEl();
+        const draw = () => {
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>السلة</h3>
+            ${cart.map((it, i) => `<div class="cart-row"><div><b>${escapeHtml(it.name)}</b><button type="button" class="link" data-p="${i}">${formatEGP(itemPrice(it))} ✎</button></div>
+              <div class="stepper2"><button type="button" data-m="${i}">−</button><b>${it.qty}</b><button type="button" data-a="${i}">+</button><button type="button" data-d="${i}" style="color:#f87171">✕</button></div></div>`).join('') || '<p>السلة فاضية</p>'}
+            ${appState.inventory.some(p => num(p.wholesale) > 0 && num(p.wholesale) !== num(p.price)) ? `<label class="flex justify-between text-sm font-bold">بيع بسعر الجملة<input type="checkbox" id="c-whole" ${wholesaleMode ? 'checked' : ''}></label>` : ''}
+            <input id="c-disc" type="number" inputmode="decimal" class="erp-input" placeholder="خصم على الفاتورة (اختياري)">
+            <input id="c-who" class="erp-input" list="pos-custs" placeholder="اسم العميل (مطلوب لو في باقي)">
+            <input id="c-paid" type="number" inputmode="decimal" class="erp-input" placeholder="المدفوع (سيبه فاضي = كامل)">
+            <div class="home-row"><span>الإجمالي بعد الخصم</span><b id="c-total" style="font-size:1.5rem;color:var(--accent-primary)"></b></div>
+            <button type="button" class="lg-main" data-ok>إتمام وإصدار الفاتورة</button><button type="button" class="btn-3d" data-clear>تفريغ السلة</button><button type="button" class="btn-3d" data-x>رجوع للأصناف</button></div>`;
+          const g = id => m.querySelector(id);
+          const total = () => Math.max(0, cartTotal() - num(g('#c-disc').value));
+          const upd = () => { g('#c-total').textContent = formatEGP(total()); };
+          upd();
+          g('#c-disc').oninput = upd;
+          if (g('#c-whole')) g('#c-whole').onchange = e => { wholesaleMode = e.target.checked; draw(); };
+          m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const it = cart[b.dataset.m]; it.qty -= 1; if (it.qty <= 0) cart.splice(b.dataset.m, 1); drawCartBar(); draw(); });
+          m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { cart[b.dataset.a].qty += 1; drawCartBar(); draw(); });
+          m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { cart.splice(b.dataset.d, 1); drawCartBar(); draw(); });
+          m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const v = Number(prompt('السعر الجديد للوحدة', itemPrice(cart[b.dataset.p]))); if (v >= 0) { cart[b.dataset.p].price = v; cart[b.dataset.p].wholesale = 0; drawCartBar(); draw(); } });
+          g('[data-clear]').onclick = () => { cart = []; drawCartBar(); m.classList.add('hidden'); };
+          g('[data-x]').onclick = () => m.classList.add('hidden');
+          g('[data-ok]').onclick = () => {
+            if (!cart.length || !dayGate()) return;
+            const disc = Math.max(0, num(g('#c-disc').value)), tot = total();
+            const paid = g('#c-paid').value === '' ? tot : Math.min(tot, Math.max(0, num(g('#c-paid').value)));
+            const remaining = Number((tot - paid).toFixed(2)), who = g('#c-who').value.trim();
+            if (remaining > 0 && !who) { showToast('لازم اسم العميل لما فيه باقي', 'error'); return; }
+            for (const it of cart) {
+              if (it.kind === 'inv' && it.qty > num((appState.inventory.find(p => p.id === it.ref) || {}).stock)) { showToast(`الكمية المتاحة من ${it.name} أقل من المطلوب`, 'error'); return; }
+              if (it.kind === 'bun' && (bundlesList().find(b => b.id === it.ref) || { items: [] }).items.some(c => num((appState.inventory.find(p => p.id === c.id) || {}).stock) < c.qty * it.qty)) { showToast(`مكونات ${it.name} غير كافية`, 'error'); return; }
+            }
+            const sub = cartTotal(), cost = cart.reduce((t, it) => t + it.cost * it.qty, 0);
+            const inv = createInvoiceRecord({ customerName: who || 'عميل نقدي', paymentMethod: remaining > 0 ? 'آجل' : 'نقدي', subtotal: sub, discount: disc, total: tot, paid, remaining, costTotal: cost, sourceTab: 'pos',
+              items: cart.map(it => ({ name: `${it.name} × ${it.qty}`, qty: it.qty, unitPrice: itemPrice(it), cost: it.cost })) });
+            cart.forEach(it => {
+              if (it.kind === 'inv') { const p = appState.inventory.find(x => x.id === it.ref); p.stock = num(p.stock) - it.qty; p.soldCount = num(p.soldCount) + it.qty; }
+              else if (it.kind === 'srv') { const sv = appState.servicesCatalog.find(x => x.id === it.ref); sv.opsCount = num(sv.opsCount) + it.qty; sv.revenue = num(sv.revenue) + itemPrice(it) * it.qty; }
+              else (bundlesList().find(b => b.id === it.ref) || { items: [] }).items.forEach(c => { const p = appState.inventory.find(x => x.id === c.id); if (p) { p.stock = num(p.stock) - c.qty * it.qty; p.soldCount = num(p.soldCount) + c.qty * it.qty; } });
+            });
+            if (paid > 0) recordFinancialEvent({ type: 'مبيعات الكاشير', source: 'الكاشير', description: `فاتورة ${inv ? inv.number : ''} (${cart.length} صنف)`, amount: paid, direction: 'in', tabId: 'pos' });
+            if (remaining > 0) {
+              settleCustomerCredit({ customerName: who, deltaCredit: remaining });
+              addDailyLog({ type: 'بيع آجل', source: 'الكاشير', description: `${who} • فاتورة ${inv ? inv.number : ''}`, amount: remaining, direction: 'in', tabId: 'pos' });
+            }
+            cart = [];
+            persistState(appState, false);
+            m.classList.add('hidden');
+            renderAppShell();
+            celebrate('تمت العملية');
+            if (inv && confirm('مشاركة الإيصال؟')) shareReceipt(inv);
+          };
+        };
+        draw();
+      }
+
+      function bundleTool() {
+        const m = custModalEl();
+        const draw = () => {
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>العروض والباقات</h3><button type="button" class="lg-main" data-new>+ عرض جديد</button>
+            ${bundlesList().map((b, i) => `<div class="home-row"><span>${escapeHtml(b.name)}<small style="display:block">${b.items.map(c => `${escapeHtml((appState.inventory.find(p => p.id === c.id) || { name: '؟' }).name)} × ${c.qty}`).join(' + ')}</small></span><span><b>${formatEGP(b.price)}</b> <button type="button" class="btn-3d" data-d="${i}" style="color:#f87171">حذف</button></span></div>`).join('') || '<p>لا توجد عروض</p>'}
+            <button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          m.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { if (confirm('حذف العرض؟')) { bundlesList().splice(b.dataset.d, 1); persistState(appState, false); draw(); } });
+          m.querySelector('[data-new]').onclick = () => {
+            m.innerHTML = `<div class="sheet"><h3>عرض جديد</h3><input id="b-name" class="erp-input" placeholder="اسم العرض (موبايل + جراب + اسكرينة)"><input id="b-price" type="number" class="erp-input" placeholder="سعر العرض">
+              ${[0, 1, 2, 3].map(i => `<div class="grid grid-cols-3 gap-2"><select class="erp-input" style="grid-column:span 2" data-sel="${i}"><option value="">— مكوّن ${i + 1} —</option>${productOptions().replace(/value="(\d+)"/g, (x, n) => `value="${appState.inventory[n].id}"`)}</select><input type="number" class="erp-input" data-q="${i}" value="1" min="1"></div>`).join('')}
+              <button type="button" class="lg-main" data-ok>حفظ العرض</button><button type="button" class="btn-3d" data-x>رجوع</button></div>`;
+            m.querySelector('[data-x]').onclick = draw;
+            m.querySelector('[data-ok]').onclick = () => {
+              const items = [0, 1, 2, 3].map(i => ({ id: m.querySelector(`[data-sel="${i}"]`).value, qty: Math.max(1, Math.floor(num(m.querySelector(`[data-q="${i}"]`).value))) })).filter(c => c.id);
+              const name = m.querySelector('#b-name').value.trim(), price = num(m.querySelector('#b-price').value);
+              if (!name || price <= 0 || items.length < 2) { showToast('الاسم والسعر ومكونين على الأقل', 'error'); return; }
+              bundlesList().unshift({ id: 'bn-' + Date.now(), name, price, items });
+              persistState(appState, false);
+              draw();
+            };
+          };
+        };
+        draw();
+      }
+
+      // ===== ملصقات الباركود (Code 39) =====
+      const C39 = { 0: '000110100', 1: '100100001', 2: '001100001', 3: '101100000', 4: '000110001', 5: '100110000', 6: '001110000', 7: '000100101', 8: '100100100', 9: '001100100', A: '100001001', B: '001001001', C: '101001000', D: '000011001', E: '100011000', F: '001011000', G: '000001101', H: '100001100', I: '001001100', J: '000011100', K: '100000011', L: '001000011', M: '101000010', N: '000010011', O: '100010010', P: '001010010', Q: '000000111', R: '100000110', S: '001000110', T: '000010110', U: '110000001', V: '011000001', W: '111000000', X: '010010001', Y: '110010000', Z: '011010000', '-': '010000101', '.': '110000100', ' ': '011000100', '*': '010010100' };
+
+      function labelsTool() {
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>ملصقات الباركود</h3><p>اختر الأصناف (الباركود المسجل أو الكود الداخلي).</p>
+          ${appState.inventory.map((p, i) => `<label class="flex justify-between text-sm"><span>${escapeHtml(p.name)}</span><input type="checkbox" data-i="${i}"></label>`).join('')}
+          <button type="button" class="lg-main" data-ok>إنشاء الملصقات</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('[data-ok]').onclick = () => {
+          const picked = [...m.querySelectorAll('[data-i]:checked')].map(x => appState.inventory[x.dataset.i]);
+          if (!picked.length) return;
+          const c = document.createElement('canvas');
+          c.width = 576;
+          c.height = picked.length * 170 + 20;
+          const g = c.getContext('2d');
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, c.width, c.height);
+          g.fillStyle = '#000';
+          g.textAlign = 'center';
+          g.direction = 'rtl';
+          picked.forEach((p, k) => {
+            const y = 20 + k * 170, code = String(p.barcode || p.sku || p.id).toUpperCase().replace(/[^0-9A-Z\-. ]/g, '');
+            g.font = 'bold 22px sans-serif';
+            g.fillText(`${p.name} — ${formatEGP(p.price)}`, 288, y + 22, 540);
+            let x = 288 - (('*' + code + '*').length * 16) / 2 * 1.0 - 0;
+            const unit = 2, total = ('*' + code + '*').split('').reduce((t, ch) => t + (C39[ch] || C39['-']).split('').reduce((a, b) => a + (b === '1' ? 3 * unit : unit), 0) + unit, 0);
+            x = (c.width - total) / 2;
+            ('*' + code + '*').split('').forEach(ch => (C39[ch] || C39['-']).split('').forEach((bit, idx) => {
+              const w = bit === '1' ? 3 * unit : unit;
+              if (idx % 2 === 0) g.fillRect(x, y + 40, w, 70);
+              x += w;
+              if (idx === 8) x += unit;
+            }));
+            g.font = '18px monospace';
+            g.fillText(code, 288, y + 135);
+          });
+          const url = c.toDataURL('image/png');
+          if (native()) shareFile('labels.png', url.split(',')[1]);
+          else { const a = document.createElement('a'); a.href = url; a.download = 'labels.png'; a.click(); }
+          m.classList.add('hidden');
+        };
+      }
+
+      // ===== تقارير بتاريخ، متأخرين، نسخة احتياطية =====
+      function exportBackupNow() {
+        const blob = new Blob([JSON.stringify(appState)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `brand-store-backup-${nowStamp().slice(0, 10)}.json`;
+        a.click();
+        safeStorageSet('bs_lastbk', nowStamp().slice(0, 10));
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+
+      function reportTool() {
+        const m = custModalEl();
+        m.className = '';
+        const today = bizOf();
+        m.innerHTML = `<div class="sheet"><h3>تقرير بفترة</h3><label class="text-xs font-bold">من<input id="r-from" type="date" class="erp-input" value="${addMonths(today, -1)}"></label><label class="text-xs font-bold">إلى<input id="r-to" type="date" class="erp-input" value="${today}"></label>
+          <button type="button" class="lg-main" data-ok>عرض التقرير</button><div id="r-out"></div><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('[data-ok]').onclick = () => {
+          const f = m.querySelector('#r-from').value, t = m.querySelector('#r-to').value;
+          const inv = appState.invoices.filter(v => bizOf(v.date) >= f && bizOf(v.date) <= t && v.sourceTab !== 'customers');
+          const exp = appState.expenses.filter(e => bizOf(e.date) >= f && bizOf(e.date) <= t);
+          const sum = (l, fn) => l.reduce((a, x) => a + num(fn(x)), 0);
+          const sales = sum(inv, v => v.total), cost = sum(inv, v => v.costTotal), spent = sum(exp, e => e.amount), credit = sum(inv, v => v.remaining);
+          const by = {};
+          inv.forEach(v => { const k = v.sourceTab || 'pos'; by[k] = (by[k] || 0) + num(v.total); });
+          const rows = [['عدد الفواتير', inv.length], ['المبيعات', formatEGP(sales)], ['تكلفة البضاعة', formatEGP(cost)], ['المصروفات', formatEGP(spent)], ['صافي الربح', formatEGP(sales - cost - spent)], ['آجل غير محصل', formatEGP(credit)], ...Object.entries(by).map(([k, v]) => [`مبيعات ${k}`, formatEGP(v)])];
+          m.querySelector('#r-out').innerHTML = rows.map(([a, b]) => `<div class="home-row"><span>${a}</span><b>${b}</b></div>`).join('') + '<button type="button" class="btn-3d" data-csv style="width:100%;margin-top:8px">تصدير CSV</button>';
+          m.querySelector('[data-csv]').onclick = () => {
+            const csv = '\ufeffالرقم,التاريخ,العميل,الدفع,الإجمالي,المدفوع,المتبقي\n' + inv.map(v => [v.number, v.date, `"${String(v.customerName).replace(/"/g, '')}"`, v.paymentMethod, v.total, v.paid, v.remaining].join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = `report-${f}-${t}.csv`;
+            a.click();
+          };
+        };
+      }
+
+      function lateTool() {
+        const late = appState.customers.filter(isLate);
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>تذكير المتأخرين</h3>${late.map((c, i) => `<div class="home-row"><span>${escapeHtml(c.name)}<small style="display:block">${balanceText(c)}</small></span><button type="button" class="btn-3d" data-w="${i}">واتساب</button></div>`).join('') || '<p>لا يوجد متأخرين</p>'}<button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelectorAll('[data-w]').forEach(b => b.onclick = () => {
+          const c = late[b.dataset.w];
+          const phone = String(c.phone || '').replace(/\D/g, '').replace(/^0/, '20');
+          window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`مرحباً ${c.name}\nتذكير من ${appState.meta.storeName}: المتبقي عليك ${formatEGP(c.creditBalance)}. نرجو التسديد في أقرب وقت.`)}`, '_blank');
+        });
+      }
+
+      function decorate2() {
+        const main = document.querySelector('main');
+        if (!main || isCashier()) return;
+        const add = (id, text, fn) => { if (document.getElementById(id)) return; const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn-3d'; b.style.cssText = 'width:100%;margin-bottom:10px'; b.textContent = text; b.onclick = fn; main.prepend(b); };
+        if (activeSectionId === 'invoices') add('inv-return', '↩ مرتجع / إلغاء فاتورة', returnTool);
+        if (activeSectionId === 'reports') add('rep-range', '📅 تقرير بفترة + CSV', reportTool);
+        if (activeSectionId === 'customers') add('late-btn', '⏰ تذكير المتأخرين', lateTool);
+        if (activeSectionId === 'dashboard' && !document.getElementById('bk-warn')) {
+          const last = safeStorageGet('bs_lastbk');
+          if (!last || (new Date(bizOf()) - new Date(last)) / 864e5 >= 7) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'bk-warn';
+            b.className = 'glass-card low';
+            b.style.cssText = 'width:100%;text-align:start;margin-bottom:10px';
+            b.innerHTML = '<b>💾 مفيش نسخة احتياطية برا الجهاز من أسبوع. اضغط لحفظ نسخة</b>';
+            b.onclick = exportBackupNow;
+            main.prepend(b);
+          }
+        }
+      }
+
+      // ===== مستخدمين =====
+      function usersPanel(extra, mount) {
+        const users = appState.settings.security.users;
+        const box = document.createElement('div');
+        box.className = 'glass-card space-y-3';
+        box.innerHTML = `<h3>المستخدمون والصلاحيات</h3>${users.map((u, i) => `<div class="home-row"><span>${escapeHtml(u.fullName || u.username)} (${escapeHtml(u.username)})</span>${i > 1 ? `<button type="button" class="btn-3d" data-del="${i}" style="color:#f87171">حذف</button>` : '<small>أساسي</small>'}</div>`).join('')}
+          <input id="nu-name" class="erp-input" placeholder="الاسم"><input id="nu-user" class="erp-input" placeholder="اسم الدخول (إنجليزي)"><input id="nu-pass" type="password" class="erp-input" placeholder="كلمة المرور 6+"><input id="nu-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="PIN 4-6 أرقام">
+          <button type="button" id="nu-add" class="lg-main w-full">إضافة موظف (صلاحيات الكاشير)</button><button type="button" id="nu-backup" class="btn-3d w-full">💾 حفظ نسخة احتياطية الآن</button>`;
+        extra.appendChild(box);
+        box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm('حذف المستخدم؟')) { users.splice(b.dataset.del, 1); persistState(appState, false); renderAppShell(); } });
+        box.querySelector('#nu-backup').onclick = exportBackupNow;
+        box.querySelector('#nu-add').onclick = () => {
+          const v = id => document.querySelector(id).value.trim();
+          if (!v('#nu-name') || !/^[a-z0-9_]{3,}$/i.test(v('#nu-user')) || v('#nu-pass').length < 6 || !/^\d{4,6}$/.test(v('#nu-pin')) || users.some(u => u.username.toLowerCase() === v('#nu-user').toLowerCase())) { showToast('راجع البيانات (اسم الدخول مكرر أو غير صالح)', 'error'); return; }
+          users.push({ username: v('#nu-user').toLowerCase(), password: v('#nu-pass'), pin: v('#nu-pin'), fullName: v('#nu-name'), role: 'كاشير' });
+          persistState(appState, false);
+          renderAppShell();
+        };
+      }
+
       function goodsBar(mount) {
         const bar = document.createElement('div');
         bar.className = 'goods-bar';
-        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool], ['ضمان', warrantyTool], ['كروت الفكة', cardsTool]].forEach(([t, fn]) => {
+        [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool], ['ضمان', warrantyTool], ['كروت الفكة', cardsTool], ['عروض وباقات', bundleTool], ['ملصقات باركود', labelsTool]].forEach(([t, fn]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'glass-card';
@@ -5979,6 +6324,7 @@
         if (isAdmin) extra.insertAdjacentHTML('beforeend', '<div class="glass-card space-y-3"><h3>بدء التشغيل الفعلي</h3><p class="text-xs">صدّر نسخة احتياطية أولاً.</p><button type="button" id="btn-clear-demo" class="lg-main w-full">مسح البيانات التجريبية</button></div>');
         mount.appendChild(extra);
         lookPanels(extra);
+        if (isAdmin) usersPanel(extra, mount);
         const clearBtn = mount.querySelector('#btn-clear-demo');
         if (clearBtn) clearBtn.addEventListener('click', clearDemoData);
         mount.querySelectorAll('h3').forEach((h3, i) => {
