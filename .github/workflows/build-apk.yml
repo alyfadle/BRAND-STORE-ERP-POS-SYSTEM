@@ -42,6 +42,8 @@ jobs:
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.RECORD_AUDIO"/><queries><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui"/></application>#' android/app/src/main/AndroidManifest.xml
           sed -i "s/versionCode 1$/versionCode $((1000 + GITHUB_RUN_NUMBER))/; s/versionName \"1.0\"/versionName \"2.$GITHUB_RUN_NUMBER\"/" android/app/build.gradle
+          grep -n "versionCode\|versionName" android/app/build.gradle
+          grep -q "versionCode $((1000 + GITHUB_RUN_NUMBER))" android/app/build.gradle || echo "::warning::versionCode was not updated, check android/app/build.gradle"
 
       - name: Set App Icon
         run: |
@@ -60,6 +62,9 @@ jobs:
           test -n "$KEYSTORE_B64" || { echo "Add the ANDROID_KEYSTORE_B64 secret first"; exit 1; }
           mkdir -p ~/.android
           echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+
+      - name: Show signing fingerprint
+        run: keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | tee fingerprint.txt
 
       - name: Build Debug APK
         run: |
