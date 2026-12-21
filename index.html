@@ -2567,6 +2567,12 @@
       };
       const navStack = [];
       let lastBack = 0;
+      window.addEventListener('beforeprint', () => {
+        let st = document.getElementById('page-size');
+        if (!st) { st = document.createElement('style'); st.id = 'page-size'; document.head.appendChild(st); }
+        const p = safeStorageGet('bs_paper') || 'a4';
+        st.textContent = `@page{size:${p === '80mm' ? '80mm auto' : p === 'a5' ? 'A5' : 'A4'};margin:${p === '80mm' ? '3mm' : '12mm'}}`;
+      });
       let settingsOkAt = 0;
       // الضغط على أي مكان فاضي يقفل النوافذ العائمة
       document.addEventListener('click', e => {
@@ -2892,6 +2898,22 @@
             <div class="chart-legend"><span><i style="background:var(--accent-primary)"></i>مبيعات</span><span><i style="background:#34d399"></i>ربح</span></div>
             <div class="hero-mini kp">${[['أفضل يوم', money(Math.max(...perDay))], ['متوسط اليوم', money(sales / n)], ['عدد الفواتير', inv.length]].map(([t, v]) => `<div><small>${t}</small><b>${v}</b></div>`).join('')}</div></div>`;
         })();
+        const blocks = {
+          chart: `${chartTop}`,
+          kpis: `<div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>`,
+          money: `${moneyCard}`,
+          alerts: `${alertsCard}`,
+          budget: `${budgetCard}`,
+          low: `${low.length ? `<div class="glass-card low"><h3>رصيد قليل</h3>${low.map(x => `<div class="home-row"><span>${escapeHtml(x.name)}</span><b>${money(x.balance)}</b></div>`).join('')}</div>` : ''}`,
+          late: `${appState.customers.some(isLate) ? `<div class="glass-card low"><h3>آجل متأخر</h3>${appState.customers.filter(isLate).slice(0, 5).map(c => `<button type="button" class="home-row late" data-cust="${escapeHtml(c.id)}"><span>${escapeHtml(c.name)}</span><b>${money(c.creditBalance)}</b></button>`).join('')}</div>` : ''}`,
+          profitBy: `${isCashier() ? '' : bars('ربح كل قسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', ['machines', 'wallets'].includes(v.sourceTab) ? Number(v.fee) || 0 : (Number(v.total) || 0) - (Number(v.costTotal) || 0)])), money)}`,
+          target: `${target ? `<div class="glass-card"><h3>هدف الشهر</h3><div class="home-row"><span>${money(monthSales)} من ${money(target)}</span><b>${Math.min(100, Math.round(monthSales / target * 100))}%</b></div><div class="split"><i style="width:${Math.min(100, monthSales / target * 100)}%;background:var(--accent-primary)"></i></div></div>` : ''}`,
+          top: `${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}`,
+          bySource: `${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}`,
+          stock: `${safeStorageGet('bs_alerts') === 'off' ? '' : bars('نواقص المخزون (الكمية المتبقية)', appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5)).slice(0, 5).map(p => [p.name, Number(p.stock) || 0]), v => v)}`
+        };
+        const savedOrder = JSON.parse(safeStorageGet('bs_order') || 'null') || [], hiddenBlocks = JSON.parse(safeStorageGet('bs_hidden') || '[]');
+        const orderNow = [...savedOrder.filter(k => k in blocks), ...Object.keys(blocks).filter(k => !savedOrder.includes(k))].filter(k => !hiddenBlocks.includes(k));
         mount.innerHTML = `<div class="home">
           ${dayStatus() !== 'ok' ? `<button type="button" class="glass-card low" data-daylock style="width:100%;text-align:start"><b>${dayStatus() === 'stale' ? '⚠ يوم قديم لسه مفتوح، اضغط لقفله' : '🔒 اليوم مقفول، اضغط للتفاصيل'}</b></button>` : ''}
           <div class="hello-row"><h2 class="hello">${hello}، ${escapeHtml((appState.session.user || {}).fullName || '')}</h2><button type="button" class="eye" data-eye>${safeStorageGet('bs_hide') === 'on' ? '👁 إظهار' : '🙈 إخفاء'}</button></div>
@@ -2900,18 +2922,7 @@
             ${trend}
             ${dashDays === 1 ? mini : ''}
             <button type="button" data-jump-tab="pos">+ عملية بيع جديدة</button></div>
-          ${chartTop}
-          <div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
-          ${moneyCard}
-          ${alertsCard}
-          ${budgetCard}
-          ${low.length ? `<div class="glass-card low"><h3>رصيد قليل</h3>${low.map(x => `<div class="home-row"><span>${escapeHtml(x.name)}</span><b>${money(x.balance)}</b></div>`).join('')}</div>` : ''}
-          ${appState.customers.some(isLate) ? `<div class="glass-card low"><h3>آجل متأخر</h3>${appState.customers.filter(isLate).slice(0, 5).map(c => `<button type="button" class="home-row late" data-cust="${escapeHtml(c.id)}"><span>${escapeHtml(c.name)}</span><b>${money(c.creditBalance)}</b></button>`).join('')}</div>` : ''}
-          ${isCashier() ? '' : bars('ربح كل قسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', ['machines', 'wallets'].includes(v.sourceTab) ? Number(v.fee) || 0 : (Number(v.total) || 0) - (Number(v.costTotal) || 0)])), money)}
-          ${target ? `<div class="glass-card"><h3>هدف الشهر</h3><div class="home-row"><span>${money(monthSales)} من ${money(target)}</span><b>${Math.min(100, Math.round(monthSales / target * 100))}%</b></div><div class="split"><i style="width:${Math.min(100, monthSales / target * 100)}%;background:var(--accent-primary)"></i></div></div>` : ''}
-          ${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}
-          ${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}
-          ${safeStorageGet('bs_alerts') === 'off' ? '' : bars('نواقص المخزون (الكمية المتبقية)', appState.inventory.filter(p => Number(p.stock) <= (Number(p.minStock) || 5)).slice(0, 5).map(p => [p.name, Number(p.stock) || 0]), v => v)}
+          ${orderNow.map(k => blocks[k]).join('')}
         </div>`;
         mount.querySelectorAll('[data-daylock]').forEach(b => b.addEventListener('click', () => { if (dayStatus() === 'stale') closeDayFlow(); else { activeSectionId = 'pos'; renderAppShell(); } }));
         mount.querySelector('[data-eye]').addEventListener('click', () => { safeStorageSet('bs_hide', safeStorageGet('bs_hide') === 'on' ? 'off' : 'on'); renderDashboardSection(mount, fin); });
@@ -4662,7 +4673,7 @@
           ['الربح', [['ربح الأصناف والخدمات', M(r.goodsProfit)], ['عمولات الشحن والمحافظ', M(r.fees)], ['إجمالي الربح', M(r.gross)], ['− المصروفات', M(r.expenses)], ['− المرتبات', M(r.payouts)], ['صافي الربح', M(r.net)], ['نسبة الربح', r.margin.toFixed(1) + '%'],
             ['مقارنة بأمس', r.ySales ? `${r.sales >= r.ySales ? '▲' : '▼'} ${Math.round(Math.abs(r.sales - r.ySales) / r.ySales * 100)}%` : 'لا توجد مبيعات أمس']]],
           ['مطابقة المكن والمحافظ', (r.recon.length ? r.recon : [{ name: 'لم تتم مطابقة اليوم', expected: 0, actual: 0, diff: 0, none: true }]).map(i => [i.name, i.none ? '-' : `${M(i.actual)} (${i.diff === 0 ? 'مظبوط' : (i.diff > 0 ? '+' : '') + M(i.diff)})`])],
-          ['أداء الموظفين', r.staff.map(([n, o]) => [n, `${o.n} فاتورة • ${M(o.t)}`]).concat(r.staff.length ? [] : [['لا توجد عمليات', '-']])],
+          ['أداء الموظفين', r.staff.map(([n, o]) => { const e = appState.employees.find(x => x.fullName === n); return [n, `${o.n} فاتورة • ${M(o.t)}${e && num(e.commissionRate) ? ' • عمولة ' + M(o.t * num(e.commissionRate)) : ''}`]; }).concat(r.staff.length ? [] : [['لا توجد عمليات', '-']])],
           ['ساعات الذروة', r.hours.map(([h, o]) => [`الساعة ${h}:00`, `${o.n} فاتورة • ${M(o.t)}`]).concat(r.hours.length ? [] : [['لا توجد عمليات', '-']])],
           ['إضافات', [...r.top.map(([n, q], i) => [`الأكثر مبيعاً ${i + 1}`, `${n} × ${q}`]), ['مرتجعات اليوم', r.returns], ['أصناف قربت تخلص', r.lowStock]]]
         ];
@@ -4680,7 +4691,8 @@
           m.className = '';
           m.innerHTML = `<div class="sheet"><h3>تقرير يوم ${dt}${saved ? ' (مقفول)' : r.live ? ' (جاري)' : ''}</h3>
             <input id="rp-date" type="date" class="erp-input" value="${dt}">${d.history.length ? `<div class="chips pos-chips">${d.history.slice(0, 7).map(h => `<button type="button" data-h="${h.date}">${h.date.slice(5)}</button>`).join('')}</div>` : ''}
-            ${reportHtml(r)}<button type="button" class="lg-main" data-share>مشاركة التقرير</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+            ${reportHtml(r)}<button type="button" class="lg-main" data-share>مشاركة التقرير</button><button type="button" class="btn-3d" data-pdf>تصدير PDF</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-pdf]').onclick = () => exportPdf(reportText(r).split('\n'), `report-${dt}.pdf`);
           m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
           m.querySelector('#rp-date').onchange = e => e.target.value && show(e.target.value);
           m.querySelectorAll('[data-h]').forEach(b => b.onclick = () => show(b.dataset.h));
@@ -4740,9 +4752,10 @@
           renderAppShell();
           const text = reportText(rep);
           m.innerHTML = `<div class="sheet"><h3>تم قفل يوم ${rep.date}</h3>${reportHtml(rep)}
-            <button type="button" class="lg-main" data-share>مشاركة التقرير</button><button type="button" class="btn-3d" data-bk>💾 حفظ نسخة احتياطية</button>${opts.exit ? '<button type="button" class="btn-3d" data-quit>خروج</button>' : ''}<button type="button" class="btn-3d" data-x>تمام</button></div>`;
+            <button type="button" class="lg-main" data-share>مشاركة التقرير</button><button type="button" class="btn-3d" data-pdf>تصدير PDF</button><button type="button" class="btn-3d" data-bk>💾 حفظ نسخة احتياطية</button>${opts.exit ? '<button type="button" class="btn-3d" data-quit>خروج</button>' : ''}<button type="button" class="btn-3d" data-x>تمام</button></div>`;
           g('[data-x]').onclick = () => m.classList.add('hidden');
           g('[data-bk]').onclick = exportBackupNow;
+          g('[data-pdf]').onclick = () => exportPdf(text.split('\n'), `close-${rep.date}.pdf`);
           g('[data-share]').onclick = () => { if (native()) plugin('Share').share({ text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); };
           if (opts.exit) g('[data-quit]').onclick = () => { m.classList.add('hidden'); opts.exit(); };
         };
@@ -4989,7 +5002,7 @@
               }
             }
             const sub = cartTotal(), cost = cart.reduce((t, it) => t + it.cost * it.qty, 0);
-            const inv = createInvoiceRecord({ customerName: who || 'عميل نقدي', paymentMethod: remaining > 0 ? 'آجل' : 'نقدي', subtotal: sub, discount: disc, total: tot, paid, remaining, costTotal: cost, sourceTab: 'pos',
+            const inv = createInvoiceRecord({ customerName: who || safeStorageGet('bs_defcust') || 'عميل نقدي', paymentMethod: remaining > 0 ? 'آجل' : 'نقدي', subtotal: sub, discount: disc, total: tot, paid, remaining, costTotal: cost, sourceTab: 'pos',
               items: cart.map(it => ({ name: `${it.name} × ${it.qty}`, qty: it.qty, unitPrice: itemPrice(it), cost: it.cost })) });
             serials.forEach(({ p, sn }) => (appState.warranties || (appState.warranties = [])).unshift({ id: 'wr-' + Date.now() + Math.random().toString(36).slice(2, 5), product: p.name, serial: sn, customer: who || 'عميل', phone: '', months: num(p.warrantyMonths) || 12, start: nowStamp().slice(0, 10) }));
             cart.forEach(it => {
@@ -5122,7 +5135,8 @@
           const prevSales = sum(appState.invoices.filter(v => bizOf(v.date) >= pfs && bizOf(v.date) <= ptes && v.sourceTab !== 'customers'), v => v.total);
           rows.push(['الفترة السابقة (نفس المدة)', formatEGP(prevSales)], ['التغيير', prevSales ? `${sales >= prevSales ? '▲' : '▼'} ${Math.round(Math.abs(sales - prevSales) / prevSales * 100)}%` : '-']);
           Object.entries(prof).sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([n, v], i) => rows.push([`ربح صنف ${i + 1}: ${n}`, formatEGP(v)]));
-          m.querySelector('#r-out').innerHTML = rows.map(([a, b]) => `<div class="home-row"><span>${escapeHtml(String(a))}</span><b>${escapeHtml(String(b))}</b></div>`).join('') + '<button type="button" class="btn-3d" data-csv style="width:100%;margin-top:8px">تصدير CSV</button><button type="button" class="btn-3d" data-img style="width:100%;margin-top:8px">تصدير كصورة</button>';
+          m.querySelector('#r-out').innerHTML = rows.map(([a, b]) => `<div class="home-row"><span>${escapeHtml(String(a))}</span><b>${escapeHtml(String(b))}</b></div>`).join('') + '<button type="button" class="btn-3d" data-csv style="width:100%;margin-top:8px">تصدير CSV</button><button type="button" class="btn-3d" data-img style="width:100%;margin-top:8px">تصدير كصورة</button><button type="button" class="btn-3d" data-pdf style="width:100%;margin-top:8px">تصدير PDF</button>';
+          m.querySelector('[data-pdf]').onclick = () => exportPdf([appState.meta.storeName, `تقرير ${f} إلى ${t}`, ...rows.map(([a, b]) => `${a}: ${b}`)], `report-${f}-${t}.pdf`);
           m.querySelector('[data-img]').onclick = () => shareLines([appState.meta.storeName, `تقرير ${f} إلى ${t}`, ...rows.map(([a, b]) => `${a}: ${b}`)], `report-${f}-${t}.png`);
           m.querySelector('[data-csv]').onclick = () => {
             const csv = '\ufeffالرقم,التاريخ,العميل,الدفع,الإجمالي,المدفوع,المتبقي\n' + inv.map(v => [v.number, v.date, `"${String(v.customerName).replace(/"/g, '')}"`, v.paymentMethod, v.total, v.paid, v.remaining].join(',')).join('\n');
@@ -5447,6 +5461,102 @@
         draw();
       }
 
+      function linesCanvas(lines) {
+        const c = document.createElement('canvas');
+        c.width = 794;
+        c.height = Math.max(400, lines.length * 44 + 120);
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = '#000';
+        g.direction = 'rtl';
+        g.textAlign = 'right';
+        lines.forEach((t, i) => { g.font = i === 0 ? 'bold 30px sans-serif' : '22px sans-serif'; g.fillText(String(t || ''), c.width - 40, 60 + i * 44, c.width - 80); });
+        return c;
+      }
+
+      function pdfBytes(canvas) {
+        const PH = Math.round(canvas.width * 1.4142), n = Math.max(1, Math.ceil(canvas.height / PH)), enc = new TextEncoder(), parts = [], offs = [];
+        let len = 0;
+        const push = u => { parts.push(u); len += u.length; };
+        const text = t => push(enc.encode(t));
+        const obj = (id, fn) => { offs[id] = len; text(`${id} 0 obj\n`); fn(); text('endobj\n'); };
+        text('%PDF-1.4\n');
+        obj(1, () => text('<< /Type /Catalog /Pages 2 0 R >>\n'));
+        obj(2, () => text(`<< /Type /Pages /Kids [${Array.from({ length: n }, (_, i) => `${3 + i * 3} 0 R`).join(' ')}] /Count ${n} >>\n`));
+        for (let i = 0; i < n; i++) {
+          const pg = document.createElement('canvas');
+          pg.width = canvas.width;
+          pg.height = PH;
+          const g = pg.getContext('2d');
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, pg.width, PH);
+          g.drawImage(canvas, 0, i * PH, canvas.width, PH, 0, 0, canvas.width, PH);
+          const jpg = Uint8Array.from(atob(pg.toDataURL('image/jpeg', 0.92).split(',')[1]), ch => ch.charCodeAt(0));
+          const id = 3 + i * 3, content = 'q 595 0 0 842 0 0 cm /Im0 Do Q';
+          obj(id, () => text(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>\n`));
+          obj(id + 1, () => { text(`<< /Type /XObject /Subtype /Image /Width ${pg.width} /Height ${PH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); push(jpg); text('\nendstream\n'); });
+          obj(id + 2, () => text(`<< /Length ${content.length} >>\nstream\n${content}\nendstream\n`));
+        }
+        const total = 3 + n * 3, xref = len;
+        text(`xref\n0 ${total}\n0000000000 65535 f \n` + Array.from({ length: total - 1 }, (_, k) => String(offs[k + 1]).padStart(10, '0') + ' 00000 n \n').join(''));
+        text(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+        const out = new Uint8Array(len);
+        let p = 0;
+        parts.forEach(u => { out.set(u, p); p += u.length; });
+        return out;
+      }
+
+      function exportPdf(lines, name) {
+        const bytes = pdfBytes(linesCanvas(lines));
+        if (native()) { let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); }); return shareFile(name, btoa(bin)); }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        a.download = name;
+        a.click();
+      }
+
+      function importCustomersTool() {
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>استيراد عملاء</h3><p>من جهات الاتصال: صدّرها من تطبيق الأسماء كملف vCard (.vcf). أو CSV بالأعمدة: الاسم، الموبايل، الرصيد عليه (اختياري).</p>
+          <input type="file" id="ic-file" accept=".vcf,.csv,.txt" class="erp-input"><textarea id="ic-text" class="erp-input" rows="5" placeholder="أو الصق هنا: أحمد,01012345678,0"></textarea>
+          <button type="button" class="lg-main" data-ok>استيراد</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('#ic-file').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { m.querySelector('#ic-text').value = String(r.result); }; r.readAsText(f); };
+        m.querySelector('[data-ok]').onclick = () => {
+          const raw = m.querySelector('#ic-text').value;
+          let list = [];
+          if (/BEGIN:VCARD/i.test(raw)) {
+            raw.split(/BEGIN:VCARD/i).slice(1).forEach(card => {
+              const fn = (card.match(/^FN[^:]*:(.+)$/im) || [])[1], tel = (card.match(/^TEL[^:]*:(.+)$/im) || [])[1];
+              if (fn) list.push([fn.trim(), (tel || '').replace(/[^\d+]/g, ''), 0]);
+            });
+          } else {
+            list = raw.split(/\r?\n/).map(l => l.split(/[,;\t]/).map(x => x.trim().replace(/^"|"$/g, ''))).filter(r => r[0]);
+            if (list.length && /الاسم|name/i.test(list[0][0])) list.shift();
+          }
+          let added = 0, skipped = 0;
+          list.forEach(([name, phone, bal]) => {
+            if (!name || appState.customers.some(c => sameName(c.name, name))) { skipped++; return; }
+            const debt = num(bal);
+            appState.customers.push({ id: 'cst-' + Date.now() + '-' + added, name, phone: phone || 'غير مسجل', notes: '', creditBalance: debt, advance: 0, history: [], lastDueDate: nowStamp().slice(0, 10), debtSince: debt > 0 ? nowStamp().slice(0, 10) : '' });
+            added++;
+          });
+          persistState(appState, false);
+          m.classList.add('hidden');
+          renderAppShell();
+          showToast(`تم استيراد ${added} عميل وتخطي ${skipped}`, added ? 'success' : 'warning');
+        };
+      }
+
+      function stagesTimeline() {
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>مراحل التذاكر</h3>${appState.repairs.map(r => `<div class="glass-card" style="padding:10px"><b>${escapeHtml(r.ticketNumber)} • ${escapeHtml(r.customerName)}</b>${(r.history || [{ status: r.status, time: r.createdAt || '' }]).map(h => `<div class="home-row"><span>${escapeHtml(h.status)}</span><small>${escapeHtml(String(h.time || '').slice(0, 16))}</small></div>`).join('')}</div>`).join('') || '<p>لا توجد تذاكر</p>'}<button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+      }
+
       function decorate2() {
         const main = document.querySelector('main');
         if (!main) return;
@@ -5457,6 +5567,8 @@
           add('rec-btn', '✅ مطابقة الأرصدة', reconTool);
         }
         if (isCashier()) { if (activeSectionId === 'invoices') add('inv-search', '🔎 بحث في الفواتير', invoiceSearchTool); return; }
+        if (activeSectionId === 'repairs') add('stg-btn', '🧭 مراحل التذاكر', stagesTimeline);
+        if (activeSectionId === 'customers') add('impc-btn', '📇 استيراد عملاء (جهات اتصال / CSV)', importCustomersTool);
         if (activeSectionId === 'employees') add('pay-btn', '💰 كشف مرتبات الشهر', payrollTool);
         if (activeSectionId === 'accounting') add('recur-btn', '🔁 المصروفات المتكررة', recurringTool);
         if (activeSectionId === 'daily-movement') add('mv-btn', '🔎 بحث وتصدير الحركة', movementTool);
@@ -5838,7 +5950,8 @@
       }
 
       function renderRepairsSection(mount) {
-        const statuses = appState.settings.inventoryCreditRepairs.repairStatuses || ['قيد الفحص', 'بانتظار قطعة غيار', 'جاهز للتسليم', 'تم التسليم'];
+        const stored = appState.settings.inventoryCreditRepairs.repairStatuses;
+        const statuses = stored && stored.length > 4 ? stored : ['استلام', 'قيد الفحص', 'بانتظار الموافقة', 'بانتظار قطعة غيار', 'جاري الإصلاح', 'جاهز للتسليم', 'تم التسليم'];
         mount.innerHTML = `
           <div class="space-y-4">
             <div class="glass-card">
@@ -5890,6 +6003,7 @@
             const rep = appState.repairs.find(x => x.id === sel.getAttribute('data-rep-status'));
             if (!rep) return;
             rep.status = sel.value;
+            (rep.history || (rep.history = [])).push({ status: rep.status, time: nowStamp() });
             addDailyLog({
               type: 'تحديث حالة صيانة',
               source: 'قسم الصيانة',
@@ -6870,8 +6984,23 @@
           <input id="sh-addr" class="erp-input" placeholder="العنوان" value="${escapeHtml(appState.meta.address || '')}">
           <label class="block text-xs font-bold">لوجو المحل (اختياري)<input type="file" id="sh-logo" accept="image/*" class="erp-input"></label>
           <button type="button" id="sh-logo-clear" class="btn-3d w-full">استخدام اللوجو الافتراضي</button>
+          <input id="sh-def" class="erp-input" placeholder="اسم العميل الافتراضي للبيع النقدي" value="${escapeHtml(safeStorageGet('bs_defcust') || '')}">
+          <label class="block text-xs font-bold">مقاس ورق الطباعة<select id="sh-paper" class="erp-input">${opts([['a4', 'A4'], ['a5', 'A5'], ['80mm', 'رول 80mm']], safeStorageGet('bs_paper') || 'a4')}</select></label>
           <label class="flex justify-between text-sm font-bold">طلب PIN لدخول الإعدادات<input type="checkbox" id="sh-pin" ${safeStorageGet('bs_setpin') !== 'off' ? 'checked' : ''}></label>
           <label class="text-xs font-bold">ميزانية المصروفات الشهرية<input id="sh-bud" type="number" class="erp-input" value="${safeStorageGet('bs_budget') || ''}"></label></div>`);
+        const BLOCKS = { chart: 'الرسم البياني', kpis: 'مربعات الأرقام', money: 'كل فلوسك', alerts: 'التنبيهات', budget: 'ميزانية المصروفات', low: 'رصيد قليل', late: 'آجل متأخر', profitBy: 'ربح كل قسم', target: 'هدف الشهر', top: 'الأكثر مبيعاً', bySource: 'المبيعات حسب القسم', stock: 'نواقص المخزون' };
+        extra.insertAdjacentHTML('afterbegin', '<div class="glass-card space-y-3"><h3>ترتيب كروت الرئيسية</h3><div id="ord-list"></div></div>');
+        const drawOrder = () => {
+          const saved = JSON.parse(safeStorageGet('bs_order') || 'null') || [], hid = JSON.parse(safeStorageGet('bs_hidden') || '[]');
+          const ord = [...saved.filter(k => k in BLOCKS), ...Object.keys(BLOCKS).filter(k => !saved.includes(k))];
+          const box = document.getElementById('ord-list');
+          box.innerHTML = ord.map((k, i) => `<div class="home-row"><span>${BLOCKS[k]}</span><span><button type="button" class="btn-3d" data-up="${i}">↑</button> <button type="button" class="btn-3d" data-dn="${i}">↓</button> <input type="checkbox" data-vis="${k}" ${hid.includes(k) ? '' : 'checked'}></span></div>`).join('');
+          const save = o => { safeStorageSet('bs_order', JSON.stringify(o)); drawOrder(); };
+          box.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = Number(b.dataset.up); if (i > 0) { [ord[i - 1], ord[i]] = [ord[i], ord[i - 1]]; save(ord); } });
+          box.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = Number(b.dataset.dn); if (i < ord.length - 1) { [ord[i + 1], ord[i]] = [ord[i], ord[i + 1]]; save(ord); } });
+          box.querySelectorAll('[data-vis]').forEach(c => c.onchange = () => { const h = new Set(JSON.parse(safeStorageGet('bs_hidden') || '[]')); if (c.checked) h.delete(c.dataset.vis); else h.add(c.dataset.vis); safeStorageSet('bs_hidden', JSON.stringify([...h])); });
+        };
+        setTimeout(drawOrder, 0);
         const toggles = [['bs_perf', 'وضع الأداء السريع (يقلل التغبيش والحركات)', 'on'], ['bs_quick', 'أزرار الوصول السريع في الرئيسية', 'on'], ['bs_alerts', 'تنبيهات النواقص في الرئيسية', 'on'], ['bs_recent', 'آخر الفواتير في الرئيسية', 'on'],
           ['bs_hide', 'إخفاء المبالغ في الرئيسية', 'off'], ['bs_compact', 'عرض مضغوط', 'off'], ['bs_bold', 'خط عريض', 'off'], ['bs_motion', 'الحركات والانتقالات', 'on']];
         extra.insertAdjacentHTML('afterbegin', `<div class="glass-card space-y-3"><h3>الرئيسية والعرض العام</h3>
@@ -6903,6 +7032,8 @@
           card.replaceWith(d);
         });
         mount.querySelector('#sh-addr').addEventListener('change', e => { appState.meta.address = e.target.value.trim(); persistState(appState, false); });
+        mount.querySelector('#sh-def').addEventListener('change', e => safeStorageSet('bs_defcust', e.target.value.trim()));
+        mount.querySelector('#sh-paper').addEventListener('change', e => safeStorageSet('bs_paper', e.target.value));
         mount.querySelector('#sh-pin').addEventListener('change', e => safeStorageSet('bs_setpin', e.target.checked ? 'on' : 'off'));
         mount.querySelector('#sh-bud').addEventListener('change', e => safeStorageSet('bs_budget', e.target.value));
         mount.querySelector('#sh-logo-clear').addEventListener('click', () => { safeStorageSet('bs_logo', ''); showToast('رجع اللوجو الافتراضي', 'success'); });
@@ -6923,7 +7054,7 @@
           safeStorageSet('bs_comm', JSON.stringify(all));
           showToast('تم حفظ العمولة', 'success');
         }));
-        const order = ['السمات الزجاجية', 'الثيم الزجاجي', 'الرئيسية والعرض', 'حجم الخط', 'تخصيص كل قسم', 'إدارة الأقسام', 'العمولات', 'الطباعة', 'المساعد الصوتي', 'الأمان', 'المستخدمون', 'بيانات المحل', 'اليوم التجاري', 'الهدف والنسخ', 'النسخ الاحتياطي', 'بدء التشغيل'];
+        const order = ['السمات الزجاجية', 'الثيم الزجاجي', 'الرئيسية والعرض', 'ترتيب كروت', 'حجم الخط', 'تخصيص كل قسم', 'إدارة الأقسام', 'العمولات', 'الطباعة', 'المساعد الصوتي', 'الأمان', 'المستخدمون', 'بيانات المحل', 'اليوم التجاري', 'الهدف والنسخ', 'النسخ الاحتياطي', 'بدء التشغيل'];
         const rank = d => { const t = d.querySelector('summary').textContent; const i = order.findIndex(k => t.includes(k)); return i < 0 ? 99 : i; };
         const accList = document.createElement('div');
         accList.className = 'acc-list';
