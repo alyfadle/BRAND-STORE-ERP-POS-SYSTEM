@@ -1511,6 +1511,51 @@
         }
       }
 
+      const BUILD_VERSION = '__BUILD__';
+      const buildLabel = () => (BUILD_VERSION.startsWith('__') ? 'نسخة تطوير' : 'إصدار ' + BUILD_VERSION);
+      let currentSellerId = (() => { try { return window.localStorage.getItem('bs_seller') || ''; } catch (err) { return ''; } })();
+
+      function sellerEmp() {
+        const list = (appState.employees || []).filter(e => e.status !== 'inactive');
+        if (currentSellerId === 'none') return null;
+        let e = list.find(x => x.id === currentSellerId);
+        if (!e) { const u = appState.session && appState.session.user; e = u && list.find(x => x.fullName === u.fullName); }
+        return e || null;
+      }
+
+      function commCfg(e) {
+        if (e.commissionType) return { type: e.commissionType, pct: Number(e.commissionPct) || 0, fixed: Number(e.commissionFixed) || 0, base: e.commissionBase || 'sales' };
+        return { type: Number(e.commissionRate) > 0 ? 'pct' : 'none', pct: (Number(e.commissionRate) || 0) * 100, fixed: 0, base: 'sales' };
+      }
+
+      const unpaidComm = id => Number(((appState.commissions || []).filter(c => c.empId === id && !c.paid).reduce((t, c) => t + (Number(c.amount) || 0), 0)).toFixed(2));
+      function markCommissionsPaid(id) { (appState.commissions || []).forEach(c => { if (c.empId === id && !c.paid) { c.paid = true; c.paidAt = nowStamp(); } }); }
+
+      function applyCommission(rec) {
+        if (rec.sourceTab === 'customers') return;
+        const e = sellerEmp();
+        if (!e) return;
+        rec.empId = e.id;
+        rec.by = e.fullName;
+        const c = commCfg(e), isFee = ['machines', 'wallets'].includes(rec.sourceTab);
+        const base = isFee ? Number(rec.fee) || 0 : c.base === 'profit' ? (Number(rec.total) || 0) - (Number(rec.costTotal) || 0) : Number(rec.total) || 0;
+        const amount = c.type === 'pct' ? base * c.pct / 100 : c.type === 'fixed' && base > 0 ? c.fixed : 0;
+        e.salesTotal = Number(((Number(e.salesTotal) || 0) + (Number(rec.total) || 0)).toFixed(2));
+        if (amount > 0) {
+          if (!appState.commissions) appState.commissions = [];
+          appState.commissions.unshift({ id: 'cm-' + Date.now() + Math.random().toString(36).slice(2, 5), date: nowStamp(), empId: e.id, empName: e.fullName, invoice: rec.number, base: Number(base.toFixed(2)), amount: Number(amount.toFixed(2)), paid: false });
+          appState.commissions.length = Math.min(appState.commissions.length, 4000);
+        }
+      }
+
+      function applyVat(rec) {
+        if (safeStorageGet('bs_vat') !== 'on' || rec.sourceTab === 'customers') return;
+        const r = Number(safeStorageGet('bs_vat_rate') || 14);
+        const base = ['machines', 'wallets'].includes(rec.sourceTab) ? Number(rec.fee) || 0 : Number(rec.total) || 0;
+        rec.vatRate = r;
+        rec.vat = Number((base * r / (100 + r)).toFixed(2));
+      }
+
       function createInvoiceRecord({
         customerName = 'عميل نقدي',
         paymentMethod = 'نقدي',
@@ -1566,6 +1611,8 @@
           };
 
           if (!Array.isArray(appState.invoices)) appState.invoices = [];
+          applyVat(record);
+          applyCommission(record);
           appState.invoices.unshift(record);
           celebrate('تمت العملية');
           return record;
@@ -1942,7 +1989,7 @@
 
       function calculateEmployeePayroll(emp) {
         const base = Number(emp.baseSalary) || 0;
-        const comm = (Number(emp.salesTotal) || 0) * (Number(emp.commissionRate) || 0);
+        const comm = unpaidComm(emp.id);
         const bonus = Number(emp.bonuses) || 0;
         const ded = Number(emp.deductions) || 0;
         const adv = Number(emp.advances) || 0;
@@ -1952,15 +1999,8 @@
         return { base, comm, bonus, ded, adv, paid, grossEarned, netPayable };
       }
 
-      function attributeEmployeeActivity(amount, kind = 'sale') {
-        if (!appState.employees || !appState.employees.length) return;
-        const activeEmp = appState.employees.find(e => e.status === 'active') || appState.employees[0];
-        if (!activeEmp) return;
-        activeEmp.salesTotal = Number(((Number(activeEmp.salesTotal) || 0) + (Number(amount) || 0)).toFixed(2));
-        if (kind === 'repair') {
-          activeEmp.bonuses = Number(((Number(activeEmp.bonuses) || 0) + 10).toFixed(2));
-        }
-      }
+      // قديماً كان بينسب كل بيع للموظف الأول تلقائياً. دلوقتي العمولة بتتحسب من البائع المختار في الكاشير (applyCommission).
+      function attributeEmployeeActivity() {}
 
       function calculateDefaultFee(category, amount) {
         const amt = Number(amount) || 0;
@@ -2647,7 +2687,7 @@
       function shareReceipt(inv) {
         const lines = [appState.meta.storeName, appState.meta.address, appState.meta.phone, `فاتورة ${inv.number}`, inv.date, inv.customerName, '------------------------------',
           ...(inv.items || []).map(it => `${it.name} = ${formatEGP((Number(it.unitPrice) || 0) * (Number(it.qty) || 1))}`),
-          '------------------------------', ...(Number(inv.discount) ? [`الخصم: ${formatEGP(inv.discount)}`] : []), `الإجمالي: ${formatEGP(inv.total)}`, `المدفوع: ${formatEGP(inv.paid)}`, `المتبقي: ${formatEGP(inv.remaining)}`, 'شكراً لتعاملكم معنا'];
+          '------------------------------', ...(Number(inv.vat) ? [`ضريبة القيمة المضافة ${inv.vatRate}%: ${formatEGP(inv.vat)}`] : []), ...(appState.meta.taxNo ? [`الرقم الضريبي: ${appState.meta.taxNo}`] : []), ...(Number(inv.discount) ? [`الخصم: ${formatEGP(inv.discount)}`] : []), `الإجمالي: ${formatEGP(inv.total)}`, `المدفوع: ${formatEGP(inv.paid)}`, `المتبقي: ${formatEGP(inv.remaining)}`, 'شكراً لتعاملكم معنا'];
         const first = String(appState.meta.phone || '').replace(/[^\d]/g, ' ').trim().split(/\s+/).find(x => x.length >= 10) || '';
         shareLines(lines, `receipt-${String(inv.number).replace(/[^\w-]/g, '')}.png`, first ? `https://wa.me/${first.replace(/^0/, '20')}` : '');
       }
@@ -4138,7 +4178,8 @@
           appState.cashbox.cashOut = num(appState.cashbox.cashOut) + refund;
           const cust = appState.customers.find(c => c.name === inv.customerName);
           if (cust) cust.creditBalance = Math.max(0, num(cust.creditBalance) - num(inv.remaining));
-          Object.assign(inv, { returned: true, customerName: `${inv.customerName} (مرتجع)`, total: 0, paid: 0, remaining: 0, costTotal: 0, items: [] });
+          appState.commissions = (appState.commissions || []).filter(c => c.invoice !== inv.number || c.paid);
+          Object.assign(inv, { vat: 0, returned: true, customerName: `${inv.customerName} (مرتجع)`, total: 0, paid: 0, remaining: 0, costTotal: 0, items: [] });
           goodsLog('مرتجع', inv.number, refund, 'out');
         });
       }
@@ -4632,7 +4673,7 @@
         const goodsProfit = sum(Object.entries(bySrc).filter(([k]) => !['machines', 'wallets'].includes(k)), ([, o]) => o.profit);
         const exp = appState.expenses.filter(e => bizOf(e.date) === date);
         const pay = (appState.payrollTransactions || []).filter(p => bizOf(p.date) === date);
-        const payouts = sum(pay.filter(p => p.kind === 'payout'), p => p.amount), advances = sum(pay.filter(p => p.kind === 'advance'), p => p.amount);
+        const payouts = sum(pay.filter(p => ['payout', 'commission'].includes(p.kind)), p => p.amount), advances = sum(pay.filter(p => p.kind === 'advance'), p => p.amount);
         const mv = (appState.movements || []).filter(m => bizOf(m.time) === date);
         const top = {};
         inv.forEach(v => (v.items || []).forEach(it => { const n = String(it.name).replace(/\s*×\s*\d+\s*$/, ''); top[n] = (top[n] || 0) + (num(it.qty) || 1); }));
@@ -4650,7 +4691,8 @@
           bySrc, collections: sum(coll, v => num(v.paid) || num(v.total)), receivables: f.receivablesTotal, lateCount: appState.customers.filter(isLate).length,
           expenses: spent, expenseCount: exp.length, purchases: sum(mv.filter(m => ['مشتريات', 'شراء كروت'].includes(m.type)), m => m.amount), supplierPaid: sum(mv.filter(m => m.type === 'سداد مورد'), m => m.amount),
           present: (appState.attendanceLogs || []).filter(a => bizOf(a.date) === date && a.status === 'present').length, advances, payouts,
-          commissionsDue: sum(appState.employees, e => num(e.salesTotal) * num(e.commissionRate)),
+          commissionsDue: sum(appState.employees, e => unpaidComm(e.id)), vat: sum(inv, v => v.vat),
+          staffComm: (appState.commissions || []).filter(c => bizOf(c.date) === date).reduce((h, c) => { h[c.empName] = (h[c.empName] || 0) + num(c.amount); return h; }, {}),
           goodsProfit, fees, gross, net, margin: sales ? net / sales * 100 : 0, ySales,
           hours: Object.entries(inv.reduce((h, v) => { const k = String(v.date).slice(11, 13) || '--'; (h[k] = h[k] || { n: 0, t: 0 }).n++; h[k].t += num(v.total); return h; }, {})).sort((a, b) => b[1].n - a[1].n).slice(0, 3),
           staff: Object.entries(inv.reduce((h, v) => { const k = v.by || 'غير محدد'; (h[k] = h[k] || { n: 0, t: 0 }).n++; h[k].t += num(v.total); return h; }, {})).sort((a, b) => b[1].t - a[1].t).slice(0, 5),
@@ -4666,14 +4708,14 @@
           ['الأرصدة', [['فتحنا الدرج بـ', M(r.open.drawer)], ['الخزينة وقت الفتح', M(r.open.vault)], ...(c ? [['المتوقع في الدرج', M(c.expected)], ['المعدود فعلياً', M(c.counted)], ['الفرق', diffTxt(c.diff)], ...(c.reason ? [['سبب الفرق', c.reason]] : []), ['فكة بقت في الدرج', M(c.float)], ['اترحل للخزينة', M(c.move)], ['الخزينة بعد القفل', M(r.now.vault + 0)]] : [['المتوقع في الدرج الآن', M(r.now.drawer)], ['الخزينة الآن', M(r.now.vault)]]),
             ['المحافظ (فتح ← الآن)', `${M(r.open.wallets)} ← ${M(r.now.wallets)}`], ['مكن الشحن (فتح ← الآن)', `${M(r.open.machines)} ← ${M(r.now.machines)}`]]],
           ['حركة النقدية', [['داخل', M(r.cashIn)], ['خارج', M(r.cashOut)], ['الصافي', M(r.cashIn - r.cashOut)]]],
-          ['المبيعات', [['عدد الفواتير', r.invoices], ['إجمالي المبيعات', M(r.sales)], ['المحصّل', M(r.collected)], ['آجل جديد', M(r.newCredit)], ['متوسط الفاتورة', M(r.avg)], ...src]],
+          ['المبيعات', [['عدد الفواتير', r.invoices], ['إجمالي المبيعات', M(r.sales)], ['المحصّل', M(r.collected)], ['آجل جديد', M(r.newCredit)], ['متوسط الفاتورة', M(r.avg)], ...(r.vat ? [['ضريبة القيمة المضافة المحصّلة', M(r.vat)]] : []), ...src]],
           ['الآجل', [['تحصيلات من العملاء اليوم', M(r.collections)], ['إجمالي الآجل عند العملاء', M(r.receivables)], ['عملاء متأخرين', r.lateCount]]],
           ['المصروفات والمشتريات', [[`مصروفات (${r.expenseCount})`, M(r.expenses)], ['مشتريات بضاعة وكروت', M(r.purchases)], ['سداد موردين', M(r.supplierPaid)]]],
           ['الموظفين', [['حضور اليوم', r.present], ['سلف اليوم', M(r.advances)], ['مرتبات اتصرفت', M(r.payouts)], ['عمولات مستحقة (إجمالي)', M(r.commissionsDue)]]],
           ['الربح', [['ربح الأصناف والخدمات', M(r.goodsProfit)], ['عمولات الشحن والمحافظ', M(r.fees)], ['إجمالي الربح', M(r.gross)], ['− المصروفات', M(r.expenses)], ['− المرتبات', M(r.payouts)], ['صافي الربح', M(r.net)], ['نسبة الربح', r.margin.toFixed(1) + '%'],
             ['مقارنة بأمس', r.ySales ? `${r.sales >= r.ySales ? '▲' : '▼'} ${Math.round(Math.abs(r.sales - r.ySales) / r.ySales * 100)}%` : 'لا توجد مبيعات أمس']]],
           ['مطابقة المكن والمحافظ', (r.recon.length ? r.recon : [{ name: 'لم تتم مطابقة اليوم', expected: 0, actual: 0, diff: 0, none: true }]).map(i => [i.name, i.none ? '-' : `${M(i.actual)} (${i.diff === 0 ? 'مظبوط' : (i.diff > 0 ? '+' : '') + M(i.diff)})`])],
-          ['أداء الموظفين', r.staff.map(([n, o]) => { const e = appState.employees.find(x => x.fullName === n); return [n, `${o.n} فاتورة • ${M(o.t)}${e && num(e.commissionRate) ? ' • عمولة ' + M(o.t * num(e.commissionRate)) : ''}`]; }).concat(r.staff.length ? [] : [['لا توجد عمليات', '-']])],
+          ['أداء الموظفين', r.staff.map(([n, o]) => [n, `${o.n} فاتورة • ${M(o.t)}${r.staffComm[n] ? ' • عمولة ' + M(r.staffComm[n]) : ''}`]).concat(r.staff.length ? [] : [['لا توجد عمليات', '-']])],
           ['ساعات الذروة', r.hours.map(([h, o]) => [`الساعة ${h}:00`, `${o.n} فاتورة • ${M(o.t)}`]).concat(r.hours.length ? [] : [['لا توجد عمليات', '-']])],
           ['إضافات', [...r.top.map(([n, q], i) => [`الأكثر مبيعاً ${i + 1}`, `${n} × ${q}`]), ['مرتجعات اليوم', r.returns], ['أصناف قربت تخلص', r.lowStock]]]
         ];
@@ -4835,6 +4877,12 @@
           if (chip) chip.remove();
         }
         if (search) search.placeholder = 'ابحث: صنف، شحن، محفظة، خدمة...';
+        if (!document.getElementById('seller-box')) {
+          const sb = document.createElement('div');
+          sb.id = 'seller-box';
+          sb.innerHTML = sellerSelect();
+          (search ? search.closest('.pos-search-row') || search : form).before(sb);
+        }
         const head = document.createElement('div');
         head.className = 'pos-sheet-head';
         head.innerHTML = '<b>إتمام البيع</b><button type="button" aria-label="إغلاق">✕</button>';
@@ -4952,6 +5000,7 @@
             ${cart.map((it, i) => `<div class="cart-row"><div><b>${escapeHtml(it.name)}</b><button type="button" class="link" data-p="${i}">${formatEGP(itemPrice(it))} ✎</button></div>
               <div class="stepper2"><button type="button" data-m="${i}">−</button><b>${it.qty}</b><button type="button" data-a="${i}">+</button><button type="button" data-d="${i}" style="color:#f87171">✕</button></div></div>`).join('') || '<p>السلة فاضية</p>'}
             ${appState.inventory.some(p => num(p.wholesale) > 0 && num(p.wholesale) !== num(p.price)) ? `<label class="flex justify-between text-sm font-bold">بيع بسعر الجملة<input type="checkbox" id="c-whole" ${wholesaleMode ? 'checked' : ''}></label>` : ''}
+            ${sellerSelect()}
             <input id="c-disc" type="number" inputmode="decimal" class="erp-input" placeholder="خصم على الفاتورة (اختياري)">
             <input id="c-who" class="erp-input" list="pos-custs" placeholder="اسم العميل (مطلوب لو في باقي)">
             <input id="c-paid" type="number" inputmode="decimal" class="erp-input" placeholder="المدفوع (سيبه فاضي = كامل)">
@@ -5133,6 +5182,7 @@
           pte.setDate(pte.getDate() - 1);
           const ptes = `${pte.getFullYear()}-${String(pte.getMonth() + 1).padStart(2, '0')}-${String(pte.getDate()).padStart(2, '0')}`;
           const prevSales = sum(appState.invoices.filter(v => bizOf(v.date) >= pfs && bizOf(v.date) <= ptes && v.sourceTab !== 'customers'), v => v.total);
+          if (sum(inv, v => v.vat)) rows.push(['ضريبة القيمة المضافة', formatEGP(sum(inv, v => v.vat))]);
           rows.push(['الفترة السابقة (نفس المدة)', formatEGP(prevSales)], ['التغيير', prevSales ? `${sales >= prevSales ? '▲' : '▼'} ${Math.round(Math.abs(sales - prevSales) / prevSales * 100)}%` : '-']);
           Object.entries(prof).sort((a, b) => b[1] - a[1]).slice(0, 5).forEach(([n, v], i) => rows.push([`ربح صنف ${i + 1}: ${n}`, formatEGP(v)]));
           m.querySelector('#r-out').innerHTML = rows.map(([a, b]) => `<div class="home-row"><span>${escapeHtml(String(a))}</span><b>${escapeHtml(String(b))}</b></div>`).join('') + '<button type="button" class="btn-3d" data-csv style="width:100%;margin-top:8px">تصدير CSV</button><button type="button" class="btn-3d" data-img style="width:100%;margin-top:8px">تصدير كصورة</button><button type="button" class="btn-3d" data-pdf style="width:100%;margin-top:8px">تصدير PDF</button>';
@@ -5368,7 +5418,7 @@
           <button type="button" class="lg-main" data-share>مشاركة الكشف</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
         const calc = i => {
           const e = appState.employees[i], ab = num(m.querySelector(`[data-ab="${i}"]`).value);
-          const base = num(e.baseSalary), comm = num(e.salesTotal) * num(e.commissionRate), cut = Math.round(ab * base / 30);
+          const base = num(e.baseSalary), comm = unpaidComm(e.id), cut = Math.round(ab * base / 30);
           const net = base + num(e.bonuses) + comm - num(e.deductions) - num(e.advances) - cut;
           m.querySelector(`[data-net="${i}"]`).innerHTML = `<span style="font-size:.75rem">${formatEGP(base)} + مكافآت ${formatEGP(e.bonuses)} + عمولة ${formatEGP(comm)} − خصومات ${formatEGP(e.deductions)} − سلف ${formatEGP(e.advances)} − غياب ${formatEGP(cut)}</span><b style="font-size:1.3rem;max-width:none;color:var(--accent-primary)">الصافي: ${formatEGP(net)}</b>`;
           return { e, net };
@@ -5557,6 +5607,102 @@
         m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
       }
 
+      function sellerSelect() {
+        const cur = sellerEmp();
+        return `<label class="text-xs font-bold">البائع (للعمولة)<select class="erp-input seller-sel"><option value="none" ${currentSellerId === 'none' ? 'selected' : ''}>بدون موظف</option>${(appState.employees || []).filter(e => e.status !== 'inactive').map(e => `<option value="${e.id}" ${cur && cur.id === e.id ? 'selected' : ''}>${escapeHtml(e.fullName)}</option>`).join('')}</select></label>`;
+      }
+      document.addEventListener('change', e => {
+        if (!e.target.classList || !e.target.classList.contains('seller-sel')) return;
+        currentSellerId = e.target.value;
+        safeStorageSet('bs_seller', currentSellerId);
+        document.querySelectorAll('.seller-sel').forEach(x => { x.value = currentSellerId; });
+      });
+
+      function commissionTool() {
+        const m = custModalEl();
+        const draw = () => {
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>عمولات الموظفين</h3><p>العمولة بتتحسب على كل فاتورة للبائع المختار في الكاشير. اختار نسبة % أو قيمة ثابتة لكل فاتورة.</p>
+            ${appState.employees.map((e, i) => { const c = commCfg(e), un = unpaidComm(e.id), paidSum = (appState.commissions || []).filter(x => x.empId === e.id && x.paid).reduce((t, x) => t + num(x.amount), 0);
+              return `<div class="glass-card" style="padding:10px"><b>${escapeHtml(e.fullName)}</b>
+              <div class="home-row"><span>مستحق غير مصروف</span><b>${formatEGP(un)}</b></div><div class="home-row"><span>اتصرف قبل كده</span><b>${formatEGP(paidSum)}</b></div>
+              <select class="erp-input" data-t="${i}"><option value="none" ${c.type === 'none' ? 'selected' : ''}>بدون عمولة</option><option value="pct" ${c.type === 'pct' ? 'selected' : ''}>نسبة %</option><option value="fixed" ${c.type === 'fixed' ? 'selected' : ''}>قيمة ثابتة لكل فاتورة</option></select>
+              <input type="number" step="any" class="erp-input" data-p="${i}" placeholder="النسبة %" value="${c.pct || ''}"><input type="number" step="any" class="erp-input" data-f="${i}" placeholder="القيمة الثابتة" value="${c.fixed || ''}">
+              <select class="erp-input" data-b="${i}"><option value="sales" ${c.base === 'sales' ? 'selected' : ''}>النسبة على إجمالي البيع</option><option value="profit" ${c.base === 'profit' ? 'selected' : ''}>النسبة على الربح</option></select>
+              <button type="button" class="btn-3d" data-s="${i}">حفظ الإعداد</button> <button type="button" class="lg-main" data-pay="${i}" ${un > 0 ? '' : 'disabled'}>صرف العمولة ${formatEGP(un)}</button></div>`; }).join('') || '<p>لا موظفين</p>'}
+            <h4 class="rep-h">آخر العمولات</h4>${(appState.commissions || []).slice(0, 10).map(c => `<div class="home-row"><span>${escapeHtml(c.empName)} • ${escapeHtml(c.invoice)}<small style="display:block">${escapeHtml(String(c.date).slice(5, 16))} ${c.paid ? '• مصروفة' : ''}</small></span><b>${formatEGP(c.amount)}</b></div>`).join('') || '<p>لا توجد عمولات بعد</p>'}
+            <button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+            const i = b.dataset.s, e = appState.employees[i];
+            e.commissionType = m.querySelector(`[data-t="${i}"]`).value;
+            e.commissionPct = num(m.querySelector(`[data-p="${i}"]`).value);
+            e.commissionFixed = num(m.querySelector(`[data-f="${i}"]`).value);
+            e.commissionBase = m.querySelector(`[data-b="${i}"]`).value;
+            e.commissionRate = e.commissionType === 'pct' ? e.commissionPct / 100 : 0;
+            persistState(appState, false);
+            showToast('تم حفظ إعداد العمولة', 'success');
+            draw();
+          });
+          m.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
+            if (!dayGate()) return;
+            const e = appState.employees[b.dataset.pay], amt = unpaidComm(e.id);
+            if (!(amt > 0) || !confirm(`صرف عمولة ${formatEGP(amt)} لـ ${e.fullName} من الدرج؟`)) return;
+            if (amt > drawerBal()) { showToast('الدرج مفيهوش المبلغ ده', 'error'); return; }
+            markCommissionsPaid(e.id);
+            appState.payrollTransactions.unshift({ id: 'pay-' + Date.now(), date: nowStamp().slice(0, 10), employeeId: e.id, employeeName: e.fullName, kind: 'commission', amount: amt, note: 'صرف عمولة' });
+            recordFinancialEvent({ type: 'صرف عمولة', source: 'الخزينة الرئيسية', description: `عمولة ${e.fullName}`, amount: amt, direction: 'out', tabId: 'employees' });
+            logAudit('', `صرف عمولة ${amt} لـ ${e.fullName}`);
+            persistState(appState, false);
+            renderAppShell();
+            draw();
+          });
+        };
+        draw();
+      }
+
+      function toB64(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b); }
+      const fromB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+      async function deriveKey(pw, salt) {
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      }
+
+      async function encryptedBackup() {
+        if (!window.crypto || !crypto.subtle) { showToast('الجهاز لا يدعم التشفير', 'error'); return; }
+        const pw = prompt('اكتب كلمة سر للنسخة (6 حروف على الأقل). لو نسيتها مفيش طريقة لاسترجاعها');
+        if (!pw || pw.length < 6) { showToast('كلمة السر قصيرة', 'error'); return; }
+        const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await deriveKey(pw, salt), new TextEncoder().encode(JSON.stringify(appState))));
+        const blob = new Blob([JSON.stringify({ v: 1, salt: toB64(salt), iv: toB64(iv), data: toB64(data) })], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `brand-store-encrypted-${nowStamp().slice(0, 10)}.bsbk`;
+        a.click();
+        safeStorageSet('bs_lastbk', nowStamp().slice(0, 10));
+      }
+
+      function restoreEncryptedTool() {
+        const m = custModalEl();
+        m.className = '';
+        m.innerHTML = `<div class="sheet"><h3>استرجاع نسخة مشفرة</h3><p>هتتبدل كل بيانات البرنامج الحالية بالنسخة.</p><input type="file" id="re-file" accept=".bsbk,.json" class="erp-input"><input id="re-pw" type="password" class="erp-input" placeholder="كلمة السر">
+          <button type="button" class="lg-main" data-ok>استرجاع</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+        m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+        m.querySelector('[data-ok]').onclick = async () => {
+          const f = m.querySelector('#re-file').files[0], pw = m.querySelector('#re-pw').value;
+          if (!f || !pw) { showToast('اختر الملف واكتب كلمة السر', 'error'); return; }
+          try {
+            const j = JSON.parse(await f.text());
+            const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(j.iv) }, await deriveKey(pw, fromB64(j.salt)), fromB64(j.data));
+            const text = new TextDecoder().decode(plain);
+            JSON.parse(text);
+            if (!confirm('تأكيد استبدال كل البيانات بالنسخة دي؟')) return;
+            safeStorageSet(STORAGE_KEY, text);
+            location.reload();
+          } catch (err) { showToast('كلمة السر غلط أو الملف تالف', 'error'); }
+        };
+      }
+
       function decorate2() {
         const main = document.querySelector('main');
         if (!main) return;
@@ -5569,6 +5715,7 @@
         if (isCashier()) { if (activeSectionId === 'invoices') add('inv-search', '🔎 بحث في الفواتير', invoiceSearchTool); return; }
         if (activeSectionId === 'repairs') add('stg-btn', '🧭 مراحل التذاكر', stagesTimeline);
         if (activeSectionId === 'customers') add('impc-btn', '📇 استيراد عملاء (جهات اتصال / CSV)', importCustomersTool);
+        if (activeSectionId === 'employees') add('comm-btn', '💵 عمولات الموظفين', commissionTool);
         if (activeSectionId === 'employees') add('pay-btn', '💰 كشف مرتبات الشهر', payrollTool);
         if (activeSectionId === 'accounting') add('recur-btn', '🔁 المصروفات المتكررة', recurringTool);
         if (activeSectionId === 'daily-movement') add('mv-btn', '🔎 بحث وتصدير الحركة', movementTool);
@@ -6330,6 +6477,7 @@
             if (pay.netPayable <= 0) return;
             requestPinOrRun('editBalance', `صرف راتب ${emp.fullName}`, () => {
               emp.paidSalaryAmount = Number(((Number(emp.paidSalaryAmount) || 0) + pay.netPayable).toFixed(2));
+              markCommissionsPaid(emp.id);
               appState.payrollTransactions.unshift({
                 id: 'pay-' + Date.now(),
                 date: nowStamp().slice(0, 10),
@@ -6984,6 +7132,12 @@
           <input id="sh-addr" class="erp-input" placeholder="العنوان" value="${escapeHtml(appState.meta.address || '')}">
           <label class="block text-xs font-bold">لوجو المحل (اختياري)<input type="file" id="sh-logo" accept="image/*" class="erp-input"></label>
           <button type="button" id="sh-logo-clear" class="btn-3d w-full">استخدام اللوجو الافتراضي</button>
+          <p class="text-xs">${buildLabel()}</p>
+          <label class="flex justify-between text-sm font-bold">تفعيل ضريبة القيمة المضافة (الأسعار شاملة الضريبة)<input type="checkbox" id="sh-vat" ${safeStorageGet('bs_vat') === 'on' ? 'checked' : ''}></label>
+          <label class="text-xs font-bold">نسبة الضريبة %<input id="sh-vatr" type="number" step="any" class="erp-input" value="${safeStorageGet('bs_vat_rate') || 14}"></label>
+          <input id="sh-tax" class="erp-input" placeholder="الرقم الضريبي (يظهر على الفاتورة)" value="${escapeHtml(appState.meta.taxNo || '')}">
+          <p class="text-xs">الضريبة على المبيعات، وعلى العمولة بس في الشحن والمحافظ. راجع محاسبك قبل الاعتماد على النسبة.</p>
+          <button type="button" id="sh-enc" class="btn-3d w-full">🔐 نسخة احتياطية مشفرة</button><button type="button" id="sh-res" class="btn-3d w-full">♻ استرجاع نسخة مشفرة</button>
           <input id="sh-def" class="erp-input" placeholder="اسم العميل الافتراضي للبيع النقدي" value="${escapeHtml(safeStorageGet('bs_defcust') || '')}">
           <label class="block text-xs font-bold">مقاس ورق الطباعة<select id="sh-paper" class="erp-input">${opts([['a4', 'A4'], ['a5', 'A5'], ['80mm', 'رول 80mm']], safeStorageGet('bs_paper') || 'a4')}</select></label>
           <label class="flex justify-between text-sm font-bold">طلب PIN لدخول الإعدادات<input type="checkbox" id="sh-pin" ${safeStorageGet('bs_setpin') !== 'off' ? 'checked' : ''}></label>
@@ -7032,6 +7186,11 @@
           card.replaceWith(d);
         });
         mount.querySelector('#sh-addr').addEventListener('change', e => { appState.meta.address = e.target.value.trim(); persistState(appState, false); });
+        mount.querySelector('#sh-vat').addEventListener('change', e => safeStorageSet('bs_vat', e.target.checked ? 'on' : 'off'));
+        mount.querySelector('#sh-vatr').addEventListener('change', e => safeStorageSet('bs_vat_rate', e.target.value));
+        mount.querySelector('#sh-tax').addEventListener('change', e => { appState.meta.taxNo = e.target.value.trim(); persistState(appState, false); });
+        mount.querySelector('#sh-enc').addEventListener('click', encryptedBackup);
+        mount.querySelector('#sh-res').addEventListener('click', restoreEncryptedTool);
         mount.querySelector('#sh-def').addEventListener('change', e => safeStorageSet('bs_defcust', e.target.value.trim()));
         mount.querySelector('#sh-paper').addEventListener('change', e => safeStorageSet('bs_paper', e.target.value));
         mount.querySelector('#sh-pin').addEventListener('change', e => safeStorageSet('bs_setpin', e.target.checked ? 'on' : 'off'));
@@ -7526,6 +7685,7 @@
         });
 
         applyUiPrefs();
+        { const lf = document.querySelector('.lg-foot'); if (lf) lf.insertAdjacentHTML('beforeend', '<br>' + buildLabel()); }
         mountFab();
         refreshSetup();
         document.getElementById('btn-biometric-login').addEventListener('click', biometricLogin);
