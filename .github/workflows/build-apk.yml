@@ -29,10 +29,18 @@ jobs:
         with:
           packages: 'platform-tools'
 
+      - name: Smoke tests
+        if: ${{ hashFiles('tests/smoke_test.py') != '' && !contains(github.event.head_commit.message, 'skip-tests') }}
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/smoke_test.py
+
       - name: Prepare Web Assets and Capacitor Android Project
         run: |
           mkdir -p android-src/www
           cp index.html manifest.json sw.js logo.png icon-512.png icon-192.png apple-touch-icon.png favicon.png icon.svg android-src/www/
+          sed -i "s/__BUILD__/2.${GITHUB_RUN_NUMBER}/g" android-src/www/index.html
           cd android-src
           npm init -y
           npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
