@@ -784,6 +784,7 @@
 
     .nav-group{margin:12px 8px 4px;font-size:.72rem;font-weight:900;letter-spacing:.04em;color:var(--text-muted);text-transform:uppercase}
     .sidebar-drawer,.voice-drawer{background:var(--bg-canvas)!important}
+    body.cart-on main{padding-bottom:110px!important}
 </style>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJiIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMWUyYTVhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjE4Ii8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmUyOWEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTIiIGZpbGw9InVybCgjYikiLz4KPGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE4IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik0yMDYgMTEyYTcwIDcwIDAgMCAxIDEwMCAwIi8+PHBhdGggZD0iTTE3MiA4MGExMTggMTE4IDAgMCAxIDE2OCAwIi8+PC9nPgo8cmVjdCB4PSI4NCIgeT0iMTUwIiB3aWR0aD0iMzQ0IiBoZWlnaHQ9IjIzMCIgcng9IjI4IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZykiIHN0cm9rZS13aWR0aD0iMjQiLz4KPHBhdGggZD0iTTIyMCAzODRoNzJsMTQgNDZoLTEwMHoiIGZpbGw9InVybCgjZykiLz48cmVjdCB4PSIxNjAiIHk9IjQyNCIgd2lkdGg9IjE5MiIgaGVpZ2h0PSIyNCIgcng9IjEyIiBmaWxsPSJ1cmwoI2cpIi8+Cjx0ZXh0IHg9IjI1NiIgeT0iMzE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSIxNTAiIGZpbGw9InVybCgjZykiPkJTPC90ZXh0Pgo8L3N2Zz4=">
 </head>
@@ -1538,7 +1539,7 @@
         rec.empId = e.id;
         rec.by = e.fullName;
         const c = commCfg(e), isFee = ['machines', 'wallets'].includes(rec.sourceTab);
-        const base = isFee ? Number(rec.fee) || 0 : c.base === 'profit' ? (Number(rec.total) || 0) - (Number(rec.costTotal) || 0) : Number(rec.total) || 0;
+        const base = isFee ? Number(rec.fee) || 0 : c.base === 'profit' ? (Number(rec.total) || 0) - (Number(rec.costTotal) || 0) : (Number(rec.total) || 0) - (Number(rec.opsPrincipal) || 0);
         const amount = c.type === 'pct' ? base * c.pct / 100 : c.type === 'fixed' && base > 0 ? c.fixed : 0;
         e.salesTotal = Number(((Number(e.salesTotal) || 0) + (Number(rec.total) || 0)).toFixed(2));
         if (amount > 0) {
@@ -1551,7 +1552,7 @@
       function applyVat(rec) {
         if (safeStorageGet('bs_vat') !== 'on' || rec.sourceTab === 'customers') return;
         const r = Number(safeStorageGet('bs_vat_rate') || 14);
-        const base = ['machines', 'wallets'].includes(rec.sourceTab) ? Number(rec.fee) || 0 : Number(rec.total) || 0;
+        const base = ['machines', 'wallets'].includes(rec.sourceTab) ? Number(rec.fee) || 0 : (Number(rec.total) || 0) - (Number(rec.opsPrincipal) || 0);
         rec.vatRate = r;
         rec.vat = Number((base * r / (100 + r)).toFixed(2));
       }
@@ -1568,6 +1569,7 @@
         prevBalance = 0,
         costTotal = 0,
         items = [],
+        opsPrincipal = 0,
         sourceTab = 'pos'
       }) {
         try {
@@ -1606,6 +1608,7 @@
             remaining: Number((paymentMethod === 'آجل' ? computedTotal - computedPaid : computedRemaining).toFixed(2)),
             prevBalance: Number(Math.max(0, safeNum(prevBalance, 0)).toFixed(2)),
             costTotal: Number(Math.max(0, safeNum(costTotal, 0)).toFixed(2)),
+            opsPrincipal: Number(opsPrincipal) || 0,
             sourceTab: String(sourceTab || 'pos'),
             items: Array.isArray(items) && items.length ? items : [{ name: 'عملية خدمة', qty: 1, unitPrice: computedTotal, cost: 0 }]
           };
@@ -2654,7 +2657,7 @@
         document.body.classList.toggle('cashier', isCashier());
         document.body.classList.add('ready');
         document.body.dataset.tab = activeSectionId;
-        setTimeout(() => { checkRecurring(); groupNav(); applyDayLock(); runAutoFees(); decorate(); decorate2(); enhancePos(); drawCartBar(); }, 50);
+        setTimeout(() => { injectOpButtons(); checkRecurring(); groupNav(); applyDayLock(); runAutoFees(); decorate(); decorate2(); enhancePos(); drawCartBar(); }, 50);
         try { snapshots(); } catch (err) { /* ignore */ }
         if (isCashier() && !allowedTabs().includes(activeSectionId)) activeSectionId = allowedTabs()[0] || 'pos';
         if (!goingBack && lastTab && lastTab !== activeSectionId) navStack.push(lastTab);
@@ -3626,6 +3629,7 @@
         const labelText = customTitle ? `${srvName} — ${customTitle}` : `${srvName} (${opName})`;
         const refText = (referenceNo || '').trim() || 'بدون رقم مرجعي';
 
+        const totalPaid = Number((amt + srvFee).toFixed(2));
         const onCredit = settlementMethod === 'آجل';
         const debtor = onCredit ? askCustomer(totalPaid) : '';
         if (onCredit && !debtor) return null;
@@ -3643,7 +3647,6 @@
           return null;
         }
 
-        const totalPaid = Number((amt + srvFee).toFixed(2));
         const inv = createInvoiceRecord({
           customerName: debtor || `${mach.name} • ${opName} (${refText})`,
           paymentMethod: settlementMethod,
@@ -4095,8 +4098,8 @@
             type: mode === 'cashout' ? 'سحب محفظة' : 'تحويل محفظة',
             source: w.name,
             description: `${mode === 'cashout' ? 'سحب' : 'تحويل'} ${formatEGP(amt)} (عمولة ${formatEGP(fee)}) • فاتورة ${inv ? inv.number : ''}`,
-            amount: total,
-            direction: 'in',
+            amount: mode === 'cashout' ? Math.max(0, amt - fee) : total,
+            direction: mode === 'cashout' ? 'out' : 'in',
             attributeStaff: true,
             staffKind: 'wallet',
             tabId: 'wallets'
@@ -4965,6 +4968,39 @@
       const bundlesList = () => (appState.bundles || (appState.bundles = []));
       const itemPrice = it => wholesaleMode && it.wholesale > 0 ? it.wholesale : it.price;
       const cartTotal = () => cart.reduce((t, it) => t + itemPrice(it) * it.qty, 0);
+      const isOpLine = it => it.kind === 'mach' || it.kind === 'wal';
+      function addOpToCart(line) {
+        cart.push({ ...line, key: 'op-' + Date.now() + Math.random().toString(36).slice(2, 4), qty: 1, wholesale: 0 });
+        drawCartBar();
+        showToast('اتضافت العملية للسلة (هتتنفذ عند إتمام الفاتورة)', 'success');
+      }
+      function injectOpButtons() {
+        const mf = document.getElementById('machine-op-form'), wf = document.getElementById('wallet-op-form');
+        [[mf, 'mach'], [wf, 'wal']].forEach(([f, kind]) => {
+          if (!f || f.querySelector('.add-op-cart')) return;
+          const sub = f.querySelector('button[type=submit]');
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-3d add-op-cart w-full';
+          b.style.cssText = 'margin-top:8px;min-height:48px;font-weight:900';
+          b.textContent = '➕ أضف للسلة (مع باقي الفاتورة)';
+          b.onclick = () => {
+            const val = id => (document.getElementById(id) || {}).value || '';
+            if (kind === 'mach') {
+              const mach = appState.chargeMachines.find(m => m.id === selectedMachineId), amt = num(val('mach-amt-inp')), fee = Math.max(0, num(val('mach-fee-inp')));
+              if (!mach || amt <= 0) { showToast('اكتب مبلغ صحيح', 'error'); return; }
+              const ref = val('mach-ref-inp').trim();
+              addOpToCart({ kind: 'mach', name: `${selectedMachineServiceType} ${selectedMachineOperator}${ref ? ' ' + ref : ''}`, price: amt + fee, cost: amt, op: { machineId: mach.id, operator: selectedMachineOperator, serviceType: selectedMachineServiceType, ref, amount: amt, fee } });
+            } else {
+              const w = appState.wallets.find(x => x.id === val('w-op-select')) || appState.wallets[0], mode = val('w-op-mode'), amt = num(val('w-op-amt')), fee = Math.max(0, num(val('w-op-fee')));
+              if (mode === 'cashout') { showToast('السحب بيتنفذ فوري بس (فلوس بتخرج من الدرج)', 'warning'); return; }
+              if (!w || amt <= 0) { showToast('اكتب مبلغ صحيح', 'error'); return; }
+              addOpToCart({ kind: 'wal', name: `تحويل ${w.name}`, price: amt + fee, cost: amt, op: { walletId: w.id, amount: amt, fee } });
+            }
+          };
+          if (sub) sub.after(b); else f.appendChild(b);
+        });
+      }
 
       function addToCart(uid) {
         let it = null;
@@ -4987,8 +5023,9 @@
       function drawCartBar() {
         let bar = document.getElementById('cart-bar');
         if (!bar) { bar = document.createElement('button'); bar.type = 'button'; bar.id = 'cart-bar'; bar.onclick = cartModal; document.body.appendChild(bar); }
-        const show = cart.length && activeSectionId === 'pos';
+        const show = cart.length && ['pos', 'machines', 'wallets'].includes(activeSectionId);
         bar.style.display = show ? 'flex' : 'none';
+        document.body.classList.toggle('cart-on', !!show);
         if (show) bar.innerHTML = `<span>🛒 ${cart.reduce((t, x) => t + x.qty, 0)} قطعة</span><b>${formatEGP(cartTotal())}</b><span>عرض السلة ›</span>`;
       }
 
@@ -4997,8 +5034,8 @@
         const draw = () => {
           m.className = '';
           m.innerHTML = `<div class="sheet"><h3>السلة</h3>
-            ${cart.map((it, i) => `<div class="cart-row"><div><b>${escapeHtml(it.name)}</b><button type="button" class="link" data-p="${i}">${formatEGP(itemPrice(it))} ✎</button></div>
-              <div class="stepper2"><button type="button" data-m="${i}">−</button><b>${it.qty}</b><button type="button" data-a="${i}">+</button><button type="button" data-d="${i}" style="color:#f87171">✕</button></div></div>`).join('') || '<p>السلة فاضية</p>'}
+            ${cart.map((it, i) => `<div class="cart-row"><div><b>${escapeHtml(it.name)}</b>${isOpLine(it) ? `<small>${formatEGP(it.op.amount)} + عمولة ${formatEGP(it.op.fee)} = ${formatEGP(it.price)}</small>` : `<button type="button" class="link" data-p="${i}">${formatEGP(itemPrice(it))} ✎</button>`}</div>
+              <div class="stepper2">${isOpLine(it) ? '' : `<button type="button" data-m="${i}">−</button><b>${it.qty}</b><button type="button" data-a="${i}">+</button>`}<button type="button" data-d="${i}" style="color:#f87171">✕</button></div></div>`).join('') || '<p>السلة فاضية</p>'}
             ${appState.inventory.some(p => num(p.wholesale) > 0 && num(p.wholesale) !== num(p.price)) ? `<label class="flex justify-between text-sm font-bold">بيع بسعر الجملة<input type="checkbox" id="c-whole" ${wholesaleMode ? 'checked' : ''}></label>` : ''}
             ${sellerSelect()}
             <input id="c-disc" type="number" inputmode="decimal" class="erp-input" placeholder="خصم على الفاتورة (اختياري)">
@@ -5039,6 +5076,15 @@
               if (it.kind === 'inv' && it.qty > num((appState.inventory.find(p => p.id === it.ref) || {}).stock)) { showToast(`الكمية المتاحة من ${it.name} أقل من المطلوب`, 'error'); return; }
               if (it.kind === 'bun' && (bundlesList().find(b => b.id === it.ref) || { items: [] }).items.some(c => num((appState.inventory.find(p => p.id === c.id) || {}).stock) < c.qty * it.qty)) { showToast(`مكونات ${it.name} غير كافية`, 'error'); return; }
             }
+            const need = {};
+            for (const it of cart.filter(isOpLine)) {
+              const k = (it.kind === 'mach' ? 'm:' + it.op.machineId : 'w:' + it.op.walletId);
+              need[k] = (need[k] || 0) + it.op.amount;
+              const h = it.kind === 'mach' ? appState.chargeMachines.find(x => x.id === it.op.machineId) : appState.wallets.find(x => x.id === it.op.walletId);
+              if (!h || need[k] > num(h.balance)) { showToast(`رصيد ${h ? h.name : 'الحساب'} لا يكفي للعمليات في السلة`, 'error'); return; }
+              if (it.kind === 'mach' && num(h.monthlyLimit) > 0 && num(h.usedMonthly) + need[k] > num(h.monthlyLimit)) { showToast(`تجاوز الحد الشهري لـ ${h.name}`, 'error'); return; }
+              if (it.kind === 'wal' && num(h.dailyLimit) > 0 && num(h.usedToday) + need[k] > num(h.dailyLimit)) { showToast(`تجاوز الحد اليومي لـ ${h.name}`, 'error'); return; }
+            }
             const serials = [];
             for (const it of cart) {
               const p = it.kind === 'inv' ? appState.inventory.find(x => x.id === it.ref) : null;
@@ -5050,12 +5096,18 @@
                 serials.push({ p, sn });
               }
             }
-            const sub = cartTotal(), cost = cart.reduce((t, it) => t + it.cost * it.qty, 0);
-            const inv = createInvoiceRecord({ customerName: who || safeStorageGet('bs_defcust') || 'عميل نقدي', paymentMethod: remaining > 0 ? 'آجل' : 'نقدي', subtotal: sub, discount: disc, total: tot, paid, remaining, costTotal: cost, sourceTab: 'pos',
+            const sub = cartTotal(), cost = cart.reduce((t, it) => t + it.cost * it.qty, 0), opsPrincipal = cart.filter(isOpLine).reduce((t, it) => t + it.op.amount, 0), opsFee = cart.filter(isOpLine).reduce((t, it) => t + it.op.fee, 0);
+            const inv = createInvoiceRecord({ customerName: who || safeStorageGet('bs_defcust') || 'عميل نقدي', paymentMethod: remaining > 0 ? 'آجل' : 'نقدي', subtotal: sub, discount: disc, total: tot, paid, remaining, costTotal: cost, opsPrincipal, fee: opsFee, sourceTab: 'pos',
               items: cart.map(it => ({ name: `${it.name} × ${it.qty}`, qty: it.qty, unitPrice: itemPrice(it), cost: it.cost })) });
             serials.forEach(({ p, sn }) => (appState.warranties || (appState.warranties = [])).unshift({ id: 'wr-' + Date.now() + Math.random().toString(36).slice(2, 5), product: p.name, serial: sn, customer: who || 'عميل', phone: '', months: num(p.warrantyMonths) || 12, start: nowStamp().slice(0, 10) }));
+            cart.filter(isOpLine).forEach(it => {
+              const reason = `${it.name} • فاتورة ${inv ? inv.number : ''}`;
+              if (it.kind === 'mach') adjustMachineBalance({ machineId: it.op.machineId, deltaBalance: -it.op.amount, usedDelta: it.op.amount, incrementOps: true, reason, sourceTab: 'machines' });
+              else adjustWalletBalance({ walletId: it.op.walletId, deltaBalance: -it.op.amount, usedTodayDelta: it.op.amount, incrementOps: true, reason, sourceTab: 'wallets' });
+            });
             cart.forEach(it => {
               if (it.kind === 'inv') { const p = appState.inventory.find(x => x.id === it.ref); p.stock = num(p.stock) - it.qty; p.soldCount = num(p.soldCount) + it.qty; }
+              else if (isOpLine(it)) { /* اتنفذت فوق */ }
               else if (it.kind === 'srv') { const sv = appState.servicesCatalog.find(x => x.id === it.ref); sv.opsCount = num(sv.opsCount) + it.qty; sv.revenue = num(sv.revenue) + itemPrice(it) * it.qty; }
               else (bundlesList().find(b => b.id === it.ref) || { items: [] }).items.forEach(c => { const p = appState.inventory.find(x => x.id === c.id); if (p) { p.stock = num(p.stock) - c.qty * it.qty; p.soldCount = num(p.soldCount) + c.qty * it.qty; } });
             });
