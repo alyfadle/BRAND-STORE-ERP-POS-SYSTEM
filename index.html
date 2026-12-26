@@ -796,6 +796,7 @@
     <div class="lg-card">
       <div class="lg-tabs"><button type="button" data-auth-tab="password" style="background:var(--accent-primary);color:var(--accent-contrast)">كلمة المرور</button><button type="button" data-auth-tab="pin" style="background:transparent;color:var(--text-secondary)">رمز PIN</button><button type="button" data-auth-tab="biometric" style="background:transparent;color:var(--text-secondary)">البصمة</button></div>
       <form id="login-password-form" class="lg-form">
+        <label>المستخدم<select id="login-user-pick" class="erp-input"></select></label>
         <label>اسم المستخدم<input id="login-username" type="text" class="erp-input" value="admin" autocomplete="username" required></label>
         <label>كلمة المرور<input id="login-password" type="password" class="erp-input" placeholder="••••••" required></label>
         <div id="setup-box" class="hidden"><p>أول تشغيل: اختر كلمة مرور (6 على الأقل) ورمز PIN.</p>
@@ -2602,7 +2603,13 @@
       const native = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       const plugin = n => window.Capacitor.Plugins[n];
       const pluginLike = re => { const P = (window.Capacitor && window.Capacitor.Plugins) || {}; const k = Object.keys(P).find(x => re.test(x)); return k ? P[k] : null; };
-      const isCashier = () => !!(appState.session.user && appState.session.user.username !== 'admin');
+      const loginUser = () => { const u = appState.session.user; return u ? appState.settings.security.users.find(x => x.username === u.username) || u : null; };
+      const isAdminUser = () => { const u = loginUser(); return !!u && (u.username === 'admin' || u.role === 'مدير'); };
+      const isCashier = () => !!appState.session.user && !isAdminUser();
+      const managerPinOk = pin => !!pin && appState.settings.security.users.some(u => (u.username === 'admin' || u.role === 'مدير') && String(u.pin) === String(pin).trim());
+      const ACTIONS = [['add_edit', 'إضافة وتعديل البيانات'], ['delete', 'الحذف'], ['discount', 'خصم على الفاتورة'], ['price_edit', 'تعديل سعر الصنف في السلة'], ['credit_sale', 'البيع الآجل'], ['machine_ops', 'عمليات الشحن والمحافظ'], ['returns', 'المرتجعات'], ['close_day', 'قفل اليوم'], ['cash_ops', 'الخزينة والدرج'], ['view_profit', 'رؤية الأرباح والأرصدة']];
+      const DEFAULT_ACTIONS = ['credit_sale', 'machine_ops', 'close_day'];
+      const can = flag => { if (!isCashier()) return true; const u = loginUser(); return (Array.isArray(u && u.actions) ? u.actions : DEFAULT_ACTIONS).includes(flag); };
       const CASHIER_TABS = ['pos', 'services', 'machines', 'wallets', 'customers', 'repairs', 'invoices'];
       const allowedTabs = () => {
         const u = appState.session.user, full = appState.settings.security.users.find(x => u && x.username === u.username);
@@ -2641,7 +2648,7 @@
       let skipDayPrompt = false;
       document.addEventListener('click', e => {
         const b = e.target.closest && e.target.closest('#btn-exit-app');
-        if (!b || skipDayPrompt || dayStatus() !== 'ok') { if (b) skipDayPrompt = false; return; }
+        if (!b || skipDayPrompt || dayStatus() !== 'ok' || !can('close_day')) { if (b) skipDayPrompt = false; return; }
         e.preventDefault();
         e.stopImmediatePropagation();
         closeDayFlow({ exit: () => { skipDayPrompt = true; b.click(); showToast('اضغط خروج مرة تانية للتأكيد', 'warning'); } });
@@ -2651,7 +2658,7 @@
       // يُستدعى أول كل رسم: صلاحيات الكاشير وسجل الرجوع
       function guardTab() {
         if (activeSectionId === 'settings' && !isCashier() && safeStorageGet('bs_setpin') !== 'off' && Date.now() - settingsOkAt > 300000) {
-          if (prompt('اكتب PIN المدير لدخول الإعدادات') === appState.settings.security.users[0].pin) settingsOkAt = Date.now();
+          if (managerPinOk(prompt('اكتب PIN المدير لدخول الإعدادات'))) settingsOkAt = Date.now();
           else { showToast('PIN غير صحيح', 'error'); activeSectionId = 'dashboard'; }
         }
         document.body.classList.toggle('cashier', isCashier());
@@ -2696,7 +2703,7 @@
       }
 
       function clearDemoData() {
-        if (prompt('سيتم مسح كل الفواتير والأصناف والعملاء والأرصدة. اكتب PIN المدير للتأكيد') !== appState.settings.security.users[0].pin) return;
+        if (!managerPinOk(prompt('سيتم مسح كل الفواتير والأصناف والعملاء والأرصدة. اكتب PIN المدير للتأكيد'))) return;
         ['invoices', 'movements', 'expenses', 'repairs', 'customers', 'inventory', 'employees', 'attendanceLogs', 'payrollTransactions'].forEach(k => appState[k] = []);
         appState.wallets.forEach(w => w.balance = 0);
         appState.chargeMachines.forEach(m => m.balance = 0);
@@ -2718,7 +2725,7 @@
             activeSectionId = home;
             renderAppShell();
           } else {
-            if (dayStatus() === 'ok') closeDayFlow({ exit: () => plugin('App').exitApp() });
+            if (dayStatus() === 'ok' && can('close_day')) closeDayFlow({ exit: () => plugin('App').exitApp() });
             else if (Date.now() - lastBack < 2000) plugin('App').exitApp();
             else { lastBack = Date.now(); showToast('اسحب مرة تانية للخروج من البرنامج', 'warning'); }
           }
@@ -2770,10 +2777,13 @@
         box.querySelector('.fab-btn').addEventListener('click', () => {
           const gate = fn => () => { if (dayGate()) fn(); };
           const items = [['بيع جديد', gate(go('pos'))], ['كروت الفكة', gate(go('inventory'))], ['الضمان', gate(warrantyTool)], ['شحن رصيد', gate(go('machines'))], ['تحويل أو سحب', gate(go('wallets'))], ['استلام صيانة', gate(go('repairs'))]];
-          if (!isCashier()) items.push(['تسجيل مصروف', gate(go('accounting'))], ['الخزينة والدرج', cashTool]);
+          if (!isCashier()) items.push(['تسجيل مصروف', gate(go('accounting'))]);
+          if (can('cash_ops')) items.push(['الخزينة والدرج', cashTool]);
+          if (!isCashier()) items.push(['تقرير الموظفين', () => staffReportTool()]);
           items.push(['مطابقة الأرصدة', reconTool], ['تقرير اليوم', () => reportModal()], ['قفل اليوم', () => closeDayFlow()]);
           if (!isCashier()) items.push(['ملخص اليوم على واتساب', dailySummary]);
-          menu.replaceChildren(...items.map(([t, fn]) => {
+          const TABMAP = { 'بيع جديد': 'pos', 'كروت الفكة': 'inventory', 'شحن رصيد': 'machines', 'تحويل أو سحب': 'wallets', 'استلام صيانة': 'repairs', 'تسجيل مصروف': 'accounting' };
+          menu.replaceChildren(...items.filter(([t]) => !(isCashier() && TABMAP[t] && !allowedTabs().includes(TABMAP[t])) && !(t === 'قفل اليوم' && !can('close_day')) && !(['تقرير اليوم', 'مطابقة الأرصدة'].includes(t) && isCashier() && !can('view_profit'))).map(([t, fn]) => {
             const b = document.createElement('button');
             b.type = 'button';
             b.textContent = t;
@@ -2921,7 +2931,8 @@
         const alertsCard = isCashier() || !(lowBal + readyRep + lowStk + lateN) ? '' : `<div class="glass-card"><h3>تنبيهات</h3><div class="chips pos-chips" style="flex-wrap:wrap">${[[lowStk, 'نواقص مخزون', 'inventory'], [lateN, 'عملاء متأخرين', 'customers'], [lowBal, 'رصيد قليل', 'machines'], [readyRep, 'جاهز للتسليم', 'repairs']].filter(x => x[0]).map(([n, t, id]) => `<button type="button" data-jump-tab="${id}">${n} ${t}</button>`).join('')}</div></div>`;
         const budget = Number(safeStorageGet('bs_budget')) || 0, mExp = sum(appState.expenses.filter(e => day(e).startsWith(bizOf().slice(0, 7))), e => e.amount);
         const budgetCard = isCashier() || !budget ? '' : `<div class="glass-card"><h3>ميزانية المصروفات</h3><div class="home-row"><span>${money(mExp)} من ${money(budget)}</span><b style="color:${mExp > budget ? '#f87171' : 'inherit'}">${Math.round(mExp / budget * 100)}%</b></div><div class="split"><i style="width:${Math.min(100, mExp / budget * 100)}%;background:${mExp > budget ? '#f87171' : 'var(--accent-primary)'}"></i></div></div>`;
-        const moneyCard = isCashier() ? '' : `<div class="glass-card all-money"><small>كل فلوسك</small><strong>${money(total)}</strong>
+        const hideMoney = isCashier() && !can('view_profit');
+        const moneyCard = hideMoney ? '' : `<div class="glass-card all-money"><small>كل فلوسك</small><strong>${money(total)}</strong>
           <div class="split">${parts.map(p => `<i style="width:${Math.max(0, p[1]) / base * 100}%;background:${p[2]}"></i>`).join('')}</div>
           ${parts.map(p => `<div class="home-row"><span><em style="background:${p[2]}"></em>${p[0]}</span><b>${money(p[1])}</b></div>`).join('')}</div>`;
 
@@ -2943,13 +2954,13 @@
         })();
         const blocks = {
           chart: `${chartTop}`,
-          kpis: `<div class="home-stats">${kpis.map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>`,
+          kpis: `<div class="home-stats">${(hideMoney ? kpis.filter(k => !['صافي الربح', 'آجل العملاء', 'قيمة المخزون'].includes(k[0])) : kpis).map(([t, v]) => `<div class="glass-card" data-jump-tab="${({ 'آجل العملاء': 'customers', 'المحافظ': 'wallets', 'مكن الشحن': 'machines', 'قيمة المخزون': 'inventory', 'عدد الفواتير': 'invoices', 'متوسط الفاتورة': 'invoices' })[t] || 'accounting'}"><small>${t}</small><b>${v}</b></div>`).join('')}</div>`,
           money: `${moneyCard}`,
           alerts: `${alertsCard}`,
           budget: `${budgetCard}`,
           low: `${low.length ? `<div class="glass-card low"><h3>رصيد قليل</h3>${low.map(x => `<div class="home-row"><span>${escapeHtml(x.name)}</span><b>${money(x.balance)}</b></div>`).join('')}</div>` : ''}`,
           late: `${appState.customers.some(isLate) ? `<div class="glass-card low"><h3>آجل متأخر</h3>${appState.customers.filter(isLate).slice(0, 5).map(c => `<button type="button" class="home-row late" data-cust="${escapeHtml(c.id)}"><span>${escapeHtml(c.name)}</span><b>${money(c.creditBalance)}</b></button>`).join('')}</div>` : ''}`,
-          profitBy: `${isCashier() ? '' : bars('ربح كل قسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', ['machines', 'wallets'].includes(v.sourceTab) ? Number(v.fee) || 0 : (Number(v.total) || 0) - (Number(v.costTotal) || 0)])), money)}`,
+          profitBy: `${hideMoney ? '' : bars('ربح كل قسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', ['machines', 'wallets'].includes(v.sourceTab) ? Number(v.fee) || 0 : (Number(v.total) || 0) - (Number(v.costTotal) || 0)])), money)}`,
           target: `${target ? `<div class="glass-card"><h3>هدف الشهر</h3><div class="home-row"><span>${money(monthSales)} من ${money(target)}</span><b>${Math.min(100, Math.round(monthSales / target * 100))}%</b></div><div class="split"><i style="width:${Math.min(100, monthSales / target * 100)}%;background:var(--accent-primary)"></i></div></div>` : ''}`,
           top: `${bars('الأكثر مبيعاً', group(inv.flatMap(v => (v.items || []).map(it => [it.name, (Number(it.unitPrice) || 0) * (Number(it.qty) || 1)]))), money)}`,
           bySource: `${bars('المبيعات حسب القسم', group(inv.map(v => [names[v.sourceTab] || v.sourceTab || 'أخرى', Number(v.total) || 0])), money)}`,
@@ -4332,7 +4343,7 @@
         const draw = () => {
           m.className = '';
           m.innerHTML = `<div class="sheet"><h3>إدارة ${cfg.title}</h3>${cfg.add ? '<button type="button" class="lg-main" data-new>+ جديد</button>' : ''}
-            ${cfg.list().map((x, i) => `<div class="home-row"><span>${escapeHtml(cfg.label(x))}</span><span><button type="button" class="btn-3d" data-e="${i}">تعديل</button> <button type="button" class="btn-3d" data-d="${i}" style="color:#f87171">حذف</button></span></div>`).join('') || '<p>لا يوجد</p>'}
+            ${cfg.list().map((x, i) => `<div class="home-row"><span>${escapeHtml(cfg.label(x))}</span><span><button type="button" class="btn-3d" data-e="${i}">تعديل</button> ${can('delete') ? `<button type="button" class="btn-3d" data-d="${i}" style="color:#f87171">حذف</button>` : ''}</span></div>`).join('') || '<p>لا يوجد</p>'}
             <button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
           m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
           if (cfg.add) m.querySelector('[data-new]').onclick = () => form(cfg.add(), true);
@@ -4372,8 +4383,8 @@
       function decorate() {
         const main = document.querySelector('main');
         const kind = ({ inventory: 'inventory', wallets: 'wallets', machines: 'machines', employees: 'employees', repairs: 'repairs', services: 'servicesCatalog', accounting: 'expenses' })[activeSectionId];
-        if (!main || !kind || isCashier() && !['repairs', 'services'].includes(activeSectionId) && !['wallets', 'machines'].includes(activeSectionId) || document.getElementById('manage-btn')) return;
-        if (isCashier()) return;
+        if (!main || !kind || isCashier() && !can('add_edit') || document.getElementById('manage-btn')) return;
+        if (isCashier() && !can('add_edit')) return;
         const b = document.createElement('button');
         b.type = 'button';
         b.id = 'manage-btn';
@@ -4392,7 +4403,7 @@
           r.onclick = repairTool;
           main.prepend(r);
         }
-        if (activeSectionId === 'wallets') {
+        if (activeSectionId === 'wallets' && !isCashier()) {
           const t = document.createElement('button');
           t.type = 'button';
           t.className = 'btn-3d';
@@ -4414,6 +4425,7 @@
       // شاشة تأكيد قبل أي شحن أو تحويل
       document.addEventListener('submit', e => {
         const f = e.target;
+        if (['machine-op-form', 'wallet-op-form'].includes(f.id) && !can('machine_ops')) { e.preventDefault(); e.stopImmediatePropagation(); showToast('مفيش صلاحية لعمليات الشحن والمحافظ', 'error'); return; }
         if (!['machine-op-form', 'wallet-op-form'].includes(f.id) || f.dataset.ok) { if (f.dataset) delete f.dataset.ok; return; }
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -4736,7 +4748,8 @@
           m.className = '';
           m.innerHTML = `<div class="sheet"><h3>تقرير يوم ${dt}${saved ? ' (مقفول)' : r.live ? ' (جاري)' : ''}</h3>
             <input id="rp-date" type="date" class="erp-input" value="${dt}">${d.history.length ? `<div class="chips pos-chips">${d.history.slice(0, 7).map(h => `<button type="button" data-h="${h.date}">${h.date.slice(5)}</button>`).join('')}</div>` : ''}
-            ${reportHtml(r)}<button type="button" class="lg-main" data-share>مشاركة التقرير</button><button type="button" class="btn-3d" data-pdf>تصدير PDF</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+            ${reportHtml(r)}<button type="button" class="lg-main" data-share>مشاركة التقرير</button><button type="button" class="btn-3d" data-staff>تقرير الموظفين</button><button type="button" class="btn-3d" data-pdf>تصدير PDF</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-staff]').onclick = () => staffReportTool(dt);
           m.querySelector('[data-pdf]').onclick = () => exportPdf(reportText(r).split('\n'), `report-${dt}.pdf`);
           m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
           m.querySelector('#rp-date').onchange = e => e.target.value && show(e.target.value);
@@ -4747,6 +4760,7 @@
       }
 
       function closeDayFlow(opts = {}) {
+        if (!can('close_day')) { showToast('مفيش صلاحية لقفل اليوم، اطلب من المدير', 'error'); return; }
         const d = ensureDay();
         if (d.status !== 'open') { showToast('اليوم مقفول بالفعل', 'warning'); return; }
         const expected = drawerBal();
@@ -4815,9 +4829,9 @@
           'closed-ready': 'اليوم السابق مقفول. افتح يوم جديد عشان تبدأ العمليات.' }[st];
         card.innerHTML = `<h3>${st === 'stale' ? 'محتاج قفل اليوم القديم' : 'اليوم مقفول'}</h3><p>${msg}</p>`;
         const add = (t, fn, cls = 'lg-main') => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = t; b.onclick = fn; card.appendChild(b); };
-        if (st === 'stale') add('قفل اليوم القديم', () => closeDayFlow());
+        if (st === 'stale' && can('close_day')) add('قفل اليوم القديم', () => closeDayFlow());
         if (st === 'closed-ready') add('فتح يوم جديد', () => { const f = prompt('فكة تاخدها من الخزينة للدرج (اتركها 0 لو مفيش)', '0'); if (f !== null) openDayNow(f); });
-        if (st === 'closed-wait' && !isCashier()) add('إعادة فتح اليوم (للتصحيح)', () => { if (prompt('PIN المدير') === appState.settings.security.users[0].pin) { ensureDay().status = 'open'; persistState(appState, false); renderAppShell(); } else showToast('PIN غير صحيح', 'error'); }, 'btn-3d');
+        if (st === 'closed-wait' && !isCashier()) add('إعادة فتح اليوم (للتصحيح)', () => { if (managerPinOk(prompt('PIN المدير'))) { ensureDay().status = 'open'; persistState(appState, false); renderAppShell(); } else showToast('PIN غير صحيح', 'error'); }, 'btn-3d');
         add('عرض الرئيسية', () => { activeSectionId = 'dashboard'; renderAppShell(); }, 'btn-3d');
         return card;
       }
@@ -4931,10 +4945,24 @@
           who.setAttribute('list', 'pos-custs');
           who.after(dl);
         }
+        const submitBtn = document.getElementById('btn-pos-submit');
+        if (submitBtn && !document.getElementById('pos-op-cart')) {
+          const ob = document.createElement('button');
+          ob.type = 'button';
+          ob.id = 'pos-op-cart';
+          ob.className = 'btn-3d';
+          ob.style.cssText = 'width:100%;min-height:48px;font-weight:900;margin-bottom:8px;display:none';
+          ob.textContent = '➕ أضف للسلة (مع باقي الفاتورة)';
+          ob.onclick = posOpToCart;
+          submitBtn.parentNode.insertBefore(ob, submitBtn);
+          submitBtn.textContent = '⚡ تنفيذ فوري';
+        }
+        form.addEventListener('submit', e => { if ((lastPickUid.startsWith('mach-') || lastPickUid.startsWith('wal-')) && !can('machine_ops')) { e.preventDefault(); e.stopImmediatePropagation(); showToast('مفيش صلاحية لعمليات الشحن والمحافظ', 'error'); } }, true);
         const results = document.getElementById('pos-results-list');
         results.addEventListener('click', e => {
           const b = e.target.closest('[data-pick-pos]');
           const uid = b && b.getAttribute('data-pick-pos');
+          if (uid) { lastPickUid = uid; const ob = document.getElementById('pos-op-cart'); if (ob) ob.style.display = uid.startsWith('mach-') || uid.startsWith('wal-') ? '' : 'none'; }
           if (uid && (uid.startsWith('inv-') || uid.startsWith('srv-'))) { e.stopPropagation(); addToCart(uid); showToast('اتضاف للسلة', 'success'); }
         }, true);
         if (heldList().length && !document.getElementById('held-btn')) {
@@ -4977,7 +5005,7 @@
       function injectOpButtons() {
         const mf = document.getElementById('machine-op-form'), wf = document.getElementById('wallet-op-form');
         [[mf, 'mach'], [wf, 'wal']].forEach(([f, kind]) => {
-          if (!f || f.querySelector('.add-op-cart')) return;
+          if (!f || f.querySelector('.add-op-cart') || !can('machine_ops')) return;
           const sub = f.querySelector('button[type=submit]');
           const b = document.createElement('button');
           b.type = 'button';
@@ -5034,20 +5062,29 @@
         const draw = () => {
           m.className = '';
           m.innerHTML = `<div class="sheet"><h3>السلة</h3>
-            ${cart.map((it, i) => `<div class="cart-row"><div><b>${escapeHtml(it.name)}</b>${isOpLine(it) ? `<small>${formatEGP(it.op.amount)} + عمولة ${formatEGP(it.op.fee)} = ${formatEGP(it.price)}</small>` : `<button type="button" class="link" data-p="${i}">${formatEGP(itemPrice(it))} ✎</button>`}</div>
+            ${cart.map((it, i) => `<div class="cart-row"><div><b>${escapeHtml(it.name)}</b>${isOpLine(it) ? `<small>${formatEGP(it.op.amount)} + عمولة ${formatEGP(it.op.fee)} = ${formatEGP(it.price)}</small>` : (can('price_edit') ? `<button type="button" class="link" data-p="${i}">${formatEGP(itemPrice(it))} ✎</button>` : `<small>${formatEGP(itemPrice(it))}</small>`)}</div>
               <div class="stepper2">${isOpLine(it) ? '' : `<button type="button" data-m="${i}">−</button><b>${it.qty}</b><button type="button" data-a="${i}">+</button>`}<button type="button" data-d="${i}" style="color:#f87171">✕</button></div></div>`).join('') || '<p>السلة فاضية</p>'}
             ${appState.inventory.some(p => num(p.wholesale) > 0 && num(p.wholesale) !== num(p.price)) ? `<label class="flex justify-between text-sm font-bold">بيع بسعر الجملة<input type="checkbox" id="c-whole" ${wholesaleMode ? 'checked' : ''}></label>` : ''}
             ${sellerSelect()}
-            <input id="c-disc" type="number" inputmode="decimal" class="erp-input" placeholder="خصم على الفاتورة (اختياري)">
+            <div id="c-comm" class="text-xs" style="color:var(--accent-primary);font-weight:800"></div>
+            ${can('discount') ? '<input id="c-disc" type="number" inputmode="decimal" class="erp-input" placeholder="خصم على الفاتورة (اختياري)">' : '<input id="c-disc" type="hidden" value="0">'}
             <input id="c-who" class="erp-input" list="pos-custs" placeholder="اسم العميل (مطلوب لو في باقي)">
             <input id="c-paid" type="number" inputmode="decimal" class="erp-input" placeholder="المدفوع (سيبه فاضي = كامل)">
             <div class="home-row"><span>الإجمالي بعد الخصم</span><b id="c-total" style="font-size:1.5rem;color:var(--accent-primary)"></b></div>
             <button type="button" class="lg-main" data-ok>إتمام وإصدار الفاتورة</button><button type="button" class="btn-3d" data-hold>⏸ تعليق الفاتورة وإكمالها بعدين</button><button type="button" class="btn-3d" data-clear>تفريغ السلة</button><button type="button" class="btn-3d" data-x>رجوع للأصناف</button></div>`;
           const g = id => m.querySelector(id);
           const total = () => Math.max(0, cartTotal() - num(g('#c-disc').value));
-          const upd = () => { g('#c-total').textContent = formatEGP(total()); };
+          const upd = () => {
+            g('#c-total').textContent = formatEGP(total());
+            const e = sellerEmp(), box = g('#c-comm');
+            if (!e) { box.textContent = 'مفيش بائع مختار، فمفيش عمولة'; return; }
+            const c = commCfg(e), tot = total(), opsP = cart.filter(isOpLine).reduce((t, it) => t + it.op.amount, 0), cost = cart.reduce((t, it) => t + it.cost * it.qty, 0);
+            const base = c.base === 'profit' ? tot - cost : tot - opsP, amount = c.type === 'pct' ? base * c.pct / 100 : c.type === 'fixed' && base > 0 ? c.fixed : 0;
+            box.textContent = c.type === 'none' ? `${e.fullName}: مالوش عمولة (اضبطها من الموظفين ← عمولات)` : `عمولة ${e.fullName}: ${formatEGP(amount)} — ${c.type === 'pct' ? `${c.pct}% على ${c.base === 'profit' ? 'الربح' : 'المبيعات'} (${formatEGP(base)})` : `قيمة ثابتة ${formatEGP(c.fixed)} للفاتورة`}`;
+          };
           upd();
           g('#c-disc').oninput = upd;
+          m.querySelector('.seller-sel').addEventListener('change', () => setTimeout(upd, 0));
           if (g('#c-whole')) g('#c-whole').onchange = e => { wholesaleMode = e.target.checked; draw(); };
           m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const it = cart[b.dataset.m]; it.qty -= 1; if (it.qty <= 0) cart.splice(b.dataset.m, 1); drawCartBar(); draw(); });
           m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { cart[b.dataset.a].qty += 1; drawCartBar(); draw(); });
@@ -5071,6 +5108,7 @@
             const paid = g('#c-paid').value === '' ? tot : Math.min(tot, Math.max(0, num(g('#c-paid').value)));
             const remaining = Number((tot - paid).toFixed(2)), who = g('#c-who').value.trim();
             if (remaining > 0 && !who) { showToast('لازم اسم العميل لما فيه باقي', 'error'); return; }
+            if (remaining > 0 && !can('credit_sale')) { showToast('مفيش صلاحية للبيع الآجل', 'error'); return; }
             if (remaining > 0 && !creditOk(who, remaining)) return;
             for (const it of cart) {
               if (it.kind === 'inv' && it.qty > num((appState.inventory.find(p => p.id === it.ref) || {}).stock)) { showToast(`الكمية المتاحة من ${it.name} أقل من المطلوب`, 'error'); return; }
@@ -5755,6 +5793,66 @@
         };
       }
 
+      let lastPickUid = '';
+      function posOpToCart() {
+        const uid = lastPickUid, val = id => (document.getElementById(id) || {}).value || '';
+        if (!can('machine_ops')) { showToast('مفيش صلاحية لعمليات الشحن والمحافظ', 'error'); return; }
+        const amt = num(val('pos-amount-input')), fee = Math.max(0, num(val('pos-qty-or-fee-input')));
+        if (uid.startsWith('mach-')) {
+          const mach = appState.chargeMachines.find(m => uid.startsWith('mach-' + m.id + '-'));
+          if (!mach || amt <= 0) { showToast('اكتب مبلغ صحيح', 'error'); return; }
+          const rest = uid.slice(('mach-' + mach.id + '-').length), k = rest.indexOf('-'), op = rest.slice(0, k), srv = rest.slice(k + 1), ref = val('pos-customer-or-ref').trim();
+          addOpToCart({ kind: 'mach', name: `${srv} ${op}${ref ? ' ' + ref : ''}`, price: amt + fee, cost: amt, op: { machineId: mach.id, operator: op, serviceType: srv, ref, amount: amt, fee } });
+        } else if (uid.startsWith('wal-')) {
+          const w = appState.wallets.find(x => 'wal-' + x.id === uid);
+          if (val('pos-wallet-mode') === 'cashout') { showToast('السحب بيتنفذ فوري بس (فلوس بتخرج من الدرج)', 'warning'); return; }
+          if (!w || amt <= 0) { showToast('اكتب مبلغ صحيح', 'error'); return; }
+          addOpToCart({ kind: 'wal', name: `تحويل ${w.name}`, price: amt + fee, cost: amt, op: { walletId: w.id, amount: amt, fee } });
+        } else { showToast('الإضافة للسلة للشحن والمحافظ هنا. الأصناف بتتضاف بالضغط عليها', 'warning'); return; }
+        const form = document.getElementById('pos-execute-form');
+        if (form) form.classList.remove('open');
+      }
+
+      function staffReportTool(date) {
+        const m = custModalEl();
+        const draw = dt => {
+          const sum = (l, f) => l.reduce((t, x) => t + num(f(x)), 0);
+          const rows = appState.employees.filter(e => e.status !== 'inactive').map(e => {
+            const inv = appState.invoices.filter(v => bizOf(v.date) === dt && v.sourceTab !== 'customers' && (v.empId === e.id || v.by === e.fullName));
+            const coll = appState.invoices.filter(v => bizOf(v.date) === dt && v.sourceTab === 'customers' && v.by === e.fullName);
+            const comm = (appState.commissions || []).filter(c => c.empId === e.id && bizOf(c.date) === dt);
+            return { e, n: inv.length, sales: sum(inv, v => v.total), cash: sum(inv, v => v.paid) + sum(coll, v => v.paid || v.total), credit: sum(inv, v => v.remaining), fees: sum(inv, v => v.fee), commToday: sum(comm, c => c.amount), commDue: unpaidComm(e.id) };
+          });
+          const text = `${appState.meta.storeName}\nتقرير الموظفين ${dt}\n` + rows.map(r => `\n${r.e.fullName}\nفواتير: ${r.n} • مبيعات: ${formatEGP(r.sales)}\nنقدية استلمها: ${formatEGP(r.cash)} • آجل: ${formatEGP(r.credit)}\nعمولات الشحن والمحافظ: ${formatEGP(r.fees)}\nعمولته اليوم: ${formatEGP(r.commToday)} • مستحق إجمالي: ${formatEGP(r.commDue)}`).join('\n');
+          m.className = '';
+          m.innerHTML = `<div class="sheet"><h3>تقرير الموظفين</h3><input id="sr-d" type="date" class="erp-input" value="${dt}">
+            ${rows.map(r => `<div class="glass-card" style="padding:10px"><b>${escapeHtml(r.e.fullName)}</b>
+              <div class="home-row"><span>عدد الفواتير</span><b>${r.n}</b></div><div class="home-row"><span>المبيعات</span><b>${formatEGP(r.sales)}</b></div>
+              <div class="home-row"><span>نقدية استلمها</span><b>${formatEGP(r.cash)}</b></div><div class="home-row"><span>آجل أعطاه</span><b>${formatEGP(r.credit)}</b></div>
+              <div class="home-row"><span>عمولات الشحن والمحافظ</span><b>${formatEGP(r.fees)}</b></div>
+              <div class="home-row"><span>عمولته اليوم</span><b style="color:var(--accent-primary)">${formatEGP(r.commToday)}</b></div><div class="home-row"><span>عمولاته المستحقة (إجمالي)</span><b>${formatEGP(r.commDue)}</b></div></div>`).join('') || '<p>لا موظفين</p>'}
+            <p class="text-xs">النقدية دي مجموع اللي اتدفع على فواتيره، ومش بتخصم سحب المحافظ.</p>
+            <button type="button" class="lg-main" data-share>مشاركة</button><button type="button" class="btn-3d" data-pdf>تصدير PDF</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
+          m.querySelector('#sr-d').onchange = e => e.target.value && draw(e.target.value);
+          m.querySelector('[data-share]').onclick = () => { if (native()) plugin('Share').share({ text }).catch(() => {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); };
+          m.querySelector('[data-pdf]').onclick = () => exportPdf(text.split('\n'), `staff-${dt}.pdf`);
+        };
+        draw(date || ensureDay().date);
+      }
+
+      function accountingCashCard(main) {
+        if (document.getElementById('acc-cash')) return;
+        const card = document.createElement('div');
+        card.id = 'acc-cash';
+        card.className = 'glass-card';
+        card.innerHTML = `<h3>الدرج والخزينة</h3><div class="home-row"><span>الدرج (نقدية اليوم)</span><b>${formatEGP(drawerBal())}</b></div><div class="home-row"><span>الخزينة (المرحّل)</span><b>${formatEGP(vaultBal())}</b></div><div class="home-row"><span>إجمالي النقدية</span><b style="color:var(--accent-primary)">${formatEGP(cashTotal())}</b></div>
+          <div class="goods-bar"><button type="button" class="glass-card" data-k="cash">ترحيل / سحب / إيداع</button><button type="button" class="glass-card" data-k="close">قفل اليوم</button></div>`;
+        card.querySelector('[data-k="cash"]').onclick = cashTool;
+        card.querySelector('[data-k="close"]').onclick = () => closeDayFlow();
+        main.prepend(card);
+      }
+
       function decorate2() {
         const main = document.querySelector('main');
         if (!main) return;
@@ -5764,9 +5862,12 @@
           add('trf-btn', '🔁 تحويل رصيد بين الحسابات', () => transferTool(activeSectionId));
           add('rec-btn', '✅ مطابقة الأرصدة', reconTool);
         }
-        if (isCashier()) { if (activeSectionId === 'invoices') add('inv-search', '🔎 بحث في الفواتير', invoiceSearchTool); return; }
+        if (isCashier() && activeSectionId === 'accounting' && can('view_profit')) accountingCashCard(main);
+        if (isCashier()) { if (activeSectionId === 'invoices') { add('inv-search', '🔎 بحث في الفواتير', invoiceSearchTool); if (can('returns')) add('inv-return', '↩ مرتجع / إلغاء فاتورة', returnTool); } return; }
         if (activeSectionId === 'repairs') add('stg-btn', '🧭 مراحل التذاكر', stagesTimeline);
         if (activeSectionId === 'customers') add('impc-btn', '📇 استيراد عملاء (جهات اتصال / CSV)', importCustomersTool);
+        if (activeSectionId === 'accounting') accountingCashCard(main);
+        if (activeSectionId === 'employees') add('staff-btn', '📋 تقرير الموظفين (فلوسهم وعمولاتهم)', () => staffReportTool());
         if (activeSectionId === 'employees') add('comm-btn', '💵 عمولات الموظفين', commissionTool);
         if (activeSectionId === 'employees') add('pay-btn', '💰 كشف مرتبات الشهر', payrollTool);
         if (activeSectionId === 'accounting') add('recur-btn', '🔁 المصروفات المتكررة', recurringTool);
@@ -5799,7 +5900,8 @@
         const users = appState.settings.security.users;
         const box = document.createElement('div');
         box.className = 'glass-card space-y-3';
-        box.innerHTML = `<h3>المستخدمون والصلاحيات</h3>${users.map((u, i) => `<div class="home-row"><span>${escapeHtml(u.fullName || u.username)} (${escapeHtml(u.username)})</span>${i > 0 ? `<span><button type="button" class="btn-3d" data-perm="${i}">صلاحيات</button> ${i > 1 ? `<button type="button" class="btn-3d" data-del="${i}" style="color:#f87171">حذف</button>` : ''}</span>` : '<small>مدير (كل الصلاحيات)</small>'}</div>`).join('')}
+        box.innerHTML = `<h3>المستخدمون والصلاحيات</h3>${users.map((u, i) => `<div class="home-row"><span>${escapeHtml(u.fullName || u.username)} (${escapeHtml(u.username)})</span>${i > 0 ? `<span>${u.role === 'مدير' ? '<small>مدير</small>' : `<button type="button" class="btn-3d" data-perm="${i}">صلاحيات</button>`} ${i > 1 ? `<button type="button" class="btn-3d" data-del="${i}" style="color:#f87171">حذف</button>` : ''}</span>` : '<small>أنت • مدير بكل الصلاحيات</small>'}</div>`).join('')}
+          <select id="nu-role" class="erp-input"><option value="موظف">موظف (صلاحيات محدودة)</option><option value="مدير">مدير (كل الصلاحيات)</option></select>
           <input id="nu-name" class="erp-input" placeholder="الاسم"><input id="nu-user" class="erp-input" placeholder="اسم الدخول (إنجليزي)"><input id="nu-pass" type="password" class="erp-input" placeholder="كلمة المرور 6+"><input id="nu-pin" type="password" inputmode="numeric" maxlength="6" class="erp-input" placeholder="PIN 4-6 أرقام">
           <button type="button" id="nu-add" class="lg-main w-full">إضافة موظف (صلاحيات الكاشير)</button><button type="button" id="nu-backup" class="btn-3d w-full">💾 حفظ نسخة احتياطية الآن</button>`;
         extra.appendChild(box);
@@ -5809,22 +5911,26 @@
           const cur = Array.isArray(u.perms) && u.perms.length ? u.perms : CASHIER_TABS;
           const m = custModalEl();
           m.className = '';
-          m.innerHTML = `<div class="sheet"><h3>صلاحيات ${escapeHtml(u.fullName || u.username)}</h3>${tabs.map(([id, t]) => `<label class="flex justify-between text-sm font-bold">${escapeHtml(t)}<input type="checkbox" data-t="${id}" ${cur.includes(id) ? 'checked' : ''}></label>`).join('')}<button type="button" class="lg-main" data-ok>حفظ الصلاحيات</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          const curA = Array.isArray(u.actions) ? u.actions : DEFAULT_ACTIONS;
+          m.innerHTML = `<div class="sheet"><h3>صلاحيات ${escapeHtml(u.fullName || u.username)}</h3><h4 class="rep-h">التبويبات اللي يقدر يفتحها</h4>${tabs.map(([id, t]) => `<label class="flex justify-between text-sm font-bold">${escapeHtml(t)}<input type="checkbox" data-t="${id}" ${cur.includes(id) ? 'checked' : ''}></label>`).join('')}
+            <h4 class="rep-h">العمليات المسموحة</h4>${ACTIONS.map(([id, t]) => `<label class="flex justify-between text-sm font-bold">${t}<input type="checkbox" data-a="${id}" ${curA.includes(id) ? 'checked' : ''}></label>`).join('')}
+            <button type="button" class="lg-main" data-ok>حفظ الصلاحيات</button><button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
           m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
-          m.querySelector('[data-ok]').onclick = () => { u.perms = [...m.querySelectorAll('[data-t]:checked')].map(x => x.dataset.t); if (!u.perms.length) u.perms = ['pos']; persistState(appState, false); m.classList.add('hidden'); showToast('تم حفظ الصلاحيات', 'success'); };
+          m.querySelector('[data-ok]').onclick = () => { u.perms = [...m.querySelectorAll('[data-t]:checked')].map(x => x.dataset.t); u.actions = [...m.querySelectorAll('[data-a]:checked')].map(x => x.dataset.a); if (!u.perms.length) u.perms = ['pos']; persistState(appState, false); m.classList.add('hidden'); showToast('تم حفظ الصلاحيات', 'success'); };
         });
         box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (confirm('حذف المستخدم؟')) { users.splice(b.dataset.del, 1); persistState(appState, false); renderAppShell(); } });
         box.querySelector('#nu-backup').onclick = exportBackupNow;
         box.querySelector('#nu-add').onclick = () => {
           const v = id => document.querySelector(id).value.trim();
           if (!v('#nu-name') || !/^[a-z0-9_]{3,}$/i.test(v('#nu-user')) || v('#nu-pass').length < 6 || !/^\d{4,6}$/.test(v('#nu-pin')) || users.some(u => u.username.toLowerCase() === v('#nu-user').toLowerCase())) { showToast('راجع البيانات (اسم الدخول مكرر أو غير صالح)', 'error'); return; }
-          users.push({ username: v('#nu-user').toLowerCase(), password: v('#nu-pass'), pin: v('#nu-pin'), fullName: v('#nu-name'), role: 'كاشير' });
+          users.push({ username: v('#nu-user').toLowerCase(), password: v('#nu-pass'), pin: v('#nu-pin'), fullName: v('#nu-name'), role: v('#nu-role') === 'مدير' ? 'مدير' : 'موظف' });
           persistState(appState, false);
           renderAppShell();
         };
       }
 
       function goodsBar(mount) {
+        if (isCashier() && !can('add_edit')) return;
         const bar = document.createElement('div');
         bar.className = 'goods-bar';
         [['فاتورة شراء', purchaseTool], ['سداد مورد', supplierTool], ['مرتجع', returnTool], ['جرد', countTool], ['ربط باركود', linkBarcodeTool], ['ضمان', warrantyTool], ['كروت الفكة', cardsTool], ['عروض وباقات', bundleTool], ['ملصقات باركود', labelsTool], ['حركة صنف', productHistoryTool], ['استيراد أصناف', importTool]].forEach(([t, fn]) => {
@@ -6020,11 +6126,12 @@
         if (!c) return true;
         if (c.frozen) { showToast(`العميل ${c.name} متجمد ومينفعش آجل`, 'error'); return false; }
         const lim = num(c.creditLimit);
-        if (lim > 0 && num(c.creditBalance) + amount > lim) return prompt(`تجاوز الحد الائتماني (${formatEGP(lim)}). اكتب PIN المدير للموافقة`) === appState.settings.security.users[0].pin;
+        if (lim > 0 && num(c.creditBalance) + amount > lim) return managerPinOk(prompt(`تجاوز الحد الائتماني (${formatEGP(lim)}). اكتب PIN المدير للموافقة`));
         return true;
       }
 
       function askCustomer(amount = 0) {
+        if (!can('credit_sale')) { showToast('مفيش صلاحية للبيع الآجل', 'error'); return ''; }
         const name = (prompt('اسم العميل للبيع الآجل') || '').trim();
         if (!name) { showToast('لازم اسم العميل في الآجل', 'error'); return ''; }
         return creditOk(name, amount) ? name : '';
@@ -6097,7 +6204,7 @@
           <div class="goods-bar"><button type="button" class="glass-card" data-a="pay">تسجيل دفعة</button><button type="button" class="glass-card" data-a="debt">إضافة دين</button>
           <button type="button" class="glass-card" data-a="wa">كشف حساب واتساب</button><button type="button" class="glass-card" data-a="edit">تعديل</button><button type="button" class="glass-card" data-a="plan">تقسيط</button></div>
           ${rows.map(r => `<div class="home-row"><span>${escapeHtml(String(r.date).slice(0, 10))} • ${escapeHtml(r.text)}</span><b>${formatEGP(r.amount)}</b></div>`).join('') || '<p>لا توجد حركات</p>'}
-          ${isCashier() ? '' : '<button type="button" class="btn-3d" data-a="del" style="color:#f87171">حذف العميل</button>'}<button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
+          ${!can('delete') ? '' : '<button type="button" class="btn-3d" data-a="del" style="color:#f87171">حذف العميل</button>'}<button type="button" class="btn-3d" data-x>إغلاق</button></div>`;
         m.querySelector('[data-x]').onclick = () => m.classList.add('hidden');
         m.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
           const a = b.dataset.a;
@@ -7739,6 +7846,11 @@
         applyUiPrefs();
         { const lf = document.querySelector('.lg-foot'); if (lf) lf.insertAdjacentHTML('beforeend', '<br>' + buildLabel()); }
         mountFab();
+        { const pick = document.getElementById('login-user-pick'), un = document.getElementById('login-username');
+          if (pick && un) {
+            pick.innerHTML = appState.settings.security.users.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.fullName || u.username)}${u.role === 'مدير' || u.username === 'admin' ? ' (مدير)' : ''}</option>`).join('');
+            pick.onchange = () => { un.value = pick.value; };
+          } }
         refreshSetup();
         document.getElementById('btn-biometric-login').addEventListener('click', biometricLogin);
 
